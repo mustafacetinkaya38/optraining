@@ -191,3 +191,19 @@ test('seçerek girilen antrenman adı metne yazılıp okununca gün ve hareket k
     assert.deepEqual([p.cycle, p.sessions.map(s => [s.days, s.items.map(i => [i.ex, i.sets])])], [cycle, [[[0, 2], [['bench', 3], ['squat', 2]]], [[1], [['bench', 3], ['squat', 2]]]]], `${name} / ${cycle}`);
   }
 });
+
+test('sorulara göre kurulan program günlere ve süreye uyuyor, her kası doğrudan çalıştırıyor', () => {
+  const seen = {};
+  for (const gear of ['gym', 'basic', 'home']) for (const n of [1, 2, 3, 4, 5, 6]) for (const time of [45, 60, 90]) {
+    const days = E.DAYS_FOR[n], p = E.buildPlan({ days, gear, time }), r = E.analyze(p), tag = `${gear} ${n} gün ${time} dk`;
+    assert.deepEqual([...new Set(p.sessions.flatMap(s => s.days))].sort(), days, tag);
+    for (const s of p.sessions) assert.ok(s.items.reduce((a, i) => a + i.sets, 0) <= { 45: 12, 60: 16, 90: 24 }[time], tag);
+    for (const k of Object.keys(D.MUSCLES)) if (D.MUSCLES[k].w && k !== 'fdelt') assert.ok(r.mus[k].freq > 0, `${tag}: ${k}`);
+    if (n >= 3) { assert.ok(r.total >= 90, `${tag}: ${r.total}`); assert.equal(r.keys.filter(k => r.mus[k].tired.length).length, 0, tag); }
+    assert.equal(E.analyze(E.parse(E.serialize(p))).total, r.total, tag);
+    seen[`${gear}${n}`] = r.total;
+  }
+  for (const g in E.GEAR_PICKS) for (const id of Object.values(E.GEAR_PICKS[g]).flat()) assert.ok(D.EX[id] && E.canDo(id, g), `${g}: ${id}`);
+  const f = E.buildPlan({ focus: ['sdelt', 'biceps'] }).sessions[0].items; assert.equal(f[0].ex, 'mlateral');
+  assert.equal(E.buildPlan({ days: [0], cycle: 2 }).cycle, 2); console.log(JSON.stringify(seen));
+});

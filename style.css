@@ -54,9 +54,9 @@ legend{padding:0;font-weight:600;margin-bottom:6px}fieldset label{font-size:14px
 /* harita */
 .map{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:start;margin-top:18px}
 .figs{display:flex;justify-content:center}.figs svg{flex:1;max-height:600px;width:50%}
-.skin{fill:var(--skin);stroke:var(--skin)}.vol{fill:url(#vol);pointer-events:none}.m{fill:light-dark(#9aa1a9,#565c65);stroke:var(--skin);stroke-width:2;stroke-linejoin:round;cursor:pointer}
+.skin{fill:var(--skin)}.m{fill:light-dark(#9aa1a9,#565c65);stroke:var(--skin);stroke-width:1.2;cursor:pointer}
 .m.good{fill:var(--green)}.m.low{fill:var(--yellow)}.m.over{fill:var(--red)}
-.m.sel{stroke:var(--ink);stroke-width:5}.fib{fill:none;stroke:#0003;stroke-width:1.5;stroke-linecap:round;pointer-events:none}
+.m.sel{stroke:var(--ink);stroke-width:2}
 .wk{display:grid;grid-template-columns:minmax(78px,1.5fr) repeat(var(--n,7),minmax(0,1fr)) minmax(104px,1.4fr);gap:3px;align-items:center;font-size:15px}
 .wk+.wk{margin-top:3px}.wk.head{font-size:13px;color:var(--mute);text-align:center;font-weight:600}
 button.wk{width:100%;padding:0;border:0;background:none;min-height:34px;text-align:left;font-weight:500;border-radius:4px}
@@ -103,6 +103,12 @@ dialog .main{background:var(--ink);color:var(--bg);border-color:var(--ink)}dialo
 .exr{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;border-bottom:1px solid var(--line);font-weight:600;font-size:17px;line-height:1.3}.exr>span{flex:1}
 .pick{flex:1;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:6px 0;border:0;border-radius:0;background:none;text-align:left;line-height:1.3}.pick i{flex:none;width:46px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:6px;font:500 24px/1 Barlow,sans-serif}
 #detail button{margin-top:4px}
+.tools{display:flex;align-items:center;justify-self:end}.tools button,.made .exr button{font-size:15px;padding:0 12px}.tools .up{padding:0;font-size:20px}
+.asks h3{margin:26px 0 8px}.asks h3:first-child{margin-top:8px}.asks .small{margin:0 0 8px}.asks .opts+.small{margin-top:10px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}.opts button{min-width:48px;padding:0 13px}.opts button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.big{font:700 44px/1 var(--disp)}.big small{font-size:20px;color:var(--mute)}
+.made h3{margin:24px 0 4px}.made h3 small{font:500 15px/1.4 Barlow,sans-serif;color:var(--mute);margin-left:6px}.made .after{margin-top:20px}
+.pick>em{flex:none}.lead1{margin:12px 0 4px}
 
 /* kıyas, yöntem */
 .cmp{display:grid;grid-template-columns:minmax(120px,230px) minmax(0,1fr) 48px;gap:14px;align-items:center;margin-top:10px}

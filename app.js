@@ -8,12 +8,12 @@ const SHORT = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
 const dayShort = (i, L) => L === 7 ? SHORT[i] : `${i + 1}`;
 const STATE = { good: 'Yerinde', low: 'Az uyarı', over: 'Toparlanmaz', none: 'Çalışmıyor', aux: 'Yardımcı' };
 const KEY = 'optraining';
-const VERSION = '1.8'; // her yayında artır
+const VERSION = '1.9'; // her yayında artır
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
 const known = a => (Array.isArray(a) ? a : []).filter(k => BEST[k]).slice(0, 3);
-const S = { text: saved.text ?? '', empty: Array.isArray(saved.empty) ? saved.empty : [], cyc: saved.cyc || 7, sets: saved.sets || 2, reps: saved.reps || [8, 12], rir: saved.rir ?? 1, rest: saved.rest ?? 120, recovery: saved.recovery ?? 1, focus: known(saved.focus), keep: known(saved.keep), undo: [], cat: null, mus: null, prog: null, res: null, sug: [] };
+const S = { text: saved.text ?? '', empty: Array.isArray(saved.empty) ? saved.empty : [], cyc: saved.cyc || 7, sets: saved.sets || 2, ans: { days: [0, 2, 4], eod: false, time: 60, gear: 'gym', focus: [], ...saved.ans }, reps: saved.reps || [8, 12], rir: saved.rir ?? 1, rest: saved.rest ?? 120, recovery: saved.recovery ?? 1, focus: known(saved.focus), keep: known(saved.keep), undo: [], cat: null, mus: null, prog: null, res: null, sug: [] };
 const fb = () => ({ reps: S.reps, rir: S.rir, rest: S.rest, recovery: S.recovery, focus: S.focus, keep: S.keep });
 
 /* ---------- açıklamalar ---------- */
@@ -98,7 +98,7 @@ const title = s => /^(pazartesi|salı|çarşamba|perşembe|cuma|cumartesi|pazar|
 const tally = s => `${s.items.length} hareket, ${num(s.items.reduce((a, i) => a + i.sets, 0))} set`;
 function planList() {
   const p = work(), L = p.cycle, any = p.sessions.length > 0;
-  $('start').hidden = any; $('addses').hidden = !any; $('clear').hidden = !any; $('cyc').hidden = !any;
+  $('start').hidden = any; $('addses').hidden = !any; $('clear').hidden = !any; $('remake').hidden = !any; $('cyc').hidden = !any;
   $('cycle').value = L; [...$('cycle').options].forEach(o => { o.disabled = +o.value < p.sessions.length; }); // her antrenmana bir gün düşmeli
   $('plan').innerHTML = p.sessions.map((s, i) => { const bad = s.items.filter(x => !x.ex).length;
     return `<button class="ses ${s.items.length ? '' : 'todo'}" id="ses-${i}" data-open="${i}"><b>${esc(title(s))}</b><span>${L === 7 ? '' : 'Gün '}${s.days.map(d => dayShort(d, L)).join(' ')}</span><em>${s.items.length ? tally(s) : 'Hareket ekle'}${bad ? `, <mark>${bad} tanınmadı</mark>` : ''}</em></button>`; }).join('');
@@ -134,6 +134,9 @@ function results() {
   $('sum').textContent = s.items.length ? tally(s) : 'Dokunarak ekle';
 }
 function dialog() {
+  if (D.view === 'ask') return askView();
+  if (D.view === 'made') return madeView();
+  if (D.view === 'swap') return swapView();
   const s = ses(), L = D.p.cycle;
   if (D.view === 'pick') {
     $('dlg').innerHTML = `<header><button id="back" data-back aria-label="Antrenmana dön">‹</button><h2>${esc(title(s))}</h2><span id="sum" aria-live="polite"></span></header>
@@ -145,16 +148,73 @@ function dialog() {
   const cur = it => it.reps ? fmtReps(it.reps) : '', todo = D.p.sessions.findIndex((x, i) => i !== D.i && !x.items.length);
   $('dlg').innerHTML = `<header><input id="sname" value="${esc(title(s))}" maxlength="40" aria-label="Antrenman adı"><button class="main" data-close autofocus>Bitti</button></header>
     <div class="body"><div class="days" style="--n:${Math.min(7, L)}">${Array.from({ length: L }, (_, i) => `<button id="d-${i}" data-day="${i}" aria-pressed="${s.days.includes(i)}" aria-label="${dayName(i, L)}">${dayShort(i, L)}</button>`).join('')}</div>
-    ${s.items.map((it, i) => { const e = EX[it.ex], up = i ? `<button class="up" id="up-${i}" data-up="${i}" aria-label="Yukarı taşı">↑</button>` : '';
-      return e ? `<div class="row2"><div class="nm">${e.name}${e.neutral ? '<small>Puana katılmaz</small>' : `<small>${num(e.fit)}/10${e.note ? `. ${e.note}` : ''}</small>`}</div>${up || '<span></span>'}
+    ${s.items.map((it, i) => { const e = EX[it.ex], up = `<div class="tools"><button id="swl-${i}" data-swap="${D.i},${i}">Değiştir</button>${i ? `<button class="up" id="up-${i}" data-up="${i}" aria-label="Yukarı taşı">↑</button>` : ''}</div>`;
+      return e ? `<div class="row2"><div class="nm">${e.name}${e.neutral ? '<small>Puana katılmaz</small>' : `<small>${num(e.fit)}/10${e.note ? `. ${e.note}` : ''}</small>`}</div>${up}
         <label class="rp"><select id="rp-${i}" data-reps="${i}" aria-label="Tekrar"><option value="">${fmtReps(D.p.def.reps || S.reps)}</option>${[...new Set([cur(it), ...REPS])].filter(Boolean).map(r => `<option ${r === cur(it) ? 'selected' : ''}>${r}</option>`).join('')}</select>tekrar</label>${stepper(`i${i}`, it.sets, i)}</div>`
         : `<div class="row2 bad"><div class="nm">${esc(it.raw)}<small>Tanımadım, hangisi?</small></div><button class="up" id="del-${i}" data-del="${i}" aria-label="${esc(it.raw)} satırını sil">×</button><select id="x-${i}" data-map="${i}" aria-label="Hareketi seç"><option value="">Hareket seç</option>${OPTIONS}</select></div>`; }).join('') || '<p class="nores">Henüz hareket yok.</p>'}
     <button class="addex" id="addex" data-topick>Hareket ekle</button>${todo >= 0 && s.items.length ? `<button class="addex main" data-go="${todo}">Sıradaki antrenman: ${esc(title(D.p.sessions[todo]))}</button>` : ''}</div>
     <footer><button data-dup>Antrenmanı kopyala</button><button data-kill>Antrenmanı sil</button></footer>`;
 }
+/* ---------- program oluşturma: sorular, sonuç, hareket değiştirme ---------- */
+const PLACES = { gym: 'Makineli salon', basic: 'Kablo, dambıl, barbell', home: 'Evde dambıl ve sehpa' };
+const FOCUSABLE = Object.keys(BEST);
+const opt = (kind, v, label, on) => `<button id="o-${kind}-${v}" data-opt="${kind},${v}" aria-pressed="${!!on}">${label}</button>`;
+function askView() {
+  const a = D.a;
+  $('dlg').innerHTML = `<header><h2>Sana program kurayım</h2><button data-close>Vazgeç</button></header><div class="body asks">
+    <h3>Haftada kaç gün gidebilirsin?</h3><div class="opts">${[1, 2, 3, 4, 5, 6].map(n => opt('n', n, n, !a.eod && a.days.length === n)).join('')}${opt('n', 'eod', 'Gün aşırı', a.eod)}</div>
+    ${a.eod ? '<p class="small">Bir gün antrenman, bir gün dinlenme. Günler her hafta kayar.</p>' : `<p class="small">Günlerin farklıysa dokunup değiştir.</p><div class="days">${DAYS.map((d, i) => `<button id="o-d-${i}" data-opt="d,${i}" aria-pressed="${a.days.includes(i)}" aria-label="${d}">${SHORT[i]}</button>`).join('')}</div>`}
+    <h3>Bir antrenmana ne kadar vaktin var?</h3><div class="opts">${[45, 60, 75, 90].map(t => opt('t', t, `${t} dk`, a.time === t)).join('')}</div>
+    <h3>Nerede çalışıyorsun?</h3><div class="opts">${Object.entries(PLACES).map(([k, v]) => opt('g', k, v, a.gear === k)).join('')}</div>
+    <h3>Geri kalan bir kasın var mı?</h3><p class="small">Seansın başına alırım, toparlanabiliyorsan 1 set fazla veririm. En fazla 3, boş da geçebilirsin.</p>
+    <div class="opts">${FOCUSABLE.map(k => opt('f', k, MUSCLES[k].name, a.focus.includes(k))).join('')}</div>
+    </div><footer><button class="main" id="build" data-build>Programı oluştur</button></footer>`;
+}
+function answer(kind, v) {
+  const a = D.a;
+  if (kind === 'n') { a.eod = v === 'eod'; if (!a.eod) a.days = DAYS_FOR[+v]; }
+  else if (kind === 'd') { const i = +v, has = a.days.includes(i); if (has ? a.days.length > 1 : a.days.length < 6) a.days = has ? a.days.filter(x => x !== i) : [...a.days, i].sort((x, y) => x - y); }
+  else if (kind === 't') a.time = +v;
+  else if (kind === 'g') a.gear = v;
+  else a.focus = a.focus.includes(v) ? a.focus.filter(x => x !== v) : a.focus.length < 3 ? [...a.focus, v] : a.focus;
+}
+function build() {
+  const a = D.a; S.ans = a; S.focus = [...a.focus]; S.keep = S.keep.filter(k => !a.focus.includes(k));
+  D.p = buildPlan({ ...a, days: a.eod ? [0] : a.days, cycle: a.eod ? 2 : 7, keep: S.keep, recovery: S.recovery }); D.i = 0; D.view = 'made'; touch(); madeView(); $('done').focus();
+}
+function madeView() {
+  const p = D.p, r = analyze(p, fb()), n = D.a.eod ? 3.5 : D.a.days.length;
+  const tip = n < 3 ? `Haftada ${n} günle ulaşılabilecek puan sınırlı. Bir gün daha ayırabilirsen en büyük farkı o yaratır.` : r.keys.some(k => r.mus[k].tired.length) ? 'Seçtiğin günler birbirine yakın olduğu için bazı kaslar tam toparlanamıyor. Araya boş gün koyabilirsen puan artar.' : '';
+  $('dlg').innerHTML = `<header><h2>Programın hazır</h2><b class="big">${r.total}<small>/100</small></b></header><div class="body made">
+    ${tip ? `<p>${tip}</p>` : ''}<p>Yapamadığın ya da sevmediğin hareket varsa değiştir. Gerisi böyle kalabilir.</p>
+    ${p.sessions.map((s, si) => { const sets = s.items.reduce((a, i) => a + i.sets, 0);
+      return `<h3>${esc(s.name)} <small>${p.cycle === 2 ? 'Gün aşırı' : s.days.map(d => SHORT[d]).join(' ')}, ${sets} set, yaklaşık ${Math.round(sets * 3.6 / 5) * 5} dk</small></h3>
+      ${s.items.map((it, i) => `<div class="exr"><span>${EX[it.ex].name}<small>${it.sets} set, ${fmtReps(it.reps)} tekrar, ${leads(EX[it.ex])}</small></span><button id="sw-${si}-${i}" data-swap="${si},${i}" aria-label="${EX[it.ex].name} hareketini değiştir">Değiştir</button></div>`).join('')}`; }).join('')}
+    <p class="after">Her seti 1 tekrar kala bitir, setler arası 3 dakika dinlen. Bütün setlerde 8 tekrara ulaşınca ağırlığı artır.</p>
+    </div><footer><button data-again>Cevapları değiştir</button><button class="main" id="done" data-close>Böyle iyi</button></footer>`;
+}
+const leads = e => Object.keys(e.mus).filter(k => isLead(e, k)).map(k => low(MUSCLES[k].name)).join(', ');
+/* yeni programda hareket her antrenmanda, düzenlemede yalnızca açık antrenmanda değişir */
+function swapped(p, w, id) {
+  const q = clone(p), hit = w.from === 'made' ? q.sessions : [q.sessions[w.si]];
+  hit.forEach(s => { if (!s.items.some(i => i.ex === id)) s.items.forEach(i => { if (i.ex === w.ex) i.ex = id; }); });
+  return q;
+}
+function swapView() {
+  const w = D.w, old = EX[w.ex], k = Object.keys(old.mus).find(k => isLead(old, k)), there = D.p.sessions[w.si].items.map(i => i.ex);
+  const all = EXERCISES.filter(e => !e.neutral && isLead(e, k) && !there.includes(e.id)).sort(byFit), can = e => w.from !== 'made' || canDo(e.id, D.a.gear);
+  const rows = es => es.map(e => `<div class="exr"><button class="pick" id="to-${e.id}" data-to="${e.id}"><span>${e.name}<small>${leads(e)}${e.note ? `. ${e.note}` : ''}</small></span><em class="f${e.fit >= 8.5 ? 3 : e.fit >= 7 ? 2 : 1}">${num(e.fit)}/10</em></button></div>`).join('');
+  const yes = all.filter(can), no = all.filter(e => !can(e));
+  $('dlg').innerHTML = `<header><button id="back" data-back aria-label="Geri">‹</button><h2>${old.name} yerine</h2></header><div class="body" id="hits">
+    <p class="small lead1">${MUSCLES[k].name} hareketleri, en uygunu üstte. Şu anki ${num(old.fit)}/10.</p>
+    ${rows(yes)}${no.length ? `<h3>Sende olmayan alet isteyenler</h3>${rows(no)}` : ''}${all.length ? '' : '<p class="nores">Bu kas için başka hareket yok.</p>'}</div>`;
+}
+function openSwap(si, i) { D.w = { from: D.view, si, i, ex: D.p.sessions[si].items[i].ex, y: $('dlg').querySelector('.body').scrollTop }; D.view = 'swap'; swapView(); $('back').focus(); }
+function endSwap() { const w = D.w; D.view = w.from; dialog(); $('dlg').querySelector('.body').scrollTop = w.y; $(w.from === 'made' ? `sw-${w.si}-${w.i}` : `swl-${w.i}`)?.focus({ preventScroll: true }); }
+
 function openDialog(i, view = 'list', k) {
   if (D) return; // kapanmakta olan pencere bitmeden yenisi açılmasın
-  D = { p: work(), i, view, q: '', sets: S.sets, before: snap(), dirty: false }; D.k = k || order(ses())[0];
+  D = { p: work(), i, view, q: '', sets: S.sets, before: snap(), dirty: false, a: clone(S.ans) }; D.k = k || (ses() ? order(ses())[0] : 'chest');
   dialog(); $('dlg').showModal(); document.documentElement.classList.add('modal');
   history.pushState({ dlg: 1 }, '');
 }
@@ -170,7 +230,8 @@ function toList() { D.view = 'list'; D.q = ''; dialog(); $('addex').focus(); }
 function toPick(i = D.i) { D.i = i; D.view = 'pick'; D.q = ''; const ks = order(ses()).filter(k => MUSCLES[k].w); D.k = ks.find(k => !direct(ses(), k)) || ks[0]; dialog(); $('back').focus(); }
 addEventListener('popstate', () => {
   if (!D) return;
-  if (!D.force && D.view === 'pick' && ses().items.length) { toList(); history.pushState({ dlg: 1 }, ''); } else $('dlg').close();
+  const up = !D.force && (D.view === 'swap' ? endSwap : D.view === 'pick' && ses().items.length ? toList : null);
+  if (up) { up(); history.pushState({ dlg: 1 }, ''); } else $('dlg').close();
 });
 $('dlg').addEventListener('cancel', e => { e.preventDefault(); if (history.state?.dlg) history.back(); else $('dlg').close(); });
 $('dlg').addEventListener('close', () => {
@@ -193,7 +254,12 @@ $('dlg').addEventListener('click', e => {
   const d = t.dataset, s = ses();
   const redraw = () => { const y = $('dlg').querySelector('.body').scrollTop; if (D.view === 'pick') results(); else dialog(); $('dlg').querySelector('.body').scrollTop = y; $(t.id)?.focus({ preventScroll: true }); };
   if ('close' in d) closeDialog();
-  else if ('back' in d) toList();
+  else if ('back' in d) D.view === 'swap' ? endSwap() : toList();
+  else if (d.opt) { answer(...d.opt.split(',')); redraw(); }
+  else if ('build' in d) build();
+  else if ('again' in d) { D.view = 'ask'; dialog(); $('build').focus({ preventScroll: true }); }
+  else if (d.swap) openSwap(...d.swap.split(',').map(Number));
+  else if (d.to) { D.p = swapped(D.p, D.w, d.to); touch(); endSwap(); }
   else if ('topick' in d) toPick();
   else if (d.go) toPick(+d.go);
   else if (d.chip) { D.k = d.chip; D.q = $('q').value = ''; results(); $('hits').scrollTop = 0; const c = $(`chip-${D.k}`); $('chips').scrollLeft = c.offsetLeft - $('chips').offsetLeft - 16; c.focus({ preventScroll: true }); }
@@ -236,7 +302,7 @@ function render() {
   save();
 }
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({ text: S.text, empty: S.empty, cyc: S.cyc, sets: S.sets, reps: S.reps, rir: S.rir, rest: S.rest, recovery: S.recovery, focus: S.focus, keep: S.keep })); } catch {}
+  try { localStorage.setItem(KEY, JSON.stringify({ text: S.text, empty: S.empty, cyc: S.cyc, sets: S.sets, ans: S.ans, reps: S.reps, rir: S.rir, rest: S.rest, recovery: S.recovery, focus: S.focus, keep: S.keep })); } catch {}
 }
 const snap = () => ({ text: S.text, empty: S.empty, cyc: S.cyc });
 function remember(x) { S.undo.push(x); if (S.undo.length > 50) S.undo.shift(); }
@@ -259,7 +325,7 @@ const freeDay = (used, L) => Math.max(0, Array.from({ length: L }, (_, i) => i).
 function change(fn) { const p = work(), was = snap(); fn(p); const t = commit(p); if (t !== S.text) { remember(was); S.text = $('text').value = t; } render(); }
 
 /* ---------- olaylar ---------- */
-$('figs').innerHTML = figure(FRONT, LINES.front, 'Vücudun önü') + figure(BACK, LINES.back, 'Vücudun arkası');
+$('figs').innerHTML = figure(FRONT, 'Vücudun önü') + figure(BACK, 'Vücudun arkası');
 $('preset').innerHTML = '<option value="">Kendi programın</option>' + PRESETS.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
 $('dreps').innerHTML = REPS.map(r => `<option>${r}</option>`).join('');
 $('splits').innerHTML = SPLITS_START.map((x, i) => `<button data-split="${i}">${x.name}</button>`).join('');
@@ -274,7 +340,7 @@ $('text').addEventListener('input', e => {
   }, 350);
 });
 $('preset').addEventListener('change', e => { const p = PRESETS.find(p => p.id === e.target.value); if (p) { S.mus = S.cat = null; setText(p.text); S.empty = []; render(); } });
-$('ready').addEventListener('click', () => { setText(PRESETS.find(p => p.id === 'fb3').text); S.empty = []; render(); $('ses-0').focus({ preventScroll: true }); });
+for (const id of ['ready', 'remake']) $(id).addEventListener('click', () => openDialog(0, 'ask'));
 $('undo').addEventListener('click', () => { if (S.undo.length) { Object.assign(S, S.undo.pop()); $('text').value = S.text; render(); } });
 $('clear').addEventListener('click', () => { remember(snap()); S.text = $('text').value = ''; S.empty = []; S.cyc = 7; render(); $('splits').firstChild.focus(); });
 $('addses').addEventListener('click', () => { const p = work(), name = `Antrenman ${p.sessions.length + 1}`;
