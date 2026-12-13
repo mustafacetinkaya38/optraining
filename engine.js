@@ -463,11 +463,20 @@ function focusCheck(program, fallback, k) {
     } });
     if (!it.btn) it.text += ' Antrenmanların arasına bir gün daha koy.';
   } else {
-    const it = put(true, 'Antrenmanlar arasında toparlanabiliyor.');
+    /* asıl ölçü ağırlıklar: artmıyorsa toparlanma yetmiyordur, set azaltılır; artıyorsa set eklenebilir */
+    const it = put(true, 'Hesaba göre toparlanabiliyor. Ama ağırlıkların birkaç haftadır artmıyorsa büyük ihtimalle toparlanamıyorsun, seans başına 1 set azalt.', '1 set azalt', p => {
+      let cut = 0;
+      for (const s of p.sessions) {
+        const all = mains(s).sort((a, b) => b.sets - a.sets || EX[a.ex].fit - EX[b.ex].fit); if (!all.length) continue;
+        if (all[0].sets >= 2) { all[0].sets--; cut++; } else if (all.length > 1) { s.items.splice(s.items.indexOf(all[0]), 1); cut++; }
+      }
+      return cut > 0;
+    });
+    if (!it.btn) it.text = 'Hesaba göre toparlanabiliyor. Ağırlıkların birkaç haftadır artmıyorsa setleri 1-2 tekrar daha erken bitir ya da araya bir gün koy.';
     if (m.freq >= 1.9) { const p = clone(program); p.sessions.forEach(s => { const top = mains(s).sort((a, b) => EX[b.ex].fit - EX[a.ex].fit)[0]; if (top) top.sets++; });
       const r = analyze(p, fallback), x = r.mus[k];
-      if (x.tired.length || x.perSession > 6) it.text += ' Ama seans başına 1 set daha eklersen toparlanamaz.';
-      else Object.assign(it, { text: it.text + ' Ağırlıkların birkaç haftadır artmıyorsa seans başına 1 set ekleyebilirsin.', btn: '1 set ekle', program: p, total: r.total }); }
+      if (x.tired.length || x.perSession > 6) put(true, 'Set sayısı sınırda, 1 set daha eklersen toparlanamazsın.');
+      else Object.assign(put(true, 'Ağırlıkların düzenli artıyor ama kas yine geri kalıyorsa seans başına 1 set ekleyebilirsin.'), { btn: '1 set ekle', program: p, total: r.total }); }
   }
 
   if (EX[used[0]].fit >= 8) put(true, `Doğrudan çalıştıran iyi bir hareketin var: ${EX[used[0]].name}.`);

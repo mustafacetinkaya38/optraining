@@ -93,6 +93,9 @@ test('koruma ve öncelikli kaslar', () => {
   assert.deepEqual(c.map(x => x.ok), [true, false, false, false]);
   assert.equal(E.analyze(c[1].program).mus.biceps.tired.length, 0);
   assert.equal(c[3].program.sessions[0].items[0].ex, 'dbcurl');
+  const side = E.focusCheck(E.parse('Pazartesi, Çarşamba, Cuma: A\ncable lateral raise 2x8'), {}, 'sdelt'), less = side.find(x => x.btn === '1 set azalt'), more = side.find(x => x.btn === '1 set ekle');
+  assert.match(less.text, /artmıyorsa/); assert.equal(less.program.sessions[0].items[0].sets, 1);
+  assert.match(more.text, /düzenli artıyor/); assert.equal(more.program.sessions[0].items[0].sets, 3);
   const none = E.focusCheck(E.parse('Pazartesi, Perşembe: A\nsquat 3x6'), {}, 'calves');
   assert.equal(none.length, 1); assert.ok(E.analyze(none[0].program).mus.calves.freq === 2);
 });
