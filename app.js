@@ -8,7 +8,7 @@ const SHORT = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
 const dayShort = (i, L) => L === 7 ? SHORT[i] : `${i + 1}`;
 const STATE = { good: 'Yerinde', low: 'Az uyarı', over: 'Toparlanmaz', none: 'Çalışmıyor', aux: 'Yardımcı' };
 const KEY = 'optraining';
-const VERSION = '1.2', DATE = '13.12.2026'; // her yayında ikisini de güncelle
+const VERSION = '1.3', DATE = '13.12.2026'; // her yayında ikisini de güncelle
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -126,6 +126,7 @@ function render() {
   $('sample').textContent = same ? 'Örnek program. Silip kendi programını yapıştırabilirsin.' : '';
   $('drir').value = S.rir; $('drest').value = S.rest; $('drec').value = S.recovery; $('undo').disabled = !S.undo.length;
   for (const [id, k] of [['drir', 'rir'], ['drest', 'rest']]) { const own = S.prog.def[k] != null; $(id).disabled = own; $(`${id}-n`).textContent = own ? `Programdan: ${k === 'rir' ? `RIR ${num(S.prog.def.rir)}` : fmtRest(S.prog.def.rest)}` : ''; }
+  $('ask').hidden = !S.prog.ask; if (S.prog.ask) $('askn').textContent = `haftada ${S.prog.sessions[0].days.length}`;
   const bad = S.prog.sessions.flatMap(s => s.items).filter(i => !i.ex).length;
   $('notes').innerHTML = [...S.prog.notes, ...(bad ? [`${bad} hareketi tanımadım. Aşağıdaki düzenleyiciden hangisi olduğunu seçebilirsin.`] : [])].map(n => `<li>${esc(n)}</li>`).join('');
   plates(); suggestions(); muscles(); priorities(); editor(); compare();
@@ -177,9 +178,10 @@ for (const [id, key] of [['addfocus', 'focus'], ['addkeep', 'keep']]) $(id).addE
 $('drest').addEventListener('change', e => { S.rest = +e.target.value; render(); });
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-cat],[data-m],[data-fix],[data-day],[data-del],[data-un],[data-tip]'); if (!t) return;
+  const t = e.target.closest('[data-cat],[data-m],[data-fix],[data-day],[data-del],[data-un],[data-tip],[data-ask]'); if (!t) return;
   const d = t.dataset;
-  if (d.cat) { S.cat = d.cat; plates(); $(`p-${d.cat}`).focus(); }
+  if (d.ask) { setText(`${d.ask}: Antrenman\n${S.text}`); $('text').scrollTop = 0; $('total').scrollIntoView({ block: 'center' }); } // kendi notları metinde kalsın diye yalnızca başlık ekle
+  else if (d.cat) { S.cat = d.cat; plates(); $(`p-${d.cat}`).focus(); }
   else if (d.m) { S.mus = d.m; muscles(); if (t.id) $(t.id).focus(); }
   else if (d.fix) { const s = S.sug[+d.fix]; S.mus = S.cat = null; setText(serialize(s.program)); document.querySelector('.result').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
   else if (d.un) { const back = S.focus.includes(d.un) ? 'addfocus' : 'addkeep'; S.focus = S.focus.filter(k => k !== d.un); S.keep = S.keep.filter(k => k !== d.un); render(); $(back).focus(); }

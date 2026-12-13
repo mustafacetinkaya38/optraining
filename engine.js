@@ -102,8 +102,47 @@ function parseSets(raw) {
   return o;
 }
 
+/* Antrenman günlüğü: "Leg extension x2 80x9 aynı, son tekrar yarım". Burada 80x9 set x tekrar değil kilo x tekrardır.
+   Öyle bir metinse her hareketi "ad SETxTEKRAR" satırına çevirir, değilse null döner. */
+const LOG_PAIR = /(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(?:kg|kilo)?\s*x\s*(\d+)(?![\d.,]*\s*(?:sn|saniye|sec|dk|dakika|min|kg|kilo))/g;
+const isLoad = w => /[.,]/.test(w) || +w > 30; // 27.5x6 ya da 80x9 ancak kilo olabilir
+function fromLog(text) {
+  const lines = String(text).split(/\r?\n/).map(l => l.replace(/^[\s•·▪●\-–>#]+/, '').replace(/^\d+[.)]\s+(?=\D)/, m => /g[uü]n/i.test(l) ? m : '').trim());
+  const pairs = lines.map(l => [...norm(l).matchAll(LOG_PAIR)]), first = pairs.filter(p => p.length).map(p => p[0]);
+  const loads = first.filter(p => isLoad(p[1])).length;
+  if (!loads || first.filter(p => +p[1] <= 6 && !isLoad(p[1])).length > loads) return null;
+  const XN = /(?:^|\s)x\s*(\d)(?=\s|$)/, marks = lines.some(l => XN.test(norm(l))); // "x2" kullanan biri yazmadığında 1 seti kastediyordur
+  const run = (n, ps) => { let c = ps.length ? 1 : 0; while (c < ps.length && /^[\s,;/]*$/.test(n.slice(ps[c - 1].index + ps[c - 1][0].length, ps[c].index))) c++; return c; }; // "60x10 70x8 80x6" = 3 set
+  const out = []; let last = null, assumed = 0, combo = false;
+  lines.forEach((line, i) => {
+    const n = norm(line), t = toks(line), day = t[0] in DAY_WORDS || /^(?:gun|day)\s*\d|^\d+\s*\.?\s*gun\b|\beod\b|gun asiri|gunde bir|^dongu/.test(n);
+    if (!line || day || /^(isinma|warm ?up|soguma)/.test(n)) { out.push(line); if (day) last = null; return; }
+    const std = pairs[i].find(p => !isLoad(p[1]) && +p[1] <= 6), sets = n.match(XN) || n.match(/\b(\d)\s*set\b/), listed = marks ? 1 : Math.max(1, run(n, pairs[i]));
+    const reps = pairs[i].map(p => +p[2]), said = n.match(/\d(?:kg|kilo)?\s*(?:y?l[ae]|ile)\s+(\d{1,2})(?![\d.,]|\s*x)/); // "66yla 11"
+    if (said) reps.push(+said[1]);
+    const at = n.search(/(?:^|\s)x\s*\d(?=\s|$)|\d/), head = (at < 0 ? line : line.slice(0, at)).trim(), rir = parseSets(line).rir;
+    if (!/[a-z]{2}/.test(norm(head))) { // ad yok: önceki hareketin devamı
+      if (last && reps.length) { last.reps.push(...reps); last.rir = rir ?? last.rir; } else out.push(line);
+      return;
+    }
+    const parts = head.split('+').map(x => x.trim()), id = matchExercise(parts[0]);
+    const heading = t.filter(w => !/^x?\d+x?$/.test(w)).every(w => HEAD_WORDS.has(w) || w in DAY_WORDS);
+    if (heading || (!id && !reps.length && !sets)) { out.push(line); return; } // gün başlığı, ayar ya da serbest not
+    if (parts.length > 1 && id && matchExercise(parts[1])) combo = true;
+    if (!std && !sets && listed === 1) assumed++;
+    last = { name: id ? parts[0] : head, sets: std ? +std[1] : sets ? +sets[1] : listed, reps, rir }; out.push(last);
+  });
+  return { assumed, combo, text: out.map(x => typeof x === 'string' ? x
+    : `${x.name} ${x.reps.length ? `${x.sets}x${Math.min(...x.reps)}-${Math.max(...x.reps)}` : `${x.sets} set`}${x.rir != null ? ` RIR ${x.rir}` : ''}`).join('\n') };
+}
+
 function parse(text) {
-  const sessions = [], notes = [], def = {};
+  const sessions = [], notes = [], def = {}, log = fromLog(text);
+  if (log) {
+    notes.push(`Bunu antrenman günlüğü olarak okudum: "80x9" 80 kiloyla 9 tekrar, "x2" 2 set.${log.assumed ? ` Set yazmadığın ${log.assumed} hareketi 1 set saydım.` : ''}`);
+    if (log.combo) notes.push('"+" ile yazdığın ikinci hareketi aynı setin devamı saydım. Ayrı set yapıyorsan alt satıra yaz.');
+    text = log.text;
+  }
   let cur = null, repeat = 1, total = 0, cycle = 0, eod = 0, lastOff = 0, numbered = false, anyOff = false, idx = 0;
   const open = (name, days, o = {}) => {
     if (cur && !cur.items.length && !cur.days && cur.times) { // "Push Pull Legs x2" ya da "Haftada 4 gün Upper Lower" üst başlığı
@@ -179,6 +218,12 @@ function parse(text) {
   }
 
   const used = sessions.filter(s => s.items.length);
+  /* gün yazmayan tek antrenman: sıklığı bilemeyiz. Vücudun çoğunu çalıştırıyorsa haftada 3 varsay, arayüz sorsun */
+  const ask = used.length === 1 && !used[0].days && !cycle && !eod && !numbered && !total && repeat === 1 && !used[0].times;
+  if (ask) {
+    const hit = new Set(used[0].items.flatMap(i => EX[i.ex] ? Object.keys(MUSCLES).filter(k => MUSCLES[k].w && EX[i.ex].mus[k] === 1) : []));
+    if (hit.size >= 8) used[0].times = 3;
+  }
   const loose = used.filter(s => !s.days);
   const top = Math.max(0, lastOff, ...loose.flatMap(s => s.multi || [s.n || 0])), many = loose.some(s => s.multi?.length > 1);
   if (!cycle && eod && loose.length === used.length) cycle = Math.min(14, eod * loose.length);
@@ -196,10 +241,10 @@ function parse(text) {
       const plan = SLOTS[Math.min(7, slots.length)];
       loose.forEach(s => { s.days = []; });
       slots.slice(0, 7).forEach((s, i) => s.days.push(plan[i]));
-      notes.push(`Gün yazmadığın için antrenmanları ${plan.map(d => DAYS[d]).join(', ')} olarak yerleştirdim. Aşağıdan değiştirebilirsin.`);
+      if (!ask) notes.push(`Gün yazmadığın için antrenmanları ${plan.map(d => DAYS[d]).join(', ')} olarak yerleştirdim. Aşağıdan değiştirebilirsin.`);
     }
   }
-  return { sessions: used.map(({ name, days, items }) => ({ name, days: [...new Set(days)].filter(d => d >= 0 && d < (cycle || 7)).sort((a, b) => a - b), items })), def, notes, cycle: cycle || 7 };
+  return { sessions: used.map(({ name, days, items }) => ({ name, days: [...new Set(days)].filter(d => d >= 0 && d < (cycle || 7)).sort((a, b) => a - b), items })), def, notes, cycle: cycle || 7, ask };
 }
 
 const dayName = (d, cycle) => cycle === 7 ? DAYS[d] : `Gün ${d + 1}`;

@@ -113,6 +113,31 @@ test('Gemini incelemesinde bulunan hatalar', () => {
   assert.equal(E.analyze(c.program, slow).mus.chest.tired.length, 0);
 });
 
+test('antrenman günlüğü: kilo x tekrar, x2, serbest notlar', () => {
+  const log = `Incline Dumbbell Press  27.5x6  ayni 25x5 rir1
+
+27.5x6 rir1 ayni gibi
+Wide Grip Lat Pulldown 66yla 11 son tekrar yarimsi
+Chest Supported wide grip row + kelso x2 66x8 ilk 3 falan degdi goguse
+Cable Lateral Raise x2 10x10 10x7ye dustu 10x11 bench tarafindaki cable  10x9a dustu
+10x7
+Overhead extension 7.5x11 10x10 ilk hareket bunu yap
+Leg Extension x2 80x9 ayni
+Leg Curl 50x10
+Dumbell RDL
+Calf Raises x2
+Preacher Curl 12.5x6`;
+  const p = E.parse(log), got = p.sessions[0].items.map(i => [i.ex, i.sets, i.reps && i.reps.join('-'), i.rir]);
+  assert.deepEqual(got, [['incdb', 1, '5-6', 1], ['pulldown', 1, '11-11', null], ['csrow', 2, '8-8', null], ['clateral', 2, '7-11', null], ['ohext', 1, '10-11', null],
+    ['legext', 2, '9-9', null], ['slcurl', 1, '10-10', null], ['rdl', 1, null, null], ['scalf', 2, null, null], ['preacher', 1, '6-6', null]]);
+  assert.equal(p.ask, true); assert.deepEqual(p.sessions[0].days, [0, 2, 4]);
+  assert.deepEqual(E.parse('Pazartesi, Perşembe: Antrenman\n' + log).sessions.map(s => [s.name, s.days, s.items.length]), [['Antrenman', [0, 3], 10]]);
+  const thrice = E.parse(['Pazartesi', 'Çarşamba', 'Cuma'].map(d => d + '\n' + log).join('\n\n'));
+  assert.equal(thrice.sessions.length, 3); assert.equal(E.analyze(thrice).raw, E.analyze(p).raw);
+  assert.deepEqual(E.parse('Bench press 60x10 70x8 80x6\nSquat 100x5, 100x5').sessions[0].items.map(i => i.sets), [3, 2]);
+  assert.deepEqual(E.parse('Bench press 3x8 80kg\nLateral raise 12x3\nPlank 3x60sn').sessions[0].items.map(i => i.sets), [3, 3, 3]);
+});
+
 test('genel ayar satırları ve anlaşılmayan hareket', () => {
   const p = E.parse('Full body x3\nbench 2x6\nzıpzıp hareketi 3x10\nRIR 2\nDinlenme 3 dk');
   assert.equal(p.def.rir, 2); assert.equal(p.def.rest, 180);

@@ -80,7 +80,7 @@ ccurl|Cable curl|biceps:1|9|1|cable curl,kablo curl,bayesian curl,face away curl
 inccurl|Incline curl|biceps:1|8|1|incline curl,incline dumbbell curl,incline bench curl|
 dbcurl|Dumbbell curl|biceps:1|7.5|1|dumbbell curl,biceps curl,bicep curl,curl,alternating curl,concentration curl,spider curl,pazu|
 bbcurl|Barbell curl|biceps:1|7|1.1|barbell curl,ez bar curl,ez curl,z bar curl,barbell biceps curl|
-hammer|Hammer curl|biceps:1,forearm:.5|6.5|1|hammer curl,cekic curl,rope hammer curl,cable rope curl,rope curl,cekic|Biceps yine çalışır ama avuç yukarı tutuşta daha güçlü çalışır|ccurl
+hammer|Hammer curl|biceps:1,forearm:.5|7|1|hammer curl,cekic curl,rope hammer curl,cable rope curl,rope curl,cekic|Biceps yine çalışır ama avuç yukarı tutuşta daha güçlü çalışır|ccurl
 pushdown|Triceps pushdown|triceps:1|9.5|1|triceps push down,tricep push down,push down,rope push down,triceps press down,cable triceps,triceps cable,triceps extension,tricep extension,triceps itis|
 ohext|Overhead triceps extension|triceps:1|9|1|overhead triceps extension,overhead extension,overhead cable extension,overhead tricep extension,bas ustu triceps,french press,katana,katana extension|Pushdown ile farkı tartışmalı, aşağıdaki nota bak
 skull|Skull crusher|triceps:1|7.5|1.1|skull crusher,skull crushers,skullcrusher,lying triceps extension,jm press,nose crusher,dumbbell nose crusher|
@@ -90,7 +90,7 @@ kickback|Triceps kickback|triceps:1|5|1|triceps kickback,kickback,kick back,tric
 benchdip|Bench dips|triceps:1,fdelt:.5|5|1|bench dips,bench dip,sehpa dips,triceps dips bench|Yük artırmak zor, omuz sınırlayıcı olabilir|pushdown
 revcurl|Reverse curl|forearm:1,biceps:.5|8|1|reverse curl,ters curl,reverse barbell curl,ez bar reverse curl|
 wristf|Wrist curl|forearm:1|9|1|wrist curl,wrist flexion,bilek curl,wrist curls,forearm curl,on kol|
-wriste|Wrist extension|forearm:1|9|1|wrist extension,reverse wrist curl,supination|
+wriste|Wrist extension|forearm:1|9|1|wrist extension,reverse wrist curl,supination,wrist rotation,bilek dondurme|
 
 legext|Leg extension|quads:1|10|1|leg extension,leg extensions,bacak acma,diz ekstansiyon,quad extension|
 hack|Hack squat|quads:1,glutes:.5,adds:.5|9|1.25|hack squat,hack,machine squat,v squat|
