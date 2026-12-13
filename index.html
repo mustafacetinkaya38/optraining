@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Optraining puanı</title>
-<meta name="claude:search" content="Antrenman programını yapıştırınca optimal training ilkelerine göre 100 üzerinden puanlayan Türkçe araç. Frekans, hacim, net uyarı ve hareket seçimi halter barındaki plakalar olarak görünür; kas haritası, haftalık takvim, öneriler ve program düzenleyici içerir. Workout program scorer, hypertrophy split analyzer.">
+<meta name="claude:search" content="Antrenman programını girince optimal training ilkelerine göre 100 üzerinden puanlayan Türkçe araç. Frekans, hacim, net uyarı ve hareket seçimi halter barındaki plakalar olarak görünür; kas haritası, haftalık takvim, öneriler ve program düzenleyici içerir. Workout program scorer, hypertrophy split analyzer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="manifest" href="manifest.webmanifest">
@@ -18,30 +18,38 @@
   <header>
     <p class="brand"><img src="logo.svg" width="44" height="44" alt="">Optraining <button id="ver" title="Dokun, en yeni sürümü yükle"></button><button id="install" hidden>Uygulamayı yükle</button></p>
     <h1>Programın kaç kaldırıyor?</h1>
-    <p>Antrenman programını yapıştır, optimal training ilkelerine göre 100 üzerinden puanlansın.</p>
+    <p>Antrenmanlarını gir, optimal training ilkelerine göre 100 üzerinden puanlansın.</p>
   </header>
   <div class="lift">
     <div class="input">
-      <div class="row presets"><label for="preset">Örnek yükle</label><select id="preset"></select></div>
-      <label for="text" class="hide">Antrenman programın</label>
-      <textarea id="text" spellcheck="false" placeholder="Pazartesi, Perşembe: Push&#10;Bench press 3x8&#10;Lateral raise 2x8 RIR 1&#10;&#10;Salı: Pull&#10;Barfiks 3 set 6-8 tekrar"></textarea>
-      <p id="sample" class="small"></p>
-      <div class="row">
+      <div id="start" hidden>
+        <h2>Nasıl çalışıyorsun?</h2>
+        <div id="splits"></div>
+        <p class="small">Seçince antrenmanların hazırlanır, hareketleri sırayla eklersin. Günleri sonra değiştirebilirsin.</p>
+        <button id="ready">Programım yok, optimal program ver</button>
+      </div>
+      <div id="plan"></div>
+      <div class="row acts">
+        <button id="addses">Antrenman ekle</button>
         <button id="undo" disabled>Geri al</button>
         <button id="clear">Temizle</button>
-        <button id="copy">Sonucu kopyala</button>
       </div>
+      <div class="row" id="cyc"><label for="cycle">Takvim</label><select id="cycle"></select></div>
+      <details id="paste">
+        <summary>Programın yazılıysa yapıştır</summary>
+        <label for="text" class="small">Notlarındaki programı olduğu gibi yapıştır, hareketleri ve setleri ben ayırırım.</label>
+        <textarea id="text" spellcheck="false" placeholder="Pazartesi, Perşembe: Push&#10;Bench press 3x8&#10;Lateral raise 2x8 RIR 1&#10;&#10;Salı: Pull&#10;Barfiks 3 set 6-8 tekrar"></textarea>
+      </details>
+      <div class="row presets"><label for="preset">Örnek yükle</label><select id="preset"></select></div>
       <fieldset>
-        <legend>Programda yazmıyorsa</legend>
+        <label>Kaç tekrar yapıyorsun?
+          <select id="dreps"></select><small id="dreps-n"></small></label>
         <label>Kaç tekrar kala bitiriyorsun?
           <select id="drir"><option value="0">Tükeniş</option><option value="1">1 tekrar kala</option><option value="2">2 tekrar kala</option><option value="3">3 tekrar kala</option><option value="5">5 ve üstü</option></select><small id="drir-n"></small></label>
         <label>Setler arası dinlenme
           <select id="drest"><option value="45">1 dakikadan az</option><option value="75">1-1,5 dakika</option><option value="120">2 dakika</option><option value="180">3 dakika ve üstü</option></select><small id="drest-n"></small></label>
-      </fieldset>
-      <fieldset>
-        <legend>Sen</legend>
         <label>Nasıl toparlanıyorsun?
-          <select id="drec"><option value="1.3">Yavaş</option><option value="1">Normal</option><option value="0.8">Hızlı</option></select><small>Aynı ağırlıkta 2 gün sonra tekrarın düşüyorsa yavaş seç.</small></label>
+          <select id="drec"><option value="1.3">Yavaş</option><option value="1">Normal</option><option value="0.8">Hızlı</option></select><small>2 gün sonra tekrarın düşüyorsa yavaş</small></label>
       </fieldset>
     </div>
     <div class="result" aria-live="polite">
@@ -50,6 +58,7 @@
       <p id="kept" class="small"></p>
       <div id="bar"></div>
       <p id="catwhy" class="catwhy"></p>
+      <button id="copy">Sonucu kopyala</button>
     </div>
   </div>
   <div id="ask" hidden><p><b>Bu antrenmanı ne sıklıkta yapıyorsun?</b> Gün yazmadığın için <span id="askn"></span> varsaydım.</p><div class="row"><button data-ask="Pazartesi">Haftada 1</button><button data-ask="Pazartesi, Perşembe">Haftada 2</button><button data-ask="Pazartesi, Çarşamba, Cuma">Haftada 3</button><button data-ask="Gün aşırı">Gün aşırı</button></div></div>
@@ -85,15 +94,7 @@
   <p class="small">Öncelik vermek puanı değiştirmez. Sıranın kas büyümesine etkisi çalışmalarda görülmedi, ama seansın başındaki harekette kuvvet daha çok artıyor (Nunes ve ark. 2021).</p>
 </section>
 
-<section class="band tint" id="edit">
-  <h2>Programı düzenle</h2>
-  <p class="lead">Günlere dokunarak taşı, setleri değiştir. Puan anında güncellenir.</p>
-  <div class="row cyc"><label for="cycle">Takvim</label><select id="cycle"></select></div>
-  <div id="cards"></div>
-  <datalist id="exlist"></datalist>
-</section>
-
-<section class="band" id="compare">
+<section class="band tint" id="compare">
   <h2>Yaygın programlarla kıyas</h2>
   <div id="cmp"></div>
 </section>
@@ -105,6 +106,8 @@
   <p>75 puanlık bir programı yıllarca sürdüren, 100 puanlık programı bir ayda bırakandan çok daha fazla gelişir. Haftana uyan programı seç, ağırlıklarını not al ve zamanla artırmaya çalış. Uykunu ve proteinini de ihmal etme.</p>
   <p>Bir hareket ağrı yapıyorsa zorlama, değiştir. Ağrı geçmiyorsa bir uzmana görün.</p>
 </section>
+
+<dialog id="dlg" aria-label="Antrenmanı düzenle"></dialog>
 
 <script src="data.js"></script>
 <script src="engine.js"></script>

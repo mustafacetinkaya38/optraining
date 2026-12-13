@@ -139,6 +139,22 @@ const EX = Object.fromEntries(EXERCISES.map(e => [e.id, e]));
 /* Gerçek bir kas hedefi olmayan kayıtlar (kardiyo, rotator cuff...) uygunluk puanına katılmaz */
 EXERCISES.forEach(e => { e.neutral = Object.values(e.mus).every(v => !v); });
 
+/* Boş programdan başlarken kurulan antrenmanlar */
+const SPLITS_START = [
+  { name: 'Full body', sets: 2, sessions: [['Full body', [0, 2, 4]]] },
+  { name: 'Gün aşırı full body', sets: 1, cycle: 2, sessions: [['Full body', [0]]] },
+  { name: 'Upper / Lower', sets: 3, sessions: [['Upper', [0, 3]], ['Lower', [1, 4]]] },
+  { name: 'Push / Pull / Legs', sets: 3, sessions: [['Push', [0, 3]], ['Pull', [1, 4]], ['Legs', [2, 5]]] },
+  { name: 'Bölgesel', sets: 3, sessions: [['Göğüs', [0]], ['Sırt', [1]], ['Omuz', [2]], ['Bacak', [3]], ['Kol', [4]]] },
+  { name: 'Kendim kurayım', sets: 2, sessions: [['Antrenman 1', [0]]] },
+];
+/* Antrenman adına göre önce gösterilecek kaslar */
+const FOR_NAME = [
+  [/push|itis/, ['chest', 'fdelt', 'sdelt', 'triceps']], [/pull|cekis/, ['lats', 'uback', 'rdelt', 'biceps', 'forearm']],
+  [/upper|ust vucut|torso/, ['chest', 'lats', 'uback', 'sdelt', 'rdelt', 'biceps', 'triceps']], [/leg|lower|bacak|alt vucut/, ['quads', 'hams', 'glutes', 'calves', 'adds', 'abs']],
+  [/gogus|chest/, ['chest', 'triceps']], [/sirt|back/, ['lats', 'uback', 'rdelt', 'biceps']], [/omuz|shoulder/, ['sdelt', 'fdelt', 'rdelt', 'uback']], [/\bkol\b|\barms?\b/, ['biceps', 'triceps', 'forearm']],
+];
+
 const PRESETS = [
   { id: 'fb3', name: 'Full body ×3, düşük hacim', text:
 `Pazartesi, Çarşamba, Cuma: Full body
@@ -290,4 +306,4 @@ Leg curl 4x12
 Calf raise 4x15` },
 ];
 
-if (typeof module !== 'undefined') module.exports = { MUSCLES, EXERCISES, EX, PRESETS };
+if (typeof module !== 'undefined') module.exports = { MUSCLES, EXERCISES, EX, PRESETS, SPLITS_START };

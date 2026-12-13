@@ -166,11 +166,12 @@ function parse(text) {
     line = line.replace(/^[\s•·▪●\-–>#]+/, '').replace(/^\d+[.)]\s+(?=\D)/, m => /g[uü]n/i.test(line) ? m : '').trim();
     if (!line || /^(isinma|warm ?up|soguma|cool ?down)/.test(norm(line))) continue;
     const t = toks(line.replace(/\([^)]*\)/g, m => /\d|pzt|sal|[çc]ar|per|cum|cmt|paz/i.test(m) ? m : ' ') || line), p = parseSets(line);
-    const days = [...new Set(t.filter(w => w in DAY_WORDS).map(w => DAY_WORDS[w]))];
+    const headDays = line.includes(':') ? toks(line.split(':')[0]).filter(w => w in DAY_WORDS) : []; // "Pazartesi: Salı ekibi" yalnızca pazartesidir
+    const days = [...new Set((headDays.length ? headDays : t.filter(w => w in DAY_WORDS)).map(w => DAY_WORDS[w]))];
     /* haftaya bağlı olmayan düzenler: "Döngü: 4 gün", "FBEOD", "gün aşırı", "2 günde bir" */
     const nl = norm(line), cyc = nl.match(/^dongu\s*:?\s*(\d+)|^(\d+)\s*gunluk\s*dongu/), every = nl.match(/\b(\d)\s*gunde\s*(?:bir|1)\b/);
     if (cyc) { cycle = Math.min(14, Math.max(1, +(cyc[1] || cyc[2]))); continue; }
-    if (/\b(fb)?eod\b|every other day|gun asiri/.test(nl) || (every && +every[1] > 1)) {
+    if (!headDays.length && !/^gun\s*\d[^:]*:/.test(nl) && (/\b(fb)?eod\b|every other day|gun asiri/.test(nl) || (every && +every[1] > 1))) {
       eod = every ? +every[1] : 2;
       if (!p.sets) { if (cur && !cur.items.length) cur = null; open(line.includes(':') && line.split(':')[1].trim() || (/eod/.test(nl) || /full|tum/.test(nl) ? 'Full body' : 'Antrenman'), null); continue; }
     }
@@ -241,7 +242,7 @@ function parse(text) {
       const plan = SLOTS[Math.min(7, slots.length)];
       loose.forEach(s => { s.days = []; });
       slots.slice(0, 7).forEach((s, i) => s.days.push(plan[i]));
-      if (!ask) notes.push(`Gün yazmadığın için antrenmanları ${plan.map(d => DAYS[d]).join(', ')} olarak yerleştirdim. Aşağıdan değiştirebilirsin.`);
+      if (!ask) notes.push(`Gün yazmadığın için antrenmanları ${plan.map(d => DAYS[d]).join(', ')} olarak yerleştirdim. Antrenmana dokunup değiştirebilirsin.`);
     }
   }
   return { sessions: used.map(({ name, days, items }) => ({ name, days: [...new Set(days)].filter(d => d >= 0 && d < (cycle || 7)).sort((a, b) => a - b), items })), def, notes, cycle: cycle || 7, ask };
@@ -250,9 +251,11 @@ function parse(text) {
 const dayName = (d, cycle) => cycle === 7 ? DAYS[d] : `Gün ${d + 1}`;
 const fmtReps = r => !r ? '' : r[0] === r[1] ? `${r[0]}` : `${r[0]}-${r[1]}`;
 const fmtRest = s => s >= 60 ? `${+(s / 60).toFixed(1)} dk` : `${s} sn`;
+/* Metne yazılınca set ya da dinlenme günü sanılacak adları ayıklar */
+const cleanName = n => { const c = (n || '').replace(/:|\d+\s*[x×*]\s*\d*|\d+\s*set\S*/gi, ' ').replace(/\s+/g, ' ').trim(); return !c || toks(c).some(w => OFF_WORDS.includes(w)) ? 'Antrenman' : c; };
 function serialize(p) {
   const out = p.sessions.map(s => [
-    `${s.days.map(d => dayName(d, p.cycle || 7)).join(', ') || 'Gün seçilmedi'}: ${(s.name || 'Antrenman').replace(/:/g, '')}`,
+    `${s.days.map(d => dayName(d, p.cycle || 7)).join(', ') || 'Gün seçilmedi'}: ${cleanName(s.name)}`,
     ...s.items.map(i => !i.ex ? i.raw : [EX[i.ex].name, i.reps ? `${i.sets}x${fmtReps(i.reps)}` : `${i.sets} set`,
       i.rir != null ? `RIR ${i.rir}` : '', i.rest ? `dinlenme ${fmtRest(i.rest)}` : ''].filter(Boolean).join(' ')),
   ].join('\n'));
@@ -452,7 +455,7 @@ function focusCheck(program, fallback, k) {
 
   if (m.freq >= 2.9) put(true, `Haftada ${times} kez çalışıyor.`);
   else { const it = put(m.freq >= 1.9, `Haftada ${times} kez çalışıyor. ${m.freq >= 1.9 ? "Yeterli, 3'ün ek katkısı küçük." : "2'ye çıkarmak en büyük farkı yaratır."}`, 'Bir güne daha ekle', addDays());
-    if (!it.btn && !m.tired.length && m.freq < 1.9) it.text += live.length < 2 ? ' Aşağıdaki düzenleyiciden bu antrenmana ikinci bir gün seç.' : ' Diğer antrenmanların buna çok yakın, günlerin arasını açman gerekir.'; }
+    if (!it.btn && !m.tired.length && m.freq < 1.9) it.text += live.length < 2 ? ' Yukarıdaki listeden bu antrenmana dokunup ikinci bir gün seç.' : ' Diğer antrenmanların buna çok yakın, günlerin arasını açman gerekir.'; }
 
   if (m.tired.length) { const it = put(false, 'Sonraki antrenmana kadar toparlanamıyor. Gelişmemesinin sebebi bu olabilir, set eklemek işe yaramaz.', 'Setleri azalt', p => {
     for (let n = 0; n < 40 && analyze(p, fallback).mus[k].tired.length; n++) {

@@ -182,3 +182,12 @@ test('öneriler puanı gerçekten artırır', () => {
     for (const i of l) assert.ok(score(E.serialize(i.program)) === i.to && i.to >= b, i.title); }
   assert.ok(E.suggest(E.parse(D.PRESETS[4].text))[0].to >= 88);
 });
+
+test('seçerek girilen antrenman adı metne yazılıp okununca gün ve hareket kaybolmuyor', () => {
+  const items = [{ ex: 'bench', raw: '', sets: 3, reps: null, rir: null, rest: null }, { ex: 'squat', raw: '', sets: 2, reps: [5, 8], rir: null, rest: null }];
+  const names = ['Göğüs 3x10', 'Salı ekibi', 'FBEOD', 'Upper: ağır', '5x5', 'Off', '', 'Push 2', 'Antrenman 1', 'Bench günü', 'Gün aşırı', 'RIR 1', '4 set', ...D.SPLITS_START.flatMap(x => x.sessions.map(s => s[0]))];
+  for (const cycle of [7, 4]) for (const name of names) {
+    const p = E.parse(E.serialize({ cycle, def: {}, sessions: [{ name, days: [0, 2], items }, { name: 'Legs', days: [1], items }] }));
+    assert.deepEqual([p.cycle, p.sessions.map(s => [s.days, s.items.map(i => [i.ex, i.sets])])], [cycle, [[[0, 2], [['bench', 3], ['squat', 2]]], [[1], [['bench', 3], ['squat', 2]]]]], `${name} / ${cycle}`);
+  }
+});
