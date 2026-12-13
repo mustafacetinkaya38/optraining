@@ -45,3 +45,7 @@ Maeo ve ark. (2022) overhead extension ile triceps uzun başında %28,5, pushdow
 - [Nunes ve ark. 2021, hareket sırası](https://pubmed.ncbi.nlm.nih.gov/32077380/)
 - [Coratella ve ark. 2023, curl'de tutuş ve biceps](https://pubmed.ncbi.nlm.nih.gov/36976950/)
 - [Maeo ve ark. 2022, triceps](https://pubmed.ncbi.nlm.nih.gov/35819335/)
+
+## Bağımsızlık notu
+
+Bağımsız bir araçtır; adı geçen kişilerce hazırlanmadı ve onaylanmadı. Beardsley'nin ücretli yazılarının tamamını okuyamadım, herkese açık kısımlarını kullandım. Sakatlığın ya da sağlık sorunun varsa programını bir uzmanla belirle.
