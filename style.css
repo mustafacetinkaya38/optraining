@@ -29,7 +29,7 @@ textarea{display:block;width:100%;height:290px;resize:vertical;border:0;border-r
 textarea::placeholder{color:#6a6f76}
 #sample{min-height:22px;margin:6px 0 8px}
 fieldset{border:0;padding:0;margin:18px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-legend{padding:0;font-weight:600;margin-bottom:6px}fieldset label{font-size:14px;color:#c3c8ce;display:flex;flex-direction:column;justify-content:space-between;gap:4px}fieldset select{font-size:16px;width:100%}fieldset select:disabled{opacity:.5}fieldset small{font-size:13px;min-height:20px}
+legend{padding:0;font-weight:600;margin-bottom:6px}fieldset label{font-size:14px;color:#c3c8ce;display:flex;flex-direction:column;justify-content:space-between;gap:4px}fieldset select{font-size:16px;width:100%}fieldset select:disabled{opacity:.5}fieldset small{font-size:13px;min-height:20px}fieldset label:only-of-type{grid-column:1/-1}
 .result{display:flex;flex-direction:column}
 .score{font-family:var(--disp);line-height:.8;margin:0}.score b{font-size:clamp(120px,17vw,210px);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.score span{font-size:36px;color:#b4bac1;margin-left:8px}
 #verdict{font-family:var(--disp);font-weight:600;font-size:30px;line-height:1.1;margin:16px 0 22px}
@@ -63,7 +63,7 @@ button.wk[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
 .wk i,.k{height:30px;border-radius:4px;border:1px dashed var(--line);display:grid;place-items:center;font:700 17px var(--disp)}
 .wk i.on,.k.on{background:light-dark(#b9dcc6,#244b33);border-style:solid;border-color:transparent}
 .wk i.hit,.k.hit{background:light-dark(#17181b,#f1f2f3);color:light-dark(#fff,#17181b);border-color:transparent}
-.tight .wk{gap:2px}.tight .wk i{font-size:13px}
+.tight .wk{gap:2px}.tight .wk i{font-size:13px}@media(max-width:560px){.tight .wk{gap:1px}.tight .wk i{font-size:11px;letter-spacing:-.04em;border-radius:3px}}
 .tag{font-size:13px;font-weight:600;padding-left:8px;display:flex;align-items:center;gap:6px}.tag::before{content:'';width:10px;height:10px;border-radius:50%;background:light-dark(#9aa1a9,#565c65);flex:none}
 .tag.good::before{background:var(--green)}.tag.low::before{background:var(--yellow)}.tag.over::before{background:var(--red)}
 .key .tag{padding:0 6px 0 0}.states{margin-top:-4px}
@@ -89,7 +89,13 @@ button.wk[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
 .cat b{font:700 34px/1 var(--disp)}.cat strong{font-size:17px}
 .src{padding-left:20px;columns:2 300px;gap:40px}.src li{margin-bottom:6px;break-inside:avoid}
 
-@media(max-width:860px){.lift,.map{grid-template-columns:minmax(0,1fr)}.lift{gap:6px}.input{display:contents}.result{order:1;margin-top:20px}fieldset{order:2}.presets{margin:0}textarea{height:150px}.figs{max-width:420px;margin:auto}}
+.wk.head .turn{box-shadow:-3px 0 0 -1px var(--ink)}
+.pris{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px clamp(20px,4vw,56px);align-items:start;margin-block:18px}
+.pris label{display:block;font-weight:600;margin-bottom:6px}.pris select{width:100%;max-width:320px;font-size:16px}
+.pri{margin-top:20px}.pri h3{display:flex;align-items:center;justify-content:space-between;margin:0;border-bottom:1px solid var(--line)}.pri h3 button{border-color:transparent;background:none;font-size:20px}
+.pri p{margin:10px 0 0}.pri ul{list-style:none;margin:0;padding:0}.pri li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 0 10px 24px}.pri li span{flex:1 1 240px;position:relative}
+.pri li span::before{content:'';position:absolute;left:-22px;top:.45em;width:10px;height:10px;border-radius:50%;background:var(--yellow)}.pri li.ok span::before{background:var(--green)}.pri li small{font-weight:500;color:var(--mute)}
+@media(max-width:860px){.pris{grid-template-columns:minmax(0,1fr)}.lift,.map{grid-template-columns:minmax(0,1fr)}.lift{gap:6px}.input{display:contents}.result{order:1;margin-top:20px}fieldset{order:2}.presets{margin:0}textarea{height:150px}.figs{max-width:420px;margin:auto}}
 @media(max-width:560px){
   .plate i{height:140px}#bar{gap:3px;padding:0 2%}#bar::before{top:58px}.plate span{font-size:18px}.plate small{font-size:11px}.plate em{font-size:14px}
   .fix{grid-template-columns:62px minmax(0,1fr)}.fix b{font-size:38px}.fix button{grid-column:2;justify-self:start;margin-top:8px}

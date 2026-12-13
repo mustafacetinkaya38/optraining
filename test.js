@@ -74,6 +74,45 @@ test('haftaya bağlı olmayan döngüler', () => {
   assert.ok(Math.abs(a.raw - b.raw) < 1e-9);
 });
 
+test('toparlanma kasa ve kişiye göre değişir', () => {
+  const day = 'Pazartesi, Çarşamba, Cuma: A\n', tired = (x, k, recovery = 1) => E.analyze(E.parse(day + x), { recovery }).mus[k].tired.length > 0;
+  assert.equal(tired('leg extension 3x6', 'quads'), false); // 3 set ön bacak toparlanır, göğüs toparlanmaz
+  assert.equal(tired('pec deck fly 3x6', 'chest'), true);
+  assert.equal(tired('pec deck fly 2x6', 'chest'), false);
+  assert.equal(tired('pec deck fly 3x6', 'chest', .8), false); // hızlı toparlanan 3 setle de toparlanır
+  assert.equal(tired('pec deck fly 2x6', 'chest', 1.3), true); // yavaş toparlanan 2 setle bile toparlanamaz
+});
+
+test('koruma ve öncelikli kaslar', () => {
+  const full = 'Pazartesi, Çarşamba, Cuma: A\npec deck fly 2x6\nseated leg curl 2x6\nPazartesi: B\nstanding calf raise 3x6', p = E.parse(full);
+  const a = E.analyze(p), b = E.analyze(p, { keep: ['calves'] });
+  assert.ok(b.raw > a.raw && b.mus.calves.held, 'haftada 3 set korumaya yeter');
+  assert.equal(E.analyze(p, { keep: ['lats'] }).raw, a.raw, 'hiç çalışmayan kas korumayla puan kazanmaz');
+  assert.equal(E.analyze(p, { focus: ['chest'] }).raw, a.raw, 'öncelik puanı değiştirmez');
+  const bad = E.parse('Pazartesi, Çarşamba, Cuma: A\nsquat 3x6\ncurl 3x6'), c = E.focusCheck(bad, { focus: ['biceps'] }, 'biceps');
+  assert.deepEqual(c.map(x => x.ok), [true, false, false, false]);
+  assert.equal(E.analyze(c[1].program).mus.biceps.tired.length, 0);
+  assert.equal(c[3].program.sessions[0].items[0].ex, 'dbcurl');
+  const none = E.focusCheck(E.parse('Pazartesi, Perşembe: A\nsquat 3x6'), {}, 'calves');
+  assert.equal(none.length, 1); assert.ok(E.analyze(none[0].program).mus.calves.freq === 2);
+});
+
+test('Gemini incelemesinde bulunan hatalar', () => {
+  const sh = t => { const p = E.parse(t); return [p.cycle, p.sessions.map(s => s.days)]; };
+  assert.deepEqual(sh('Gün 1, Gün 4: Upper\nbench 3x8\nGün 2, Gün 5: Lower\nsquat 3x8'), [7, [[0, 3], [1, 4]]]);
+  assert.deepEqual(sh('Gün 1 ve 4: Upper\nbench 3x8'), [7, [[0, 3]]]);
+  assert.deepEqual(sh('Döngü: 4 gün\nGün 1 Bench press 3x8'), [4, [[0]]]);
+  assert.deepEqual(sh('4 günlük döngü\nGün 1: Upper\nbench 2x6'), [4, [[0]]]);
+  assert.equal(E.parse('Gün aşırı: Upper\nbench 2x6\nLower\nsquat 2x6').sessions[0].name, 'Upper');
+  const a = E.analyze(E.parse('Pazartesi, Perşembe: A\nLat pulldown 1x6')), b = E.analyze(E.parse('Döngü: 14 gün\nGün 1, Gün 4, Gün 8, Gün 11: A\nLat pulldown 1x6'));
+  assert.ok(Math.abs(a.raw - b.raw) < 1e-9, 'yardımcı kas döngü uzunluğundan etkilenmez');
+  assert.equal(E.analyze(E.parse('Pazartesi, Çarşamba, Cuma: A\nCable chop 2x10')).mus.abs.freq, 0);
+  const slow = { recovery: 1.3 }, fb = E.toFullBody(E.parse('Pazartesi: A\nbench 3x8'), slow), r = E.analyze(fb, slow);
+  assert.deepEqual(r.keys.filter(k => r.mus[k].tired.length), [], 'yavaş toparlanana önerilen program toparlanabilir');
+  const c = E.focusCheck(E.parse('Pazartesi, Çarşamba, Cuma: A\npec deck fly 1x6\nincline machine press 1x6'), slow, 'chest').find(x => x.btn === 'Setleri azalt');
+  assert.equal(E.analyze(c.program, slow).mus.chest.tired.length, 0);
+});
+
 test('genel ayar satırları ve anlaşılmayan hareket', () => {
   const p = E.parse('Full body x3\nbench 2x6\nzıpzıp hareketi 3x10\nRIR 2\nDinlenme 3 dk');
   assert.equal(p.def.rir, 2); assert.equal(p.def.rest, 180);
