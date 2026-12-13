@@ -8,7 +8,7 @@ const SHORT = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
 const dayShort = (i, L) => L === 7 ? SHORT[i] : `${i + 1}`;
 const STATE = { good: 'Yerinde', low: 'Az uyarı', over: 'Toparlanmaz', none: 'Çalışmıyor', aux: 'Yardımcı' };
 const KEY = 'optraining';
-const VERSION = '1.3', DATE = '13.12.2026'; // her yayında ikisini de güncelle
+const VERSION = '1.4', DATE = '13.12.2026'; // her yayında ikisini de güncelle
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}

@@ -82,7 +82,7 @@ dbcurl|Dumbbell curl|biceps:1|7.5|1|dumbbell curl,biceps curl,bicep curl,curl,al
 bbcurl|Barbell curl|biceps:1|7|1.1|barbell curl,ez bar curl,ez curl,z bar curl,barbell biceps curl|
 hammer|Hammer curl|biceps:1,forearm:.5|7|1|hammer curl,cekic curl,rope hammer curl,cable rope curl,rope curl,cekic|Biceps yine çalışır ama avuç yukarı tutuşta daha güçlü çalışır|ccurl
 pushdown|Triceps pushdown|triceps:1|9.5|1|triceps push down,tricep push down,push down,rope push down,triceps press down,cable triceps,triceps cable,triceps extension,tricep extension,triceps itis|
-ohext|Overhead triceps extension|triceps:1|9|1|overhead triceps extension,overhead extension,overhead cable extension,overhead tricep extension,bas ustu triceps,french press,katana,katana extension|Pushdown ile farkı tartışmalı, aşağıdaki nota bak
+ohext|Overhead triceps extension|triceps:1|9|1|overhead triceps extension,overhead extension,overhead cable extension,overhead tricep extension,bas ustu triceps,french press,katana,katana extension|Pushdown ile farkı tartışmalı
 skull|Skull crusher|triceps:1|7.5|1.1|skull crusher,skull crushers,skullcrusher,lying triceps extension,jm press,nose crusher,dumbbell nose crusher|
 smithskull|Smith skull crusher|triceps:1|8.5|1.05|smith skull crusher,smith machine skull crusher,smith nose crusher,smith machine nose crusher|
 cgbench|Close grip bench press|triceps:1,chest:.5,fdelt:.5|7|1.1|close grip bench press,close grip bench,dar tutus bench|
