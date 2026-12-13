@@ -18,7 +18,7 @@ const MUSCLES = {
   calves:  { name: 'Baldır',       w: .6, rec: .9 },
   abs:     { name: 'Karın',        w: .5 },
   forearm: { name: 'Ön kol',       w: 0 },
-  adds:    { name: 'İç bacak',     w: 0 },
+  adds:    { name: 'İç bacak',     w: .4 },
   erector: { name: 'Bel',          w: 0 },
 };
 
@@ -70,6 +70,7 @@ mohp|Machine shoulder press|fdelt:1,sdelt:.5,triceps:.5|8.5|1|machine shoulder p
 dbohp|Dumbbell shoulder press|fdelt:1,sdelt:.5,triceps:.5|7|1.1|dumbbell shoulder press,shoulder press,omuz press,seated dumbbell press,dumbbell omuz press,dumbbell overhead press|
 ohp|Overhead press|fdelt:1,sdelt:.5,triceps:.5|6|1.2|overhead press,ohp,military press,barbell shoulder press,standing press,push press,barbell overhead press|Ayakta denge sınırlayıcı olur|mohp
 arnold|Arnold press|fdelt:1,sdelt:.5,triceps:.5|5|1.1|arnold press,arnold|Döndürme hareketi ekstra uyarı getirmez|mohp
+cfraise|Cable front raise|fdelt:1|7.5|1|cable front raise,kablo front raise,kablo on acis|
 fraise|Front raise|fdelt:1|5|1|front raise,on acis,one acis,dumbbell front raise,plate raise|Ön omuz preslerde zaten çalışıyor|mohp
 revpec|Reverse pec deck|rdelt:1,uback:.5|10|1|reverse pec deck,rear delt machine,reverse butterfly,ters pec deck,rear delt fly machine,reverse machine fly,ters kelebek,machine rear delt fly|
 crear|Cable rear delt fly|rdelt:1|9|1|cable rear delt fly,cable reverse fly,rear delt cable,rear delt fly,rear delt,arka omuz,arka omuz kablo,scarecrow,cable scarecrow,rear delt row|
@@ -115,6 +116,8 @@ hipthrust|Hip thrust|glutes:1|9|1.15|hip thrust,hip thrust machine,machine hip t
 gkick|Glute kickback|glutes:1|8|1|glute kickback,cable glute kickback,cable kickback,glute machine,kalca odak|
 abductor|Hip abductor|glutes:.5|7.5|1|hip abductor,abductor,hip abduction,abduction,dis bacak,abductor machine|Kalçanın üst-yan kısmı; ana kalça hareketinin yerini tutmaz
 adductor|Hip adductor|adds:1|10|1|hip adductor,adductor,hip adduction,adduction,ic bacak,adductor machine|
+cadd|Cable hip adduction|adds:1|8|1|cable hip adduction,cable adduction,cable adductor,cable hip adductor|
+copen|Copenhagen plank|adds:1|6.5|1|copenhagen plank,copenhagen,copenhagen adduction|
 scalf|Standing calf raise|calves:1|9.5|1|standing calf raise,calf raise,calf raises,calf,calves,leg press calf raise,baldir,calf press,smith calf raise,machine calf raise|
 secalf|Seated calf raise|calves:1|6|1|seated calf raise,oturarak calf raise,oturarak baldir|Diz bükülüyken baldırın büyük kısmı az çalışır|scalf
 tib|Tibialis raise|calves:0|7|1|tibialis raise,tibialis,tib raise|
@@ -140,28 +143,28 @@ const EX = Object.fromEntries(EXERCISES.map(e => [e.id, e]));
 EXERCISES.forEach(e => { e.neutral = Object.values(e.mus).every(v => !v); });
 
 /* Bir antrenmanda hangi kaslar var. plan: program kurarken doldurulacak kaslar, ex: kıyas örneğindeki hareketler */
-const LEGS_EX = ['squat', 'legext', 'rdl', 'llcurl', 'scalf', 'crunch'], LEGS_MUS = ['quads', 'hams', 'glutes', 'calves', 'abs'];
+const LEGS_EX = ['squat', 'legext', 'rdl', 'llcurl', 'scalf', 'crunch'], LEGS_MUS = ['quads', 'hams', 'glutes', 'adds', 'calves', 'abs'];
 const PARTS = {
-  full:   { short: 'Full', plan: ['chest', 'lats', 'uback', 'quads', 'hams', 'glutes', 'sdelt', 'rdelt', 'triceps', 'biceps', 'calves', 'abs'], ex: ['squat', 'bench', 'pulldown', 'rdl', 'incdb', 'cablerow', 'legext', 'llcurl', 'dblateral', 'bbcurl', 'pushdown', 'scalf', 'crunch'] },
+  full:   { short: 'Full', plan: ['chest', 'lats', 'uback', 'quads', 'hams', 'glutes', 'adds', 'sdelt', 'rdelt', 'triceps', 'biceps', 'calves', 'abs'], ex: ['squat', 'bench', 'pulldown', 'rdl', 'incdb', 'cablerow', 'legext', 'llcurl', 'dblateral', 'bbcurl', 'pushdown', 'scalf', 'crunch'] },
   upper:  { short: 'Upper', plan: ['chest', 'lats', 'uback', 'sdelt', 'rdelt', 'triceps', 'biceps'], ex: ['bench', 'incdb', 'pulldown', 'cablerow', 'dblateral', 'bbcurl', 'pushdown'] },
   lower:  { short: 'Lower', plan: LEGS_MUS, ex: LEGS_EX },
   push:   { short: 'Push', plan: ['chest', 'sdelt', 'triceps'], ex: ['bench', 'incdb', 'dblateral', 'pushdown'] },
   pull:   { short: 'Pull', plan: ['lats', 'uback', 'rdelt', 'biceps'], ex: ['pulldown', 'cablerow', 'bbcurl'] },
   legs:   { short: 'Legs', plan: LEGS_MUS, ex: LEGS_EX },
   torso:  { short: 'Torso', plan: ['chest', 'lats', 'uback', 'sdelt', 'rdelt'], ex: ['bench', 'incdb', 'pulldown', 'cablerow', 'dblateral'] },
-  limbs:  { short: 'Limbs', plan: ['quads', 'hams', 'glutes', 'triceps', 'biceps', 'calves', 'abs'], ex: ['squat', 'legext', 'rdl', 'llcurl', 'bbcurl', 'pushdown', 'scalf', 'crunch'] },
-  front:  { short: 'Ön', plan: ['chest', 'quads', 'sdelt', 'triceps', 'abs'], ex: ['bench', 'incdb', 'squat', 'legext', 'dblateral', 'pushdown', 'crunch'] },
+  limbs:  { short: 'Limbs', plan: ['quads', 'hams', 'glutes', 'adds', 'triceps', 'biceps', 'calves', 'abs'], ex: ['squat', 'legext', 'rdl', 'llcurl', 'bbcurl', 'pushdown', 'scalf', 'crunch'] },
+  front:  { short: 'Ön', plan: ['chest', 'quads', 'adds', 'sdelt', 'triceps', 'abs'], ex: ['bench', 'incdb', 'squat', 'legext', 'dblateral', 'pushdown', 'crunch'] },
   rear:   { short: 'Arka', plan: ['lats', 'uback', 'hams', 'glutes', 'rdelt', 'biceps', 'calves'], ex: ['pulldown', 'cablerow', 'rdl', 'llcurl', 'bbcurl', 'scalf'] },
   chestback: { short: 'Göğüs sırt', plan: ['chest', 'lats', 'uback'], ex: ['bench', 'incdb', 'pulldown', 'cablerow'] },
   deltarm:   { short: 'Omuz kol', plan: ['sdelt', 'rdelt', 'triceps', 'biceps'], ex: ['dblateral', 'bbcurl', 'pushdown'] },
   chesttri:  { short: 'Göğüs triceps', plan: ['chest', 'triceps'], ex: ['bench', 'incdb', 'pushdown'] },
   backbi:    { short: 'Sırt biceps', plan: ['lats', 'uback', 'biceps'], ex: ['pulldown', 'cablerow', 'bbcurl'] },
-  legdelt:   { short: 'Bacak omuz', plan: ['quads', 'hams', 'glutes', 'sdelt', 'rdelt', 'calves', 'abs'], ex: ['squat', 'legext', 'rdl', 'llcurl', 'dblateral', 'scalf', 'crunch'] },
+  legdelt:   { short: 'Bacak omuz', plan: ['quads', 'hams', 'glutes', 'adds', 'sdelt', 'rdelt', 'calves', 'abs'], ex: ['squat', 'legext', 'rdl', 'llcurl', 'dblateral', 'scalf', 'crunch'] },
   chest:  { short: 'Göğüs', plan: ['chest'], ex: ['bench', 'incdb'] },
   back:   { short: 'Sırt', plan: ['lats', 'uback'], ex: ['pulldown', 'cablerow'] },
   delts:  { short: 'Omuz', plan: ['sdelt', 'rdelt', 'abs'], ex: ['dblateral', 'crunch'] },
   arms:   { short: 'Kol', plan: ['triceps', 'biceps'], ex: ['bbcurl', 'pushdown'] },
-  legday: { short: 'Bacak', plan: ['quads', 'hams', 'glutes', 'calves'], ex: ['squat', 'legext', 'rdl', 'llcurl', 'scalf'] },
+  legday: { short: 'Bacak', plan: ['quads', 'hams', 'glutes', 'adds', 'calves'], ex: ['squat', 'legext', 'rdl', 'llcurl', 'scalf'] },
 };
 
 /* Bilinen antrenman sistemleri: id | ad | döngü | günler (gün numarası:antrenman) | kısa açıklama */

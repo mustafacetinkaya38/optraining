@@ -16,7 +16,7 @@ Aynı analizde frekansın büyümeye olumlu etkisi olası (%91), ama küçük ve
 ## Her kas ve herkes aynı hızda toparlanmaz
 Aynı zorlukta antrenmandan sonra göğüs, biceps ve triceps en çok güç kaybeden kaslar oldu; arka bacak da ön bacaktan daha çok etkilendi (Chen ve ark. 2011, 2019). Bu yüzden göğüs, biceps ve triceps için toparlanma süresini %20, arka bacak için %10 uzattım, ön bacak ve baldır için %10 kısalttım. Sıralama veriden, yüzdeler benim tahminim. Bilimsel Obez de çoğu kişinin ön bacakta 3 setten toparlanırken göğüs ve triceps'te toparlanamadığını söylüyor. Yan omuz, arka omuz ve üst sırtı da %10 hızlı saydım; bunun için ölçüm bulamadım, Ağırsağlam'ın ve Bilimsel Obez'in görüşüne dayanıyor. Bu çalışmalar antrenman yapmayan kişilerdeydi. Antrenmanlılarda 4 set bench ile 4 set squat arasında ise toparlanma farkı bulunmadı (Belcher ve ark. 2019), o yüzden farkı küçük tuttum.
 
-Kişiden kişiye fark da var. Bir çalışmada 48 saat sonra çoğu harekette katılanların %80'i eski tekrarına dönmüştü, bench press'te bu oran %70, deadlift'te %60'tı (Korak ve ark. 2015). Genetik bunun bir parçası olabilir ama hangi genin ne kadar etkilediği belli değil. Uyku, beslenme ve harekete alışkanlık da sonucu değiştirir. Aynı kişide bile kastan kasa değişebilir. Emin değilsen 3 setle dene, birkaç hafta içinde performansın düşüyorsa 2 sete in. Yukarıdaki "Nasıl toparlanıyorsun?" seçimi süreleri yavaş için %30 uzatır, hızlı için %20 kısaltır; bu yüzdeler de tahmindir.
+Kişiden kişiye fark da var. Bir çalışmada 48 saat sonra çoğu harekette katılanların %80'i eski tekrarına dönmüştü, bench press'te bu oran %70, deadlift'te %60'tı (Korak ve ark. 2015). Genetik bunun bir parçası olabilir ama hangi genin ne kadar etkilediği belli değil. Uyku, beslenme ve harekete alışkanlık da sonucu değiştirir. Aynı kişide bile kastan kasa değişebilir. Emin değilsen 3 setle dene, birkaç hafta içinde performansın düşüyorsa 2 sete in. Yukarıdaki "Nasıl toparlanıyorsun?" seçimi süreleri yavaş için %50 uzatır (48 saat yerine 72 saat), hızlı için %20 kısaltır. Yavaş toparlananlara çok eklemli hareketlerde 72 saat öneriliyor (Korak ve ark. 2015). McLester ve ark. 2001'de 10 kişiden 7'si 72 saatte, 8'i 96 saatte toparlanmıştı, yani gerçek fark bundan da büyük olabilir. Hızlı için kullandığım %20 tahmindir.
 
 ## Pushdown mı, overhead extension mı?
 Maeo ve ark. (2022) overhead extension ile triceps uzun başında %28,5, pushdown ile %19,6 büyüme ölçtü. Optimal training çevresinde buna itiraz var: pushdown'da kasın kaldıracı daha iyi, uzun boyda çalışan kas ise daha fazla ödem tutup olduğundan büyük görünebilir. Beardsley şişliğin antrenmandan 4-5 gün sonra tepe yaptığını ve ölçümlerin ödemi gerçek kastan ayıramadığını yazıyor. Bu çalışmadaki farkın ödemden geldiğini doğrudan gösteren bir veri bulamadım. Çalışma 12 hafta sürdüğü için farkın tamamını ödeme bağlamak da zor. Bu yüzden ikisini birbirine yakın tuttum: pushdown 9,5, overhead extension 9. İkisini birlikte yapmak da makul. Esnemiş pozisyona genel olarak ek puan vermiyorum.
@@ -42,6 +42,7 @@ Maeo ve ark. (2022) overhead extension ile triceps uzun başında %28,5, pushdow
 - [Chen ve ark. 2019, dokuz kasta kas hasarı](https://pubmed.ncbi.nlm.nih.gov/30663816/)
 - [Belcher ve ark. 2019, squat, bench ve deadlift sonrası toparlanma](https://pubmed.ncbi.nlm.nih.gov/30779596/)
 - [Korak ve ark. 2015, toparlanma süresi](https://digitalcommons.wku.edu/ijes/vol8/iss1/10)
+- [McLester ve ark. 2001, 24-96 saatte toparlanma](https://coachsci.sdsu.edu/csa/vol81/mcleste2.htm)
 - [Nunes ve ark. 2021, hareket sırası](https://pubmed.ncbi.nlm.nih.gov/32077380/)
 - [Coratella ve ark. 2023, curl'de tutuş ve biceps](https://pubmed.ncbi.nlm.nih.gov/36976950/)
 - [Maeo ve ark. 2022, triceps](https://pubmed.ncbi.nlm.nih.gov/35819335/)
@@ -56,3 +57,10 @@ Sistemler listesindeki puanlar, hepsi aynı hareketler ve aynı haftalık setle 
 Program kurulurken sistem ve günler korunur, içi en iyi hâline getirilir. Bir set haftalık puana 0,15'ten az katıyorsa eklenmez. Bu eşik benim tercihim: 0,04 iken makineli salonda Push / Pull / Legs ×2 haftada 80 set ve 91 puan veriyordu, 0,15 ile 62 set ve 90 puan veriyor.
 
 Dengeli değiştirmede yardımcı kasa setin yarısı kadar izole set yazılır (2 set squat: 2 leg extension, 1 hip thrust, 1 hip adductor). Ön omuz, ön kol ve bel payı küçük olduğu için ayrı hareket istemez.
+
+"Frekansı artır" tek bir programı dayatmaz. Frekans puanına en az 1 puan katan sistemleri listeler, seçimi kişiye bırakır. Seçilen sistem kişinin iyi hareketleriyle doldurulur.
+
+## İç bacak ve ön omuz (v3.2)
+İç bacak artık puanlanan 14. kas (ağırlığı 0,4). Önceden puana katılmıyordu, bu yüzden eksik kalsa da program "en iyi hâlinde" görünüyordu. Squat ve leg press iç bacağa yarım set yazar.
+
+Program kurulurken önce puana en çok katan setler eklenir, sonra yetersiz kalan kaslar tamamlanır: puana katkısı küçük diye hiçbir kas geride bırakılmaz. Haftada 1 kez çalışan kasta set eklemek yetmediği için ekleme yapılmaz, frekans önerilir. Bu ekleme Push / Pull / Legs ×2'yi haftada 58 setten 64 sete çıkarır.
