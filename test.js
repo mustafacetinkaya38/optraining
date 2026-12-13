@@ -91,8 +91,10 @@ test('toparlanma kasa ve kişiye göre değişir', () => {
 test('koruma ve öncelikli kaslar', () => {
   const full = 'Pazartesi, Çarşamba, Cuma: A\npec deck fly 2x6\nseated leg curl 2x6\nPazartesi: B\nstanding calf raise 3x6', p = E.parse(full);
   const a = E.analyze(p), b = E.analyze(p, { keep: ['calves'] });
-  assert.ok(b.raw > a.raw && b.mus.calves.held, 'haftada 3 set korumaya yeter');
-  assert.equal(E.analyze(p, { keep: ['lats'] }).raw, a.raw, 'hiç çalışmayan kas korumayla puan kazanmaz');
+  assert.ok(b.mus.calves.held, 'haftada 3 set korumaya yeter');
+  const lats = { keep: ['lats'] }, many = n => E.parse(full + (n ? `\nkeenan flap ${n}x6` : '')), raw = n => E.analyze(many(n), lats).raw;
+  assert.ok(raw(0) > a.raw && [1, 3, 9].every(n => Math.abs(raw(n) - raw(0)) < 1e-9), 'korumadaki kas 0 sette de çok sette de puanı değiştirmez');
+  for (const x of E.suggest(p, lats)) assert.ok(!/kanat/.test(x.title) && !E.analyze(x.program, lats).mus.lats.freq, 'korumadaki kası programa sokmaz: ' + x.title);
   assert.equal(E.analyze(p, { focus: ['chest'] }).raw, a.raw, 'öncelik puanı değiştirmez');
   const bad = E.parse('Pazartesi, Çarşamba, Cuma: A\nsquat 3x6\ncurl 3x6'), c = E.focusCheck(bad, { focus: ['biceps'] }, 'biceps');
   assert.deepEqual(c.map(x => x.ok), [true, false, false, false]);

@@ -6,9 +6,9 @@ const pct = x => Math.round(x * 100);
 const low = s => s.toLocaleLowerCase('tr');
 const SHORT = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
 const dayShort = (i, L) => L === 7 ? SHORT[i] : `${i + 1}`;
-const STATE = { over: 'Fazla set', low: 'Yetersiz', none: 'Hiç çalışmıyor', good: 'İyi durumda', aux: 'Puana katılmayanlar' };
+const STATE = { over: 'Fazla set', low: 'Yetersiz', none: 'Hiç çalışmıyor', good: 'İyi durumda', kept: 'Korumada', aux: 'Puana katılmayanlar' };
 const KEY = 'optraining';
-const VERSION = '3.5'; // her yayında artır
+const VERSION = '3.6'; // her yayında artır
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -19,7 +19,7 @@ const fb = () => ({ reps: S.reps, rir: S.rir, rest: S.rest, recovery: S.recovery
 /* ---------- açıklamalar ---------- */
 const names = ks => { const a = ks.map(k => low(MUSCLES[k].name)); return a.length > 3 ? `${a.slice(0, 3).join(', ')} ve ${a.length - 3} kas daha` : a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} ve ${a.at(-1)}`; };
 function why(id) {
-  const r = S.res, M = k => r.mus[k], ks = r.keys.filter(k => !M(k).held || (id === 'vol'));
+  const r = S.res, M = k => r.mus[k], ks = r.scored;
   const unsaid = S.prog.def.rir == null && S.prog.sessions.some(s => s.items.some(i => i.rir == null));
   if (!r.sets) return '';
   switch (id) {
@@ -27,7 +27,7 @@ function why(id) {
       const worn = ks.filter(k => M(k).freq >= 2.9 && M(k).tired.length); if (worn.length) return `Sık çalışıyor ama toparlanmadan: ${names(worn)}. Toparlanmadan yapılan antrenman frekans puanı kazandırmaz. Günlerin arasını açarsan daha az antrenmanla daha yüksek puan alırsın.`;
       return ok.length >= ks.length - 1 ? 'Neredeyse her kas haftada 3 kez ya da daha sık çalışıyor. Hedef bu.' :
         `${out.length ? `Hiç doğrudan çalışmayan: ${names(out)}. ` : ''}${f[0].length ? `Haftada yaklaşık 1 kez çalışan: ${names(f[0])}. Asıl kayıp burada, 2'ye çıkarmak en büyük farkı yaratır. ` : ''}${f[1].length ? `Haftada 2 civarı: ${names(f[1])}. 3'e çıkarmanın ek katkısı küçük.` : ''}`; }
-    case 'vol': { const t = ks.filter(k => M(k).tired.length), big = ks.filter(k => M(k).perSession > 6), edge = ks.filter(k => M(k).tight), out = ks.filter(k => !M(k).freq), far = r.cats.find(c => c.id === 'vol').part > .95 ? [] : ks.filter(k => !M(k).held && M(k).freq && M(k).perSession < nearOf(k, S.keep.includes(k) ? [] : S.focus) * M(k).max - .01);
+    case 'vol': { const t = ks.filter(k => M(k).tired.length), big = ks.filter(k => M(k).perSession > 6), edge = ks.filter(k => M(k).tight), out = ks.filter(k => !M(k).freq), far = r.cats.find(c => c.id === 'vol').part > .95 ? [] : ks.filter(k => M(k).freq && M(k).perSession < nearOf(k, S.focus) * M(k).max - .01);
       const limits = a => a.slice(0, 4).map(k => `${low(MUSCLES[k].name)} ${num(M(k).perSession)} (sınırı ${num(M(k).max)})`).join(', ') + (a.length > 4 ? ` ve ${a.length - 4} kas daha` : '');
       return t.length ? `Sınırını aşan kaslar, antrenman başına set: ${limits(t)}. Sonraki antrenmana kadar toparlanamazsın.` : big.length ? `Bir antrenmanda 6 setten fazla yapılan: ${names(big)}. Toparlanırsın ama 6 setten sonrası pek bir şey katmaz, o setleri başka bir güne taşımak daha iyi.` : edge.length ? `Sınırını biraz aşanlar, antrenman başına set: ${limits(edge)}. Yorgunluk yavaş yavaş birikir, antrenman başına 1 set azaltmak yeter.` : far.length ? `Hiçbir kas sınırını aşmıyor. Sınırın epey altında kalanlar, antrenman başına set: ${limits(far)}. Toparlanabildiğin kadar set ekleyebilirsin.` : out.length ? `Çalışan kaslarda setler uygun. Puanı hiç çalışmayanlar düşürüyor: ${names(out)}.` : 'Setlerin toparlanma sınırına yakın ve onu aşmıyor. Hedef bu.'; }
     case 'net': { const b = ks.filter(k => M(k).freq && M(k).net < 1);
@@ -49,7 +49,7 @@ const ABOUT = {
   net: 'Her antrenmanın verdiği uyarı toplanır, boş günlerin kas kaybı çıkarılır. Frekansla birlikte yükselir, farkı set sayısını da hesaba katması.',
   rir: '0,5-2 tekrar kala tam puan. 5 tekrar kala neredeyse sıfır.',
   fit: 'Stabilite, hedef kası doğrudan çalıştırma, yüklenebilirlik.',
-  full: '14 ana kas grubundan programda kaçı var ve en azından gelişecek kadar uyarı alıyor mu.',
+  full: '14 ana kas grubundan programda kaçı var ve en azından gelişecek kadar uyarı alıyor mu. Korumaya aldıkların sayılmaz.',
   rep: '5-8 tekrar ve 2,5 dakikadan uzun dinlenme tam puan.',
 };
 
@@ -66,7 +66,7 @@ const DRAG = '<p class="small">Plakaları sürükleyip günlerini değiştirebil
 
 function shares() { // en büyük kalan yöntemiyle yuvarla
   const cs = S.res.cats, out = cs.map(c => Math.floor(c.pts + 1e-9)); let left = S.res.total - out.reduce((a, b) => a + b, 0);
-  for (const i of cs.map((c, i) => i).sort((a, b) => (cs[b].pts % 1) - (cs[a].pts % 1))) if (left > 0 && out[i] < cs[i].max - (cs[i].id === 'full' && S.res.keys.some(k => !S.res.mus[k].freq) ? 1 : 0)) { // atlanan kas varken kapsam tam puan görünmesin
+  for (const i of cs.map((c, i) => i).sort((a, b) => (cs[b].pts % 1) - (cs[a].pts % 1))) if (left > 0 && out[i] < cs[i].max - (cs[i].id === 'full' && S.res.scored.some(k => !S.res.mus[k].freq) ? 1 : 0)) { // atlanan kas varken kapsam tam puan görünmesin
     out[i]++; left--; }
   return Object.fromEntries(cs.map((c, i) => [c.id, out[i]]));
 }
@@ -78,37 +78,37 @@ function plates() {
   const c = S.res.cats.find(c => c.id === sel);
   $('catwhy').innerHTML = `<h2>${c.name} <span>${pts[c.id]}/${c.max}</span></h2><p class="q">${ASKS[c.id]}</p><p>${esc(why(sel))}</p>${['freq', 'net'].includes(sel) && S.fast.list.length ? '<button id="faster" data-faster>Frekansı artır</button>' : ''}`;
 }
-const GROUPS = [['over', 'Sonraki antrenmana kadar dinlenemiyor ya da bir antrenmana çok set yığılıyor. Seans başına seti azalt.'], ['low', 'Gelişmesi için az. Daha sık çalıştır ya da set ekle.'], ['none', 'Programda bu kası doğrudan çalıştıran hareket yok.'], ['good', ''], ['aux', 'Başka hareketlerde zaten çalışıyorlar.']];
+const GROUPS = [['over', 'Sonraki antrenmana kadar dinlenemiyor ya da bir antrenmana çok set yığılıyor. Seans başına seti azalt.'], ['low', 'Gelişmesi için az. Daha sık çalıştır ya da set ekle.'], ['none', 'Programda bu kası doğrudan çalıştıran hareket yok.'], ['good', ''], ['kept', 'Puanını etkilemiyorlar.'], ['aux', 'Başka hareketlerde zaten çalışıyorlar.']];
 function muscles() {
-  const r = S.res, all = Object.keys(MUSCLES).filter(k => MUSCLES[k].w || r.mus[k].weekly), group = k => MUSCLES[k].w ? r.mus[k].state : 'aux', sel = S.mus;
-  document.querySelectorAll('.m').forEach(p => { const k = p.dataset.m; p.setAttribute('class', `m ${MUSCLES[k].w ? r.mus[k].state : ''} ${k === sel ? 'sel' : ''}`); });
+  const r = S.res, all = Object.keys(MUSCLES).filter(k => MUSCLES[k].w || r.mus[k].weekly), group = k => S.keep.includes(k) ? 'kept' : MUSCLES[k].w ? r.mus[k].state : 'aux', sel = S.mus;
+  document.querySelectorAll('.m').forEach(p => { const k = p.dataset.m; p.setAttribute('class', `m ${MUSCLES[k].w && !S.keep.includes(k) ? r.mus[k].state : ''} ${k === sel ? 'sel' : ''}`); });
   const L = r.cycle, cells = Array.from({ length: L * Math.ceil(6 / L) }, (_, i) => i); // kısa döngüler tekrar edilerek gösterilir
   $('weekh').textContent = L === 7 ? 'Kasların bu hafta' : 'Kasların bu döngüde';
   $('week').style.setProperty('--n', cells.length); $('week').classList.toggle('tight', cells.length > 8);
   $('week').innerHTML = `<div class="wk head"><span></span>${cells.map(i => `<span class="${i && i % L === 0 ? 'turn' : ''}">${dayShort(i % L, L)}</span>`).join('')}</div>` + GROUPS.map(([g, note]) => { const ks = all.filter(k => group(k) === g);
     return ks.length ? `<h2 class="grp ${g}">${STATE[g]} <span>${ks.length}</span></h2>${note ? `<p class="sub">${note}</p>` : ''}${ks.map(k => { const m = r.mus[k];
-      return `<button class="wk" id="w-${k}" data-m="${k}" aria-expanded="${k === sel}"><span>${MUSCLES[k].name}${S.focus.includes(k) ? '<small>öncelikli</small>' : S.keep.includes(k) ? '<small>korumada</small>' : ''}</span>${cells.map(i => { const d = m.days[i % L];
+      return `<button class="wk" id="w-${k}" data-m="${k}" aria-expanded="${k === sel}"><span>${MUSCLES[k].name}${S.focus.includes(k) ? '<small>öncelikli</small>' : ''}</span>${cells.map(i => { const d = m.days[i % L];
         return `<i class="${d.sets >= (k === 'fdelt' ? .5 : 1) ? 'hit' : m.cover[i % L] ? 'on' : ''}">${d.sets ? num(d.sets) : ''}</i>`; }).join('')}</button>${k === sel ? detail(k) : ''}`; }).join('')}` : ''; }).join('');
 }
 function detail(k) { // seçili kasın hemen altında açılır
   const r = S.res, L = r.cycle, m = r.mus[k], t = m.tired[0], w = MUSCLES[k].w, name = MUSCLES[k].name;
   const from = Object.entries(m.from).sort((a, b) => b[1] - a[1]).map(([e, s]) => `${EX[e].name} (${num(s)})`).join(', ');
   S.tips = {}; const tips = S.focus.includes(k) ? S.tips[k] = focusCheck(S.prog, fb(), k) : [];
-  const kept = !S.keep.includes(k) ? '' : !m.freq ? 'Korumak için haftada en az 3 set gerek, o yüzden hâlâ eksik görünüyor.' : m.held ? `Haftada ${num(m.weekly)} setle korunuyor, eksik sayılmıyor.${m.weekly > 6 ? ' Bu kadarı gerekmez, azaltıp payı öncelikli kasına ayırabilirsin.' : ''}` : m.weekly < 3 ? `Haftada ${num(m.weekly)} set korumaya yetmiyor, 3 sete tamamla.` : 'Korumaya tam yetmiyor. Boş günler uzun ya da setler tükenişten uzak: 1 set ekle ya da setleri tükenişe daha yakın bitir.';
+  const kept = !S.keep.includes(k) ? '' : !m.freq ? 'Puanını etkilemiyor. Ama hiç çalıştırmazsan zamanla küçülür, korumak için haftada 3 set yeter.' : m.held ? `Haftada ${num(m.weekly)} setle korunuyor.${m.weekly > 6 ? ' Bu kadarı gerekmez, azaltıp payı öncelikli kasına ayırabilirsin.' : ''}` : m.weekly < 3 ? `Haftada ${num(m.weekly)} set korumaya tam yetmeyebilir. Puanını etkilemez ama küçülsün istemiyorsan 3 sete tamamla.` : 'Puanını etkilemiyor ama korumaya tam yetmeyebilir. Boş günler uzun ya da setler tükenişten uzak: 1 set ekle ya da setleri tükenişe daha yakın bitir.';
   return `<div class="detail" id="detail"><p>${!m.freq ? (m.weekly ? 'Yalnızca yardımcı olarak çalışıyor, seans başına 1 tam set bile almıyor.' : 'Programda bu kası çalıştıran hareket yok.') :
     `Haftada ${num(m.freq)} kez, antrenman başına ortalama ${num(m.perSession)} set, toplam ${num(m.weekly)}. ${t ? `${L === 7 ? `${DAYS[t.day]} gününün` : `${t.day + 1}. günün`} seti için yaklaşık ${num(t.need)} gün gerek, sonraki antrenmana ${t.gap} gün var.` :
-      m.cover.some(x => !x) ? `${L === 7 ? 'Haftanın' : `${L} günlük döngünün`} ${m.cover.filter(x => !x).length} günü boş geçiyor.` : m.tight ? 'Setlerin toparlanma sınırının biraz üstünde.' : 'Toparlanma süresi yeterli.'} ${!w || m.held ? '' : m.max >= 6 ? 'Araya giren günler 6 setten toparlanmaya yeter, bir antrenmanda fazlası pek bir şey katmaz.' : `Bu günlerle antrenman başına yaklaşık ${num(m.max)} sete kadar toparlanabilirsin.`}`}${w ? ` Puanı ${m.score}/100.` : ''}</p>${from ? `<p class="small">Setlerin geldiği yer: ${from}</p>` : ''}${kept ? `<p>${kept}</p>` : ''}
+      m.cover.some(x => !x) ? `${L === 7 ? 'Haftanın' : `${L} günlük döngünün`} ${m.cover.filter(x => !x).length} günü boş geçiyor.` : m.tight ? 'Setlerin toparlanma sınırının biraz üstünde.' : 'Toparlanma süresi yeterli.'} ${!w || S.keep.includes(k) ? '' : m.max >= 6 ? 'Araya giren günler 6 setten toparlanmaya yeter, bir antrenmanda fazlası pek bir şey katmaz.' : `Bu günlerle antrenman başına yaklaşık ${num(m.max)} sete kadar toparlanabilirsin.`}`}${w && !S.keep.includes(k) ? ` Puanı ${m.score}/100.` : ''}</p>${from ? `<p class="small">Setlerin geldiği yer: ${from}</p>` : ''}${kept ? `<p>${kept}</p>` : ''}
     ${tips.length ? `<ul class="tips">${tips.map((x, i) => `<li class="${x.ok ? 'ok' : 'no'}"><span>${esc(x.text)}</span>${x.btn ? `<button id="tip-${k}-${i}" data-tip="${k},${i}">${esc(x.btn)}${x.total !== r.total ? `, puan ${x.total}` : ''}</button>` : ''}</li>`).join('')}</ul>` : ''}
-    <div class="row">${w && ['low', 'none'].includes(m.state) ? `<button class="main" data-more="${k}">${name} hareketi ekle</button>` : ''}${BEST[k] ? `<button id="foc-${k}" data-pri="focus,${k}" aria-pressed="${S.focus.includes(k)}">Öne çıkar</button><button id="kee-${k}" data-pri="keep,${k}" aria-pressed="${S.keep.includes(k)}">Korumada tut</button>` : ''}</div>
-    ${BEST[k] ? '<p class="small">Öne çıkar: zor gelişen kasına programın iyi davranıyor mu diye bakarım. Korumada tut: az set yaptığın için puan kırmam. İkisinde de en fazla 3 kas.</p>' : ''}</div>`;
+    <div class="row">${w && !S.keep.includes(k) && ['low', 'none'].includes(m.state) ? `<button class="main" data-more="${k}">${name} hareketi ekle</button>` : ''}${BEST[k] ? `<button id="foc-${k}" data-pri="focus,${k}" aria-pressed="${S.focus.includes(k)}">Öne çıkar</button><button id="kee-${k}" data-pri="keep,${k}" aria-pressed="${S.keep.includes(k)}">Korumada tut</button>` : ''}</div>
+    ${BEST[k] ? '<p class="small">Öne çıkar: zor gelişen kasına programın iyi davranıyor mu diye bakarım. Korumada tut: az çalıştırsan da hiç çalıştırmasan da puanını etkilemez. İkisinde de en fazla 3 kas.</p>' : ''}</div>`;
 }
 function suggestions() {
-  const [a, ...rest] = S.sug, often = S.fast.list.length > 0, short = S.res.keys.filter(k => ['low', 'none'].includes(S.res.mus[k].state) && !S.res.mus[k].held), over = S.res.keys.filter(k => S.res.mus[k].state === 'over'), held = S.keep.filter(k => S.res.mus[k].helped);
+  const [a, ...rest] = S.sug, often = S.fast.list.length > 0, short = S.res.scored.filter(k => ['low', 'none'].includes(S.res.mus[k].state)), over = S.res.scored.filter(k => S.res.mus[k].state === 'over'), held = S.keep;
   const row = (s, i) => `<div class="fix"><div><h3>${esc(s.title)}</h3><p>${esc(s.why)}</p></div><button id="fix-${i}" data-fix="${S.sug.indexOf(s)}">${s.gain ? `Uygula, ${s.to} olsun` : 'Uygula, puan aynı'}</button></div>`,
     others = rest.length || often ? `<h2>${a ? 'Diğer seçenekler' : 'Daha yüksek puan için'}</h2>${often ? `<div class="fix"><div><h3>${S.fast.now.avg < 1.75 ? 'Frekansın düşük' : 'Frekansın daha iyi olabilir'}</h3><p>${S.fast.rare.length} kas grubu haftada 3 kereden az çalışıyor. Daha sık çalıştıran sistemlerden kendine uyanı seçebilirsin.</p></div><button id="faster2" data-faster>Frekansı artır</button></div>` : ''}${rest.map((s, i) => row(s, i + 1)).join('')}` : '';
   $('sug').innerHTML = a ? `<div class="first"><h2>İlk bunu yap</h2><h3>${esc(a.title)}</h3><p>${esc(a.why)}</p><button class="main" id="fix-0" data-fix="${S.sug.indexOf(a)}">${a.keeps ? `Programı göster, ${a.to} puan` : a.gain ? `Uygula, puanın ${a.to} olsun` : 'Uygula, puan aynı kalır'}</button></div>${others}`
     : `<div class="first"><h2>${short.length || over.length ? 'Bu günlerle daha iyisi zor' : often ? 'Bu sistemin en iyi hâlindesin' : 'Düzeltecek bir şey yok'}</h2><p>${over.length ? `${names(over).replace(/^./, c => c.toLocaleUpperCase('tr'))} sonraki antrenmana kadar toparlanamıyor. Aynı kası çalıştıran günlerin arasını aç ya da setini azalt. ` : ''}${short.length ? `${names(short).replace(/^./, c => c.toLocaleUpperCase('tr'))} hâlâ yetersiz. ${short.every(k => S.res.mus[k].freq < 1.6) ? 'Set eklemek bunu çözmüyor' : 'Bu günlere daha fazla set sığmıyor'}, ${often ? 'daha sık çalışmaları gerekiyor' : 'günlerin arasını açman gerekiyor'}. ` : often && !over.length ? 'Bu günlerle puanını artıracak başka bir şey bulamadım. ' : ''}Bundan sonrası ağırlıkları artırmak ve toparlandığını takip etmek.</p></div>${others}`;
-  $('kept').textContent = held.length ? `Korumada saydığın kaslar eksik sayılmadı: ${names(held)}.` : '';
+  $('kept').textContent = held.length ? `Korumaya aldığın kaslar puana katılmadı: ${names(held)}.` : '';
 }
 const OPTIONS = [...EXERCISES].sort((a, b) => a.name.localeCompare(b.name)).map(e => `<option value="${e.id}">${e.name}</option>`).join('');
 const REPS = ['4-6', '5-8', '6-10', '8-12', '10-15', '15-20'];
@@ -297,7 +297,7 @@ function askView() {
     ${has ? `<h3>Şu an yaptığın hareketler</h3><div class="opts">${opt('o', 1, 'Uygun olanları koru', a.own)}${opt('o', 0, 'Hepsini sen seç', !a.own)}</div>` : ''}
     <h3>Geri kalan bir kasın var mı?</h3><p class="small">Antrenmanın başına alırım, toparlanabiliyorsan 1 set fazla veririm. En fazla 3, boş da geçebilirsin.</p>
     <div class="opts">${FOCUSABLE.map(k => opt('f', k, MUSCLES[k].name, a.focus.includes(k))).join('')}</div>
-    <h3>Fazla gelişmiş bir kasın var mı?</h3><p class="small">Küçülmeyecek kadar set yazarım, kalan vakit öbür kaslara gider. En fazla 3, boş da geçebilirsin.</p>
+    <h3>Fazla gelişmiş bir kasın var mı?</h3><p class="small">Küçülmeyecek kadar set yazarım, kalan vakit öbür kaslara gider. Puanını etkilemez. En fazla 3, boş da geçebilirsin.</p>
     <div class="opts">${FOCUSABLE.map(k => opt('k', k, MUSCLES[k].name, a.keep.includes(k))).join('')}</div>
     </div><footer><button class="main" id="build" data-build>Programı kur</button></footer>`;
 }
@@ -318,9 +318,9 @@ function build() {
   D.i = 0; D.view = 'made'; D.built = true; touch(); madeView(); $('done').focus();
 }
 function madeView() {
-  const p = D.p, r = analyze(p, fb()), s = systemOf(p), L = p.cycle, n = p.sessions.reduce((a, x) => a + x.days.length, 0) * 7 / L, rare = r.keys.filter(k => r.mus[k].freq && r.mus[k].freq < 1.6);
+  const p = D.p, r = analyze(p, fb()), s = systemOf(p), L = p.cycle, n = p.sessions.reduce((a, x) => a + x.days.length, 0) * 7 / L, rare = r.scored.filter(k => r.mus[k].freq && r.mus[k].freq < 1.6);
   const sets = Math.round(p.sessions.reduce((a, x) => a + x.days.length * x.items.reduce((b, i) => b + i.sets, 0), 0) * 7 / L);
-  const tip = r.keys.some(k => r.mus[k].tired.length) ? 'Antrenman günlerin birbirine yakın olduğu için bazı kaslar tam toparlanamıyor. Araya boş gün koyabilirsen puan artar.'
+  const tip = r.scored.some(k => r.mus[k].tired.length) ? 'Antrenman günlerin birbirine yakın olduğu için bazı kaslar tam toparlanamıyor. Araya boş gün koyabilirsen puan artar.'
     : s && rare.length > 2 ? `Bu sistemde ${names(rare)} haftada yalnızca 1 kez çalışıyor, puanı sınırlayan bu. Set eklemek bunu çözmez.` : n < 3 ? `Haftada ${n} günle ulaşılabilecek puan sınırlı. Bir gün daha ayırabilirsen en büyük farkı o yaratır.` : '';
   $('dlg').innerHTML = `<header><h2>${s ? `${s.name}, en iyi hâli` : 'Programın hazır'}</h2><b class="big">${r.total}<small>/100</small></b></header><div class="body made">
     <p class="lead1">Haftada ${sets} set. Daha fazlası puana neredeyse hiç katmıyor, yalnızca yorar.</p>${tip ? `<p>${tip}</p>` : ''}<p><b>Sevmediğin harekete dokun, değiştir.</b></p>
@@ -480,7 +480,7 @@ function habit(k) { // programda kaç harekette yazıyor, hepsi aynı mı
 function render() {
   const focus = document.activeElement?.id;
   S.prog = parse(S.text); S.res = analyze(S.prog, fb()); S.sug = S.res.sets ? suggest(S.prog, { ...fb(), gear: S.ans.gear, time: S.ans.asked ? S.ans.time : 75 }) : []; S.fast = S.res.sets ? fasterSystems(S.prog, fb()) : { list: [] };
-  $('total').textContent = S.res.total; $('verdict').textContent = verdict(S.res.total, S.res.keys.filter(k => S.res.mus[k].tired.length).length);
+  $('total').textContent = S.res.total; $('verdict').textContent = verdict(S.res.total, S.res.scored.filter(k => S.res.mus[k].tired.length).length);
   $('empty').hidden = S.res.sets > 0; $('scored').hidden = !S.res.sets;
   $('drec').value = S.recovery; $('undo').hidden = !S.undo.length;
   for (const k in HABITS) { const h = habit(k), el = $(HABITS[k]), v = h.full ? h.same : S[k], val = v == null ? '' : k === 'reps' ? fmtReps(v) : String(v);
@@ -533,7 +533,7 @@ const DO = {
     openDialog(work().sessions.findIndex(s => !s.items.length && s.name === name)); },
 };
 $('copy').addEventListener('click', async e => {
-  const r = S.res, b = e.target, out = [`Optraining puanım: ${r.total}/100 (${verdict(r.total, r.keys.filter(k => r.mus[k].tired.length).length)})`, ...r.cats.map(c => `${c.name}: ${shares()[c.id]}/${c.max}`), '', S.text].join('\n');
+  const r = S.res, b = e.target, out = [`Optraining puanım: ${r.total}/100 (${verdict(r.total, r.scored.filter(k => r.mus[k].tired.length).length)})`, ...r.cats.map(c => `${c.name}: ${shares()[c.id]}/${c.max}`), '', S.text].join('\n');
   try { await navigator.clipboard.writeText(out); b.textContent = 'Kopyalandı'; } catch { b.textContent = 'Kopyalanamadı'; }
   setTimeout(() => { b.textContent = 'Sonucu kopyala'; }, 1800);
 });
@@ -545,7 +545,7 @@ for (const k in HABITS) $(HABITS[k]).addEventListener('change', e => {
 });
 $('drec').addEventListener('change', e => {
   const was = S.res.total; S.recovery = +e.target.value; render(); if (!S.res.sets) return;
-  const t = S.res.keys.filter(k => S.res.mus[k].tired.length), n = names(t);
+  const t = S.res.scored.filter(k => S.res.mus[k].tired.length), n = names(t);
   toast(`${S.res.total === was ? 'Puan aynı.' : `Puan ${was} yerine ${S.res.total}.`} ${t.length ? `${n[0].toLocaleUpperCase('tr') + n.slice(1)} bu setlerle toparlanamıyor, sana göre set sayısı Puan sekmesinde.` : 'Bütün kasların bu setlerle toparlanıyor.'}`, null);
 });
 
