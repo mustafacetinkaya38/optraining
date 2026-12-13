@@ -109,3 +109,32 @@ Row adlarında tutuş yazıyor. Dar tutuş ve dirsek gövdeye yakın: kanat. Gen
 - [Padovan ve ark. 2025, seated row'da tutuş](https://johk.pl/wp-content/uploads/2025/09/Padovan_proof.pdf)
 - [Kassiano ve ark. 2022, hareket çeşitliliği](https://pubmed.ncbi.nlm.nih.gov/35438660/)
 - [Schoenfeld ve ark. 2017, haftalık set ve kas gelişimi](https://pubmed.ncbi.nlm.nih.gov/27433992/)
+
+## Her programda mantıklı sonuç (v3.7)
+48 farklı program puanlandı, iki ayrı model (Gemini Neon ve Claude Sonnet) sonuçları eleştirdi, haklı eleştiriler işlendi.
+
+- Hacim 30, net uyarı 10 puan oldu (önce 25 ve 15). Net uyarı frekansla örtüşüyor, aynı eksik iki kez ceza alıyordu.
+- Setin etkisi tekrar, dinlenme, tükenişe yakınlık ve harekete bağlı. 5-30 tekrar benzer, 3 tekrarın altı zayıf sayılır. 60 saniye ve altında dinlenme sonraki setlerin etkisini düşürür, ilk seti düşürmez. Kısa dinlenmeyle yapılan ek set, o seti hiç yapmamaktan kötü sayılmaz. Yön araştırmadan, eğrilerin dikliği tercih.
+- Robinson ve ark. 2024'teki tükenişe yakınlık eğimini tam olarak bulamadım. 5 tekrar kala bırakılan setin yarısı kadar sayılması tercih.
+- Toplamı 26 seti geçen antrenmanda etki azalır. Geç yapılan hareketin zayıfladığı biliniyor, 26 sayısı ve eğri tercih.
+- Sınır her antrenmanın kendinden sonraki arasına göre hesaplanır.
+- Sınır aşılınca puan daha hızlı düşer ama antrenmanın etkisi en az dörtte bir sayılır. Yüksek hacmin az hacimden kötü büyüttüğünü gösteren çalışma yok. Puan büyüme tahmini değil, programın bu yaklaşıma uygunluğudur.
+- Haftada 1 çalışan kas hacimden en çok %60 puan alır. Tercih.
+- "İyi" kas: haftada en az 2 kez ve sınırının yaklaşık yarısı kadar set. "Sınırını aşan" yalnızca toparlanma iyi olmasını engelliyorsa yazılır.
+- Üst üste günler: ertesi gün yapılan antrenmanın uyarısının artık %20'si sayılmıyor (önce %30). İki küçük çalışmada üst üste 3 gün ile arası açık 3 gün benzer sonuç verdi. 48 saat aralık hâlâ en iyi sayılıyor, bu bir tercih.
+- Haftalık set çok azsa sıklık açığı kapatmaz: haftada 3 set, 4-6 setten az büyütür. Eğri tercih.
+- Doğrudan hareketi olmayan, yalnızca başka harekette yardımcı çalışan kas daha az sayılır (ön omuz hariç, preslerde ana yükü o alıyor).
+- Tükenişin ötesi (drop set, negatif, zorlama tekrar) önerilmez. Drop setin büyümede normal setten üstün olduğu gösterilmedi; burada daha çok yorduğu varsayılıp puan düşürülüyor. Düşüşün büyüklüğü tercih.
+- Bir kasın "toparlanamıyor" sayılması artık yalnızca gereken ve eldeki dinlenmeye bağlı. Önce puana da bakıyordu, bu yüzden aynı setle daha seyrek çalışan kas bazen daha yorgun görünüyordu.
+- Toparlanmak için yeterli seti olan ama yorgun kas "yetersiz" değil, "sınırını biraz aşan" sayılır.
+- Upper ve lower'ı aynı seansta çalıştıran adsız A/B programları full body sayılır.
+
+### Önerilen program gerçekten en iyisi mi?
+"Programını en iyi hâline getir" önerisi artık kurduğu programı tek tek değiştirerek iyileştiriyor: set ekle, set çıkar, hareket değiştir, hareket ekle ya da sil. Daha iyisini bulamayınca duruyor ve bunu üç ayrı başlangıçtan deniyor. Yalnızca puana bakmıyor; yorgun ya da geride kalan kas, doğrudan hareketi olmayan kas ve gereksiz fazla hareket de ceza alıyor. Kurallar: hareket başına en çok 3 set (kasın tek iyi hareketi varsa 4), kas başına en çok 3 hareket. Sonuç, aynı kurallarla çalışan bağımsız bir rastgele aramayla karşılaştırıldı.
+- Serbest ağırlığın hareket puanı yükseldi: makineden biraz düşük, yarı yarıya değil.
+
+- [Singer ve ark. 2024, setler arası dinlenme](https://pubmed.ncbi.nlm.nih.gov/39205815/)
+- [Robinson ve ark. 2024, tükenişe yakınlık](https://pubmed.ncbi.nlm.nih.gov/38970765/)
+- [Yang ve ark. 2018, üst üste ve arası açık günler](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6015912/)
+- [2018, üst üste ve arası açık 3 gün](https://pubmed.ncbi.nlm.nih.gov/27682004/)
+- [Sødal ve ark. 2023, drop set](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10390395/)
