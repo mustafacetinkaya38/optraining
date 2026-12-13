@@ -169,7 +169,9 @@ test('puan sıralaması felsefeye uyar', () => {
   const s = Object.fromEntries(D.PRESETS.map(p => [p.id, score(p.text)]));
   console.log(s);
   assert.ok(s.fb3 >= 90 && s.ulfb >= 90);
-  assert.ok(s.fb3 > s.ul2 && s.ul2 > s.ppl && s.ppl > s.bro);
+  assert.ok(s.fb3 > s.ul2 && Math.abs(s.ul2 - s.ppl) <= 1 && s.ppl > s.pplhi && s.ppl > s.bro); // aynı set, aynı frekans: aynı puan
+  const week = id => Object.values(E.analyze(E.parse(D.PRESETS.find(p => p.id === id).text)).mus).map(m => m.weekly);
+  assert.deepEqual(week('ppl'), week('ul2')); assert.deepEqual(week('bro'), week('ul2'));
   assert.ok(score('Full body x3\nlateral raise 1x6') < 25);
   assert.equal(score(''), 0);
   const base = D.PRESETS[0].text;

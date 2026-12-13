@@ -253,7 +253,44 @@ Romanian deadlift 3x6-10
 Lying leg curl 2x8-12
 Standing calf raise 3x8-12
 Cable crunch 2x10-15` },
+  /* ul2, ppl ve bro: aynı hareketler, aynı haftalık set. Kıyasta yalnızca günlere dağılımın farkı görünsün */
   { id: 'ppl', name: 'Push pull legs ×2', text:
+`Pazartesi, Perşembe: Push
+Barbell bench press 3x6-10
+Incline dumbbell press 2x8-12
+Dumbbell lateral raise 3x10-15
+Triceps pushdown 3x8-12
+Salı, Cuma: Pull
+Lat pulldown 3x8-12
+Seated cable row 2x8-12
+Barbell curl 3x8-12
+Çarşamba, Cumartesi: Legs
+Barbell squat 3x5-8
+Leg extension 2x10-15
+Romanian deadlift 3x6-10
+Lying leg curl 2x8-12
+Standing calf raise 3x8-12
+Cable crunch 2x10-15` },
+  { id: 'bro', name: 'Bölgesel (bro split)', text:
+`Pazartesi: Göğüs
+Barbell bench press 6x6-10
+Incline dumbbell press 4x8-12
+Salı: Sırt
+Lat pulldown 6x8-12
+Seated cable row 4x8-12
+Çarşamba: Omuz, karın
+Dumbbell lateral raise 6x10-15
+Cable crunch 4x10-15
+Perşembe: Kol
+Barbell curl 6x8-12
+Triceps pushdown 6x8-12
+Cuma: Bacak
+Barbell squat 6x5-8
+Leg extension 4x10-15
+Romanian deadlift 6x6-10
+Lying leg curl 4x8-12
+Standing calf raise 6x8-12` },
+  { id: 'pplhi', name: 'Push pull legs ×2, yüksek hacim', text:
 `Pazartesi, Perşembe: Push
 Bench press 4x8-10
 Incline dumbbell press 3x8-12
@@ -276,7 +313,7 @@ Leg extension 3x12-15
 Romanian deadlift 3x8-10
 Leg curl 3x10-12
 Calf raise 4x12-15` },
-  { id: 'bro', name: 'Bölgesel (bro split)', text:
+  { id: 'brohi', name: 'Bölgesel, yüksek hacim', text:
 `Pazartesi: Göğüs
 Bench press 4x10
 Incline dumbbell press 4x10
