@@ -49,3 +49,10 @@ Maeo ve ark. (2022) overhead extension ile triceps uzun başında %28,5, pushdow
 ## Bağımsızlık notu
 
 Bağımsız bir araçtır; adı geçen kişilerce hazırlanmadı ve onaylanmadı. Beardsley'nin ücretli yazılarının tamamını okuyamadım, herkese açık kısımlarını kullandım. Sakatlığın ya da sağlık sorunun varsa programını bir uzmanla belirle.
+
+## Sistemler ve önerilen set sayısı (v3.0)
+Sistemler listesindeki puanlar, hepsi aynı hareketler ve aynı haftalık setle (68 set) yazılarak hesaplanır. Aradaki fark yalnızca günlere dağılımdır. Günleri kayan döngülerde set, döngü uzunluğuna göre en yakın tam sayıya yuvarlanır.
+
+Program kurulurken sistem ve günler korunur, içi en iyi hâline getirilir. Bir set haftalık puana 0,15'ten az katıyorsa eklenmez. Bu eşik benim tercihim: 0,04 iken makineli salonda Push / Pull / Legs ×2 haftada 80 set ve 91 puan veriyordu, 0,15 ile 62 set ve 90 puan veriyor.
+
+Dengeli değiştirmede yardımcı kasa setin yarısı kadar izole set yazılır (2 set squat: 2 leg extension, 1 hip thrust, 1 hip adductor). Ön omuz, ön kol ve bel payı küçük olduğu için ayrı hareket istemez.

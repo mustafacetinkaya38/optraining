@@ -139,24 +139,91 @@ const EX = Object.fromEntries(EXERCISES.map(e => [e.id, e]));
 /* Gerçek bir kas hedefi olmayan kayıtlar (kardiyo, rotator cuff...) uygunluk puanına katılmaz */
 EXERCISES.forEach(e => { e.neutral = Object.values(e.mus).every(v => !v); });
 
-/* Boş programdan başlarken kurulan antrenmanlar */
-const SPLITS_START = [
-  { name: 'Full body', sets: 2, sessions: [['Full body', [0, 2, 4]]] },
-  { name: 'Gün aşırı full body', sets: 1, cycle: 2, sessions: [['Full body', [0]]] },
-  { name: 'Upper / Lower', sets: 3, sessions: [['Upper', [0, 3]], ['Lower', [1, 4]]] },
-  { name: 'Push / Pull / Legs', sets: 3, sessions: [['Push', [0, 3]], ['Pull', [1, 4]], ['Legs', [2, 5]]] },
-  { name: 'Bölgesel', sets: 3, sessions: [['Göğüs', [0]], ['Sırt', [1]], ['Omuz', [2]], ['Bacak', [3]], ['Kol', [4]]] },
-  { name: 'Kendim kurayım', sets: 2, sessions: [['Antrenman 1', [0]]] },
-];
+/* Bir antrenmanda hangi kaslar var. plan: program kurarken doldurulacak kaslar, ex: kıyas örneğindeki hareketler */
+const LEGS_EX = ['squat', 'legext', 'rdl', 'llcurl', 'scalf', 'crunch'], LEGS_MUS = ['quads', 'hams', 'glutes', 'calves', 'abs'];
+const PARTS = {
+  full:   { short: 'Full', plan: ['chest', 'lats', 'uback', 'quads', 'hams', 'glutes', 'sdelt', 'rdelt', 'triceps', 'biceps', 'calves', 'abs'], ex: ['squat', 'bench', 'pulldown', 'rdl', 'incdb', 'cablerow', 'legext', 'llcurl', 'dblateral', 'bbcurl', 'pushdown', 'scalf', 'crunch'] },
+  upper:  { short: 'Upper', plan: ['chest', 'lats', 'uback', 'sdelt', 'rdelt', 'triceps', 'biceps'], ex: ['bench', 'incdb', 'pulldown', 'cablerow', 'dblateral', 'bbcurl', 'pushdown'] },
+  lower:  { short: 'Lower', plan: LEGS_MUS, ex: LEGS_EX },
+  push:   { short: 'Push', plan: ['chest', 'sdelt', 'triceps'], ex: ['bench', 'incdb', 'dblateral', 'pushdown'] },
+  pull:   { short: 'Pull', plan: ['lats', 'uback', 'rdelt', 'biceps'], ex: ['pulldown', 'cablerow', 'bbcurl'] },
+  legs:   { short: 'Legs', plan: LEGS_MUS, ex: LEGS_EX },
+  torso:  { short: 'Torso', plan: ['chest', 'lats', 'uback', 'sdelt', 'rdelt'], ex: ['bench', 'incdb', 'pulldown', 'cablerow', 'dblateral'] },
+  limbs:  { short: 'Limbs', plan: ['quads', 'hams', 'glutes', 'triceps', 'biceps', 'calves', 'abs'], ex: ['squat', 'legext', 'rdl', 'llcurl', 'bbcurl', 'pushdown', 'scalf', 'crunch'] },
+  front:  { short: 'Ön', plan: ['chest', 'quads', 'sdelt', 'triceps', 'abs'], ex: ['bench', 'incdb', 'squat', 'legext', 'dblateral', 'pushdown', 'crunch'] },
+  rear:   { short: 'Arka', plan: ['lats', 'uback', 'hams', 'glutes', 'rdelt', 'biceps', 'calves'], ex: ['pulldown', 'cablerow', 'rdl', 'llcurl', 'bbcurl', 'scalf'] },
+  chestback: { short: 'Göğüs sırt', plan: ['chest', 'lats', 'uback'], ex: ['bench', 'incdb', 'pulldown', 'cablerow'] },
+  deltarm:   { short: 'Omuz kol', plan: ['sdelt', 'rdelt', 'triceps', 'biceps'], ex: ['dblateral', 'bbcurl', 'pushdown'] },
+  chesttri:  { short: 'Göğüs triceps', plan: ['chest', 'triceps'], ex: ['bench', 'incdb', 'pushdown'] },
+  backbi:    { short: 'Sırt biceps', plan: ['lats', 'uback', 'biceps'], ex: ['pulldown', 'cablerow', 'bbcurl'] },
+  legdelt:   { short: 'Bacak omuz', plan: ['quads', 'hams', 'glutes', 'sdelt', 'rdelt', 'calves', 'abs'], ex: ['squat', 'legext', 'rdl', 'llcurl', 'dblateral', 'scalf', 'crunch'] },
+  chest:  { short: 'Göğüs', plan: ['chest'], ex: ['bench', 'incdb'] },
+  back:   { short: 'Sırt', plan: ['lats', 'uback'], ex: ['pulldown', 'cablerow'] },
+  delts:  { short: 'Omuz', plan: ['sdelt', 'rdelt', 'abs'], ex: ['dblateral', 'crunch'] },
+  arms:   { short: 'Kol', plan: ['triceps', 'biceps'], ex: ['bbcurl', 'pushdown'] },
+  legday: { short: 'Bacak', plan: ['quads', 'hams', 'glutes', 'calves'], ex: ['squat', 'legext', 'rdl', 'llcurl', 'scalf'] },
+};
+
+/* Bilinen antrenman sistemleri: id | ad | döngü | günler (gün numarası:antrenman) | kısa açıklama */
+const SYSTEMS = `
+fb2|Full body ×2|7|0:full 3:full|Her antrenmanda bütün vücut. Haftada 2 gün ayırabilene en uygunu.
+ul1|Upper / Lower ×1|7|0:upper 3:lower|Bir gün üst, bir gün alt. Her kas haftada bir kez çalışır.
+fb3|Full body ×3|7|0:full 2:full 4:full|Her antrenmanda bütün vücut. Her kas haftada 3 kez çalışır.
+ulf|Upper / Lower / Full|7|0:upper 2:lower 4:full|Üst, alt, sonra bütün vücut. Her kas haftada 2 kez çalışır.
+ppl1|Push / Pull / Legs ×1|7|0:push 2:pull 4:legs|İtiş, çekiş, bacak. Her kas haftada bir kez çalışır.
+bro3|Göğüs triceps, sırt biceps, bacak omuz|7|0:chesttri 2:backbi 4:legdelt|Salonda en sık verilen 3 günlük bölgesel program.
+ul2|Upper / Lower ×2|7|0:upper 1:lower 3:upper 4:lower|Üst ve alt, ikişer kez. Her kas haftada 2 kez çalışır.
+pplu|Push / Pull / Legs / Upper|7|0:push 1:pull 2:legs 4:upper|PPL'e bir üst gün eklenir. Üst vücut 2, bacak 1 kez çalışır.
+tl2|Torso / Limbs ×2|7|0:torso 1:limbs 3:torso 4:limbs|Bir gün gövde, bir gün kol ve bacak. Kollar dinçken çalışır.
+ap2|Ön / Arka ×2|7|0:front 1:rear 3:front 4:rear|Anterior / Posterior. Bir gün vücudun önü, bir gün arkası.
+ulppl|Upper / Lower / Push / Pull / Legs|7|0:upper 1:lower 3:push 4:pull 5:legs|ULPPL. 5 günde her kas haftada 2 kez çalışır.
+pplul|Push / Pull / Legs / Upper / Lower|7|0:push 1:pull 2:legs 4:upper 5:lower|PPLUL. ULPPL ile aynı mantık, hafta PPL ile başlar.
+pplpp|Push / Pull / Legs / Push / Pull|7|0:push 1:pull 2:legs 3:push 4:pull|PPLPP. Üst vücut 2 kez, bacak 1 kez çalışır.
+bro|Bölgesel (bro split)|7|0:chest 1:back 2:delts 3:arms 4:legday|Her gün bir bölge. Her kas haftada bir kez çalışır.
+ppl|Push / Pull / Legs ×2|7|0:push 1:pull 2:legs 3:push 4:pull 5:legs|PPLPPL. İtiş, çekiş, bacak, ikişer kez.
+arnold|Arnold split|7|0:chestback 1:deltarm 2:legs 3:chestback 4:deltarm 5:legs|Göğüs ve sırt, omuz ve kol, bacak, ikişer kez.
+ul3|Upper / Lower ×3|7|0:upper 1:lower 2:upper 3:lower 4:upper 5:lower|Üst ve alt, üçer kez. Antrenmanlar kısa tutulmalı.
+fbeod|Gün aşırı full body|2|0:full|FBEOD. Bir gün bütün vücut, bir gün dinlenme. Günler her hafta kayar.
+ulr|Upper / Lower / Dinlenme|3|0:upper 1:lower|İki gün antrenman, bir gün dinlenme, baştan. Günler her hafta kayar.
+pplr|Push / Pull / Legs / Dinlenme|4|0:push 1:pull 2:legs|Üç gün antrenman, bir gün dinlenme, baştan. Günler her hafta kayar.
+`.trim().split('\n').map(l => {
+  const [id, name, cycle, days, note] = l.split('|');
+  return { id, name, note, cycle: +cycle, plan: days.split(' ').map(x => x.split(':')).map(([d, k]) => [+d, k]) };
+});
+/* Kurulacak antrenmanların adı. Metne yazılıp geri okunabilmeli, adına göre kas sıralaması da FOR_NAME'den gelir */
+const PART_NAME = { full: 'Full body', upper: 'Upper', lower: 'Lower', push: 'Push', pull: 'Pull', legs: 'Legs', torso: 'Torso', limbs: 'Limbs', front: 'Anterior', rear: 'Posterior', chestback: 'Göğüs ve sırt', deltarm: 'Omuz ve kol',
+  chesttri: 'Göğüs ve triceps', backbi: 'Sırt ve biceps', legdelt: 'Bacak ve omuz', chest: 'Göğüs', back: 'Sırt', delts: 'Omuz', arms: 'Kol', legday: 'Bacak' };
+/* Aynı antrenman haftada iki kez yapılıyorsa tek antrenman, iki gün olarak kurulur */
+const systemSessions = sys => [...new Set(sys.plan.map(p => p[1]))].map(k => ({ kind: k, name: PART_NAME[k], days: sys.plan.filter(p => p[1] === k).map(p => p[0]), mus: PARTS[k].plan }));
+
+/* Kıyas örneği: her sistem aynı hareketler ve aynı haftalık setle yazılır, aradaki fark yalnızca günlere dağılımdır.
+   Kayan döngülerde set döngü uzunluğuna göre en yakın tam sayıya yuvarlanır. */
+const WEEKLY = { bench: [6, '6-10'], incdb: [4, '8-12'], pulldown: [6, '8-12'], cablerow: [4, '8-12'], dblateral: [6, '10-15'], bbcurl: [6, '8-12'], pushdown: [6, '8-12'],
+  squat: [6, '5-8'], legext: [4, '10-15'], rdl: [6, '6-10'], llcurl: [4, '8-12'], scalf: [6, '8-12'], crunch: [4, '10-15'] };
+const WEEK_DAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+function systemText(sys) {
+  const L = sys.cycle, seen = {}, count = {};
+  sys.plan.forEach(([, k]) => PARTS[k].ex.forEach(e => { count[e] = (count[e] || 0) + 1; }));
+  const list = sys.plan.map(([day, k]) => ({ day, k, body: PARTS[k].ex.map(e => {
+    const total = Math.max(count[e], Math.round(WEEKLY[e][0] * L / 7)), n = seen[e] = (seen[e] ?? -1) + 1, turn = (n + Object.keys(WEEKLY).indexOf(e)) % count[e]; // artan setler günlere dönüşümlü düşer
+    return `${EX[e].name} ${Math.floor(total / count[e]) + (turn < total % count[e] ? 1 : 0)}x${WEEKLY[e][1]}`; }).join('\n') }));
+  const groups = []; // aynı içerikli günler birleşir
+  list.forEach(x => { const g = groups.find(g => g.k === x.k && g.body === x.body); if (g) g.days.push(x.day); else groups.push({ k: x.k, body: x.body, days: [x.day] }); });
+  return (L === 7 ? '' : `Döngü: ${L} gün\n`) + groups.map(g => { const same = groups.filter(x => x.k === g.k);
+    return `${g.days.map(d => L === 7 ? WEEK_DAYS[d] : `Gün ${d + 1}`).join(', ')}: ${PART_NAME[g.k]}${same.length > 1 ? ` ${'ABCDEF'[same.indexOf(g)]}` : ''}\n${g.body}`; }).join('\n');
+}
+
 /* Antrenman adına göre önce gösterilecek kaslar */
 const FOR_NAME = [
   [/push|itis/, ['chest', 'fdelt', 'sdelt', 'triceps']], [/pull|cekis/, ['lats', 'uback', 'rdelt', 'biceps', 'forearm']],
-  [/upper|ust vucut|torso/, ['chest', 'lats', 'uback', 'sdelt', 'rdelt', 'biceps', 'triceps']], [/leg|lower|bacak|alt vucut/, ['quads', 'hams', 'glutes', 'calves', 'adds', 'abs']],
+  [/upper|ust vucut|torso/, ['chest', 'lats', 'uback', 'sdelt', 'rdelt', 'biceps', 'triceps']], [/limb/, ['quads', 'hams', 'glutes', 'biceps', 'triceps', 'calves', 'abs']], [/anterior/, ['chest', 'quads', 'sdelt', 'fdelt', 'triceps', 'abs']], [/posterior/, ['lats', 'uback', 'hams', 'glutes', 'rdelt', 'biceps', 'calves']],
+  [/leg|lower|bacak|alt vucut/, ['quads', 'hams', 'glutes', 'calves', 'adds', 'abs']],
   [/gogus|chest/, ['chest', 'triceps']], [/sirt|back/, ['lats', 'uback', 'rdelt', 'biceps']], [/omuz|shoulder/, ['sdelt', 'fdelt', 'rdelt', 'uback']], [/\bkol\b|\barms?\b/, ['biceps', 'triceps', 'forearm']],
 ];
 
+/* Elle yazılmış örnekler. Set sayıları bilerek farklı: düşük hacimliler yaklaşımın hedefi, yüksek hacimliler yaygın hata */
 const PRESETS = [
-  { id: 'fb3', name: 'Full body ×3, düşük hacim', text:
+  { id: 'fb3lo', name: 'Full body ×3, düşük hacim', text:
 `Pazartesi, Çarşamba, Cuma: Full body
 Machine lateral raise 2x5-8
 Pec deck fly 1x5-8
@@ -198,7 +265,7 @@ Standing calf raise 2x5-8
 Cable crunch 2x5-8
 RIR 1
 Dinlenme 3 dk` },
-  { id: 'fbeod', name: 'FBEOD (gün aşırı full body)', text:
+  { id: 'fbeodlo', name: 'Gün aşırı full body, düşük hacim', text:
 `Gün aşırı: Full body
 Machine lateral raise 2x5-8
 Pec deck fly 1x5-8
@@ -217,7 +284,7 @@ Standing calf raise 1x5-8
 Cable crunch 1x5-8
 RIR 1
 Dinlenme 3 dk` },
-  { id: 'ulr', name: 'Upper, lower, dinlenme', text:
+  { id: 'ulrlo', name: 'Upper, lower, dinlenme, düşük hacim', text:
 `Döngü: 3 gün
 Gün 1: Upper
 Machine lateral raise 3x5-8
@@ -237,59 +304,6 @@ Standing calf raise 3x5-8
 Cable crunch 2x5-8
 RIR 1
 Dinlenme 3 dk` },
-  { id: 'ul2', name: 'Upper / lower ×2', text:
-`Pazartesi, Perşembe: Upper
-Barbell bench press 3x6-10
-Incline dumbbell press 2x8-12
-Lat pulldown 3x8-12
-Seated cable row 2x8-12
-Dumbbell lateral raise 3x10-15
-Barbell curl 3x8-12
-Triceps pushdown 3x8-12
-Salı, Cuma: Lower
-Barbell squat 3x5-8
-Leg extension 2x10-15
-Romanian deadlift 3x6-10
-Lying leg curl 2x8-12
-Standing calf raise 3x8-12
-Cable crunch 2x10-15` },
-  /* ul2, ppl ve bro: aynı hareketler, aynı haftalık set. Kıyasta yalnızca günlere dağılımın farkı görünsün */
-  { id: 'ppl', name: 'Push pull legs ×2', text:
-`Pazartesi, Perşembe: Push
-Barbell bench press 3x6-10
-Incline dumbbell press 2x8-12
-Dumbbell lateral raise 3x10-15
-Triceps pushdown 3x8-12
-Salı, Cuma: Pull
-Lat pulldown 3x8-12
-Seated cable row 2x8-12
-Barbell curl 3x8-12
-Çarşamba, Cumartesi: Legs
-Barbell squat 3x5-8
-Leg extension 2x10-15
-Romanian deadlift 3x6-10
-Lying leg curl 2x8-12
-Standing calf raise 3x8-12
-Cable crunch 2x10-15` },
-  { id: 'bro', name: 'Bölgesel (bro split)', text:
-`Pazartesi: Göğüs
-Barbell bench press 6x6-10
-Incline dumbbell press 4x8-12
-Salı: Sırt
-Lat pulldown 6x8-12
-Seated cable row 4x8-12
-Çarşamba: Omuz, karın
-Dumbbell lateral raise 6x10-15
-Cable crunch 4x10-15
-Perşembe: Kol
-Barbell curl 6x8-12
-Triceps pushdown 6x8-12
-Cuma: Bacak
-Barbell squat 6x5-8
-Leg extension 4x10-15
-Romanian deadlift 6x6-10
-Lying leg curl 4x8-12
-Standing calf raise 6x8-12` },
   { id: 'pplhi', name: 'Push pull legs ×2, yüksek hacim', text:
 `Pazartesi, Perşembe: Push
 Bench press 4x8-10
@@ -343,4 +357,4 @@ Leg curl 4x12
 Calf raise 4x15` },
 ];
 
-if (typeof module !== 'undefined') module.exports = { MUSCLES, EXERCISES, EX, PRESETS, SPLITS_START };
+if (typeof module !== 'undefined') module.exports = { MUSCLES, EXERCISES, EX, PRESETS, SYSTEMS, PARTS, PART_NAME, systemSessions, systemText };

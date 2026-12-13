@@ -3,113 +3,119 @@
 <head>
 <meta charset="utf-8">
 <title>Optraining puanı</title>
-<meta name="claude:search" content="Antrenman programını girince optimal training ilkelerine göre 100 üzerinden puanlayan Türkçe araç. Frekans, hacim, net uyarı ve hareket seçimi halter barındaki plakalar olarak görünür; kas haritası, haftalık takvim, öneriler ve program düzenleyici içerir. Workout program scorer, hypertrophy split analyzer.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Antrenman programını gir, optimal training ilkelerine göre 100 üzerinden puanını ve neyi değiştirmen gerektiğini gör.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-180.png">
-<meta name="theme-color" content="#17181b">
+<meta name="theme-color" content="#f5f6f7" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#131416" media="(prefers-color-scheme:dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<section class="band hero">
-  <header>
-    <p class="brand"><img src="logo.svg" width="44" height="44" alt="">Optraining <button id="ver" title="Dokun, en yeni sürümü yükle"></button><button id="install" hidden>Uygulamayı yükle</button></p>
-    <h1>Programın kaç kaldırıyor?</h1>
-    <p>Antrenmanlarını gir, optimal training ilkelerine göre 100 üzerinden puanlansın.</p>
-  </header>
-  <div class="lift">
-    <div class="input">
-      <div id="start" hidden>
-        <h2>Nasıl çalışıyorsun?</h2>
-        <div id="splits"></div>
-        <p class="small">Seçince antrenmanların hazırlanır, hareketleri sırayla eklersin. Günleri sonra değiştirebilirsin.</p>
-        <button id="ready">Programım yok, bana program oluştur</button>
+<header class="top">
+  <p class="brand" translate="no"><img src="logo.svg" width="36" height="36" alt="">Optraining</p>
+  <nav id="tabs" aria-label="Bölümler" hidden>
+    <button data-tab="program"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg>Program</button>
+    <button data-tab="puan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M6 8v8M10 4v16M14 4v16M18 8v8"/></svg>Puan</button>
+    <button data-tab="kaslar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="2.2"/><path d="M5 10c4-1.500 10-1.500 14 0M9 9.500 9.500 15 8.500 21M15 9.500 14.500 15l1 6M9.500 15h5"/></svg>Kaslar</button>
+    <button data-tab="sistemler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M8 15h3M14 15h2"/></svg>Sistemler</button>
+  </nav>
+  <span class="meta"><button id="install" hidden>Yükle</button><button id="ver" title="Dokun, en yeni sürümü yükle"></button></span>
+</header>
+
+<main>
+<section id="home" hidden>
+  <div class="intro">
+    <h1>Programın ne kadar iyi?</h1>
+    <p>Haftanı gir. 100 üzerinden puanını, hangi kasın geride kaldığını ve neyi değiştirmen gerektiğini gör.</p>
+    <div id="demo" aria-hidden="true"></div>
+  </div>
+  <div class="ways">
+    <button class="way main" data-do="enter"><b>Programımı gir</b><span>Günlerini kur, hareketlerini dokunarak ekle</span></button>
+    <button class="way" data-do="ask"><b>Bana program kur</b><span>Birkaç soruya cevap ver, sana göre hazırlayayım</span></button>
+    <button class="quiet" data-do="paste">Programım notlarımda yazılı, yapıştırayım</button>
+    <button class="quiet" data-do="demo">Önce bir örneğe bakayım</button>
+  </div>
+</section>
+
+<div id="notice"></div>
+
+<section id="t-program" hidden>
+  <div class="head"><div><h1>Programın</h1><p id="sysname"></p></div><button id="chip" data-tab="puan"></button></div>
+  <div id="strip"></div>
+  <p class="hint">Sevmediğin harekete dokun, yerine uygun olanı seç.</p>
+  <div id="plan"></div>
+  <div class="row"><button class="main" id="addses" data-do="add">Antrenman ekle</button><button data-do="ask">Bana program kur</button></div>
+
+  <div class="two">
+    <div>
+      <h2>Setlerini nasıl yapıyorsun?</h2>
+      <p class="sub">Tekrarını ya da dinlenmesini ayrıca yazmadığın hareketlerde bunları kullanırım. Puanını etkiler.</p>
+      <div class="sets">
+        <label for="dreps">Tekrar sayısı<small id="dreps-n"></small></label><select id="dreps"></select>
+        <label for="drir">Seti kaç tekrar kala bırakıyorsun?<small id="drir-n"></small></label><select id="drir"><option value="0">Tükeniş</option><option value="1">1 tekrar kala</option><option value="2">2 tekrar kala</option><option value="3">3 tekrar kala</option><option value="5">5 ve üstü</option></select>
+        <label for="drest">Setler arası dinlenme<small id="drest-n"></small></label><select id="drest"><option value="45">1 dakikadan az</option><option value="75">1-1,5 dakika</option><option value="120">2 dakika</option><option value="180">3 dakika ve üstü</option></select>
+        <label for="drec">Toparlanman<small>2 gün sonra tekrarın düşüyorsa yavaş</small></label><select id="drec"><option value="1.3">Yavaş</option><option value="1">Normal</option><option value="0.8">Hızlı</option></select>
       </div>
-      <div id="plan"></div>
-      <div class="row acts">
-        <button id="addses">Antrenman ekle</button>
-        <button id="undo" disabled>Geri al</button>
-        <button id="clear">Temizle</button>
-        <button id="remake">Bana program oluştur</button>
-      </div>
-      <div class="row" id="cyc"><label for="cycle">Takvim</label><select id="cycle"></select></div>
-      <details id="paste">
-        <summary>Programın yazılıysa yapıştır</summary>
-        <label for="text" class="small">Notlarındaki programı olduğu gibi yapıştır, hareketleri ve setleri ben ayırırım.</label>
-        <textarea id="text" spellcheck="false" placeholder="Pazartesi, Perşembe: Push&#10;Bench press 3x8&#10;Lateral raise 2x8 RIR 1&#10;&#10;Salı: Pull&#10;Barfiks 3 set 6-8 tekrar"></textarea>
-      </details>
-      <div class="row presets"><label for="preset">Örnek yükle</label><select id="preset"></select></div>
-      <fieldset>
-        <label>Kaç tekrar yapıyorsun?
-          <select id="dreps"></select><small id="dreps-n"></small></label>
-        <label>Kaç tekrar kala bitiriyorsun?
-          <select id="drir"><option value="0">Tükeniş</option><option value="1">1 tekrar kala</option><option value="2">2 tekrar kala</option><option value="3">3 tekrar kala</option><option value="5">5 ve üstü</option></select><small id="drir-n"></small></label>
-        <label>Setler arası dinlenme
-          <select id="drest"><option value="45">1 dakikadan az</option><option value="75">1-1,5 dakika</option><option value="120">2 dakika</option><option value="180">3 dakika ve üstü</option></select><small id="drest-n"></small></label>
-        <label>Nasıl toparlanıyorsun?
-          <select id="drec"><option value="1.3">Yavaş</option><option value="1">Normal</option><option value="0.8">Hızlı</option></select><small>2 gün sonra tekrarın düşüyorsa yavaş</small></label>
-      </fieldset>
     </div>
-    <div class="result" aria-live="polite">
-      <p class="score"><b id="total">0</b><span>/100</span></p>
-      <p id="verdict"></p>
-      <p id="kept" class="small"></p>
-      <div id="bar"></div>
-      <p id="catwhy" class="catwhy"></p>
-      <button id="copy">Sonucu kopyala</button>
+    <div>
+      <h2>Programı yönet</h2>
+      <div class="list">
+        <button data-do="days">Günleri ve döngüyü değiştir</button>
+        <button data-do="systems">Başka bir sisteme geç</button>
+        <button data-do="paste">Metin olarak düzenle ya da yapıştır</button>
+        <button id="undo" data-do="undo">Son değişikliği geri al</button>
+        <button class="danger" data-do="clear">Programı sil, baştan başla</button>
+      </div>
     </div>
   </div>
-  <div id="ask" hidden><p><b>Bu antrenmanı ne sıklıkta yapıyorsun?</b> Gün yazmadığın için <span id="askn"></span> varsaydım.</p><div class="row"><button data-ask="Pazartesi">Haftada 1</button><button data-ask="Pazartesi, Perşembe">Haftada 2</button><button data-ask="Pazartesi, Çarşamba, Cuma">Haftada 3</button><button data-ask="Gün aşırı">Gün aşırı</button></div></div>
-  <ul id="notes"></ul>
 </section>
 
-<section class="band" id="fixes">
-  <h2>Puanı en çok ne artırır</h2>
-  <p class="lead">Her öneri programına uygulanıp yeniden puanlandı. Beğendiğini uygula, istersen geri al.</p>
-  <div id="sug"></div>
+<section id="t-puan" hidden>
+  <div id="empty" hidden><h1>Puanın burada çıkacak</h1><p>Antrenmanlarına hareket eklemen yeterli.</p><button class="main" data-tab="program">Programa dön</button></div>
+  <div id="scored">
+    <div class="board">
+      <div class="score" aria-live="polite"><h1><span class="hide">Puanın: </span><b id="total">0</b><span>/100</span></h1><p id="verdict"></p><p id="kept" class="small"></p></div>
+      <div><p class="small tip">Plakalar doldukça puanın artar. Birine dokun, ne demek olduğunu gör.</p><div id="bar"></div><div id="catwhy"></div></div>
+    </div>
+    <div id="sug"></div>
+    <p class="row"><button id="copy">Sonucu kopyala</button></p>
+    <details id="method"><summary>Puanlama nasıl çalışıyor?</summary>
+      <div id="cats"></div>
+      <h3>En önemlisi düzenli gitmek</h3>
+      <p>75 puanlık bir programı yıllarca sürdüren, 100 puanlık programı bir ayda bırakandan çok daha fazla gelişir. Haftana uyan programı seç, ağırlıklarını not al ve zamanla artırmaya çalış. Uykunu ve proteinini de ihmal etme.</p>
+      <p>Bir hareket ağrı yapıyorsa zorlama, değiştir. Ağrı geçmiyorsa bir uzmana görün.</p>
+    </details>
+  </div>
 </section>
 
-<section class="band tint" id="muscles">
-  <h2 id="weekh">Kas kas haftan</h2>
+<section id="t-kaslar" hidden>
+  <h1 id="weekh">Kasların bu hafta</h1>
+  <p class="sub">Bir kasa dokun: durumunu gör, öne çıkar ya da korumaya al.</p>
   <div class="map">
     <div class="figs" id="figs"></div>
-    <div>
-      <div id="week"></div>
-      <p class="key"><span class="k hit">2</span> o günkü set <span class="k on"></span> uyarı sürüyor (48 saat) <span class="k"></span> kas kaybı başlıyor</p>
-      <p class="key states"><span class="tag good">Yerinde</span><span class="tag low">Az uyarı</span><span class="tag over">Toparlanmaz</span><span class="tag">Çalışmıyor</span></p>
-      <div id="detail"></div>
-    </div>
+    <div><p class="key cells"><span><i class="k hit">2</i>o gün yapılan set</span><span><i class="k on"></i>kas hâlâ gelişiyor</span><span><i class="k"></i>boş geçen gün</span></p>
+      <p class="small">Yardımcı çalışan kasa yarım set yazılır: 2 set bench, triceps için 1 set.</p>
+      <div id="week"></div></div>
   </div>
 </section>
 
-<section class="band" id="own">
-  <h2>Öncelikli kasların</h2>
-  <p class="lead">Zor gelişen kasını seç, programının ona iyi davranıp davranmadığına bakayım. Kolay gelişen kasını korumaya alırsan az set yaptığın için puan kırmam.</p>
-  <div class="pris">
-    <div><label for="addfocus">Öne çıkar</label><select id="addfocus"></select><div id="focus"></div></div>
-    <div><label for="addkeep">Korumada tut</label><select id="addkeep"></select><div id="keep"></div></div>
-  </div>
-  <p class="small">Öncelik vermek puanı değiştirmez. Sıranın kas büyümesine etkisi çalışmalarda görülmedi, ama seansın başındaki harekette kuvvet daha çok artıyor (Nunes ve ark. 2021).</p>
+<section id="t-sistemler" hidden>
+  <h1>Antrenman sistemleri</h1>
+  <p class="sub">Hepsi aynı hareketler ve aynı haftalık setle puanlandı. Aradaki fark yalnızca setlerin günlere dağılımı.</p>
+  <div id="syslist"></div>
+  <details><summary>Hazır örnek programlar</summary>
+    <p class="sub">Set sayıları farklıdır: düşük hacimliler bu yaklaşımın hedefi, yüksek hacimliler sık yapılan hata.</p>
+    <div id="presets"></div></details>
 </section>
+</main>
 
-<section class="band tint" id="compare">
-  <h2>Yaygın programlarla kıyas</h2>
-  <p class="lead">Upper / lower, push pull legs ve bölgesel aynı hareketler ve aynı haftalık setle yazıldı. Aradaki fark yalnızca setlerin günlere dağılımı. Yüksek hacimli olanlarda set sayısı belirgin daha fazla.</p>
-  <div id="cmp"></div>
-</section>
-
-<section class="band method" id="method">
-  <h2>Puanlama nasıl çalışıyor</h2>
-  <div id="cats"></div>
-  <h3>En önemlisi düzenli gitmek</h3>
-  <p>75 puanlık bir programı yıllarca sürdüren, 100 puanlık programı bir ayda bırakandan çok daha fazla gelişir. Haftana uyan programı seç, ağırlıklarını not al ve zamanla artırmaya çalış. Uykunu ve proteinini de ihmal etme.</p>
-  <p>Bir hareket ağrı yapıyorsa zorlama, değiştir. Ağrı geçmiyorsa bir uzmana görün.</p>
-</section>
-
-<dialog id="dlg" aria-label="Antrenmanı düzenle"></dialog>
+<div id="toast" role="status"></div>
+<dialog id="dlg" aria-label="Programı düzenle"></dialog>
 
 <script src="data.js"></script>
 <script src="engine.js"></script>

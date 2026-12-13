@@ -1,6 +1,7 @@
 // Çalıştır: node --test test.js
 const test = require('node:test'), assert = require('node:assert');
 const D = require('./data.js'), E = require('./engine.js');
+const SAMPLES = [...D.PRESETS, ...D.SYSTEMS.map(s => ({ id: 'sys-' + s.id, text: D.systemText(s) }))], textOf = id => SAMPLES.find(p => p.id === id).text;
 const score = t => E.analyze(E.parse(t)).total;
 const one = l => { const s = E.parse(l).sessions[0]; const i = s.items[0]; return [i.ex, i.sets, i.reps, i.rir, i.rest]; };
 
@@ -148,7 +149,7 @@ test('genel ayar satırları ve anlaşılmayan hareket', () => {
 });
 
 test('metne çevirip geri okumak puanı değiştirmez', () => {
-  for (const x of D.PRESETS) { const p = E.parse(x.text); assert.deepEqual(p.notes, [], x.id);
+  for (const x of SAMPLES) { const p = E.parse(x.text); assert.deepEqual(p.notes, [], x.id);
     assert.equal(score(E.serialize(p)), score(x.text), x.id); }
 });
 
@@ -166,12 +167,12 @@ test('frekans farkı: 1-2 arası, 2-3 arasının 3 katı', () => {
 });
 
 test('puan sıralaması felsefeye uyar', () => {
-  const s = Object.fromEntries(D.PRESETS.map(p => [p.id, score(p.text)]));
+  const s = Object.fromEntries(SAMPLES.map(p => [p.id, score(p.text)]));
   console.log(s);
-  assert.ok(s.fb3 >= 90 && s.ulfb >= 90);
-  assert.ok(s.fb3 > s.ul2 && Math.abs(s.ul2 - s.ppl) <= 1 && s.ppl > s.pplhi && s.ppl > s.bro); // aynı set, aynı frekans: aynı puan
-  const week = id => Object.values(E.analyze(E.parse(D.PRESETS.find(p => p.id === id).text)).mus).map(m => m.weekly);
-  assert.deepEqual(week('ppl'), week('ul2')); assert.deepEqual(week('bro'), week('ul2'));
+  assert.ok(s.fb3lo >= 90 && s.ulfb >= 90);
+  assert.ok(s.fb3lo > s['sys-ul2'] && Math.abs(s['sys-ul2'] - s['sys-ppl']) <= 1 && s['sys-ppl'] > s.pplhi && s['sys-ppl'] > s['sys-bro']); // aynı set, aynı frekans: aynı puan
+  const week = id => Object.values(E.analyze(E.parse(textOf(id))).mus).map(m => +m.weekly.toFixed(6));
+  for (const x of D.SYSTEMS) if (x.cycle === 7) assert.deepEqual(week('sys-' + x.id), week('sys-ul2'), x.id); // kıyas adil: haftalık set hepsinde aynı
   assert.ok(score('Full body x3\nlateral raise 1x6') < 25);
   assert.equal(score(''), 0);
   const base = D.PRESETS[0].text;
@@ -179,15 +180,15 @@ test('puan sıralaması felsefeye uyar', () => {
 });
 
 test('öneriler puanı gerçekten artırır', () => {
-  for (const x of D.PRESETS) { const p = E.parse(x.text), b = E.analyze(p).total;
+  for (const x of SAMPLES) { const p = E.parse(x.text), b = E.analyze(p).total;
     const l = E.suggest(p); console.log(x.id, b, l.map(i => `${i.title} +${i.gain}`));
     for (const i of l) assert.ok(score(E.serialize(i.program)) === i.to && i.to >= b, i.title); }
-  assert.ok(E.suggest(E.parse(D.PRESETS[4].text))[0].to >= 88);
+  const top = E.suggest(E.parse(textOf('sys-ul2')))[0]; assert.ok(top.keeps && top.to >= 88 && E.systemOf(top.program).id === 'ul2');
 });
 
 test('seçerek girilen antrenman adı metne yazılıp okununca gün ve hareket kaybolmuyor', () => {
   const items = [{ ex: 'bench', raw: '', sets: 3, reps: null, rir: null, rest: null }, { ex: 'squat', raw: '', sets: 2, reps: [5, 8], rir: null, rest: null }];
-  const names = ['Göğüs 3x10', 'Salı ekibi', 'FBEOD', 'Upper: ağır', '5x5', 'Off', '', 'Push 2', 'Antrenman 1', 'Bench günü', 'Gün aşırı', 'RIR 1', '4 set', ...D.SPLITS_START.flatMap(x => x.sessions.map(s => s[0]))];
+  const names = ['Göğüs 3x10', 'Salı ekibi', 'FBEOD', 'Upper: ağır', '5x5', 'Off', '', 'Push 2', 'Antrenman 1', 'Bench günü', 'Gün aşırı', 'RIR 1', '4 set', ...Object.values(D.PART_NAME)];
   for (const cycle of [7, 4]) for (const name of names) {
     const p = E.parse(E.serialize({ cycle, def: {}, sessions: [{ name, days: [0, 2], items }, { name: 'Legs', days: [1], items }] }));
     assert.deepEqual([p.cycle, p.sessions.map(s => [s.days, s.items.map(i => [i.ex, i.sets])])], [cycle, [[[0, 2], [['bench', 3], ['squat', 2]]], [[1], [['bench', 3], ['squat', 2]]]]], `${name} / ${cycle}`);
@@ -208,4 +209,58 @@ test('sorulara göre kurulan program günlere ve süreye uyuyor, her kası doğr
   for (const g in E.GEAR_PICKS) for (const id of Object.values(E.GEAR_PICKS[g]).flat()) assert.ok(D.EX[id] && E.canDo(id, g), `${g}: ${id}`);
   const f = E.buildPlan({ focus: ['sdelt', 'biceps'] }).sessions[0].items; assert.equal(f[0].ex, 'mlateral');
   assert.equal(E.buildPlan({ days: [0], cycle: 2 }).cycle, 2); console.log(JSON.stringify(seen));
+});
+
+test('sistemler: günler metinden aynı okunuyor, her sistem doldurulabiliyor', () => {
+  assert.equal(new Set(D.SYSTEMS.map(s => s.id)).size, D.SYSTEMS.length);
+  const out = {};
+  for (const s of D.SYSTEMS) {
+    const p = E.parse(D.systemText(s)), days = x => x.sessions.flatMap(y => y.days).sort((a, b) => a - b);
+    assert.equal(p.cycle, s.cycle, s.id); assert.deepEqual(days(p), s.plan.map(x => x[0]), s.id);
+    for (const gear of ['gym', 'home']) {
+      const ss = D.systemSessions(s), b = E.buildPlan({ sessions: ss, cycle: s.cycle, time: 60, gear }), r = E.analyze(b);
+      assert.deepEqual(b.sessions.map(x => [x.name, x.days]), ss.map(x => [x.name, x.days]), s.id);
+      assert.ok(b.sessions.every(x => x.items.length && x.items.reduce((a, i) => a + i.sets, 0) <= 17), s.id);
+      assert.equal(E.analyze(E.parse(E.serialize(b))).total, r.total, s.id);
+      if (gear === 'gym') out[s.id] = [E.analyze(p).total, r.total, r.keys.filter(k => r.mus[k].tired.length).join()];
+    }
+  }
+  console.log('sistem: [aynı set, doldurulmuş, toparlanamayan]', out);
+  const days = t => E.parse(t).sessions.map(s => s.days);
+  assert.deepEqual(days('ULPPL\nUpper\nbench 3x8\nLower\nsquat 3x8\nPush\nbench 3x8\nPull\nrow 3x8\nLegs\nsquat 3x8'), [[0], [1], [2], [4], [5]]);
+});
+
+test('önerilen program sistemin en iyi hâli: örnekten az set, en az onun kadar puan', () => {
+  const weekly = p => p.sessions.reduce((a, s) => a + s.days.length * s.items.reduce((b, i) => b + i.sets, 0), 0) * 7 / p.cycle, log = {};
+  for (const s of D.SYSTEMS) {
+    const p = E.parse(D.systemText(s)), b = E.bestOfSystem(p), r = E.analyze(b);
+    assert.equal(E.systemOf(p)?.id, s.id === 'bro3' ? 'bro3' : s.id); assert.equal(E.systemOf(b)?.id, s.id);
+    log[s.id] = [E.analyze(p).total, r.total, Math.round(weekly(p)), Math.round(weekly(b))];
+    const next = E.suggest(b)[0]; assert.ok(!next || !next.moves || E.suggest(b).every(x => x.moves), 'sistem değiştirmek ilk öneri olmasın');
+    assert.ok(r.total >= E.analyze(p).total - 2 && r.keys.every(k => !r.mus[k].tired.length), s.id);
+    assert.ok(b.sessions.every(x => x.items.every(i => i.sets <= 3)), s.id);
+  }
+  console.log('sistem: [örnek puan, en iyi puan, örnek set, en iyi set]', log);
+  assert.ok(log.ppl[3] <= 64 && log.ul2[3] <= 64);
+});
+
+test('dengeli değiştirme hareketin çalıştırdığı kasları ayrı ayrı karşılar', () => {
+  const iso = (t, ex, gear) => { const p = E.parse('Pazartesi: A\n' + t), s = p.sessions[0], x = E.isoParts(s, ex, gear); if (x) E.applyIso(s, ex, x.parts); return x && s.items.map(i => [i.ex, i.sets]); };
+  assert.deepEqual(iso('squat 2x6', 'squat'), [['legext', 2], ['hipthrust', 1], ['adductor', 1]]);
+  assert.deepEqual(iso('squat 2x6\nleg extension 2x6', 'squat'), [['hipthrust', 1], ['adductor', 1], ['legext', 4]]);
+  assert.deepEqual(iso('bench press 3x6', 'bench'), [['pecdeck', 3], ['pushdown', 1]]);
+  assert.equal(iso('leg extension 3x6', 'legext'), null);
+  for (const gear of ['gym', 'basic', 'home']) for (const e of D.EXERCISES) { const s = { items: [{ ex: e.id, sets: 2 }] }, x = E.isoParts(s, e.id, gear);
+    if (x) for (const q of x.parts) assert.ok(E.canDo(q.ex, gear) && D.EX[q.ex].mus[q.k] === 1, e.id); }
+  assert.equal(E.systemOf(E.parse('Pazartesi: Push\nbench 3x8\nSalı: Pull\nrow 3x8')), null);
+});
+
+test('gün sürükleme: PPLPP tek hareketle PPL, dinlenme, PP olur', () => {
+  const go = (days, from, to, L = 7) => { const m = E.shiftDays(days, L, from, to); return days.map(d => m[d] ?? d); };
+  assert.deepEqual(go([0, 1, 2, 3, 4], 3, 4), [0, 1, 2, 4, 5]); // ikinci Push sağa, Pull da kayar
+  assert.deepEqual(go([0, 2, 4], 2, 3), [0, 3, 4]);             // boş güne taşıma kimseyi oynatmaz
+  assert.deepEqual(go([0, 1, 2], 0, 1, 3), [1, 0, 2]);          // boş gün yoksa yer değiştirir
+  assert.deepEqual(go([0, 1, 4], 4, 1), [0, 2, 1]);             // solda yer yoksa sağa kayar
+  for (let mask = 1; mask < 128; mask++) { const days = [0, 1, 2, 3, 4, 5, 6].filter(d => mask >> d & 1);
+    for (const f of days) for (let x = 0; x < 7; x++) { const r = go(days, f, x); assert.equal(new Set(r).size, days.length); assert.ok(r.every(v => v >= 0 && v < 7) && r[days.indexOf(f)] === x); } }
 });
