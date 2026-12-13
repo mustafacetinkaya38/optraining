@@ -20,7 +20,7 @@ a{color:inherit;text-underline-offset:3px}
 
 /* kürsü */
 .hero{background:var(--rubber);color:var(--chalk);color-scheme:dark}
-.hero header{margin-bottom:24px}.hero header .brand{display:flex;align-items:center;gap:12px;margin-bottom:26px;font:700 30px/1 var(--disp);color:var(--chalk)}.brand button{margin-left:auto;font:600 16px Barlow,system-ui,sans-serif}.brand img{border-radius:10px;box-shadow:0 0 0 1px #3a3e44}.hero header p:not(.brand){color:#c3c8ce;font-size:17px}
+.hero header{margin-bottom:24px}.hero header .brand{display:flex;align-items:center;gap:12px;margin-bottom:26px;font:700 30px/1 var(--disp);color:var(--chalk)}.hero header .brand{flex-wrap:wrap}.brand button{font:600 16px Barlow,system-ui,sans-serif}#ver{margin-left:auto;padding:0 4px;border-color:transparent;background:none;font-size:14px;font-weight:500;color:#b4bac1}.brand img{border-radius:10px;box-shadow:0 0 0 1px #3a3e44}.hero header p:not(.brand){color:#c3c8ce;font-size:17px}
 .hero .small{color:#b4bac1}
 .hero button,.hero select{background:#26282c;border-color:#4a4f56;color:var(--chalk)}
 .lift{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px)}

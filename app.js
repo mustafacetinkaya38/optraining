@@ -8,6 +8,7 @@ const SHORT = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
 const dayShort = (i, L) => L === 7 ? SHORT[i] : `${i + 1}`;
 const STATE = { good: 'Yerinde', low: 'Az uyarı', over: 'Toparlanmaz', none: 'Çalışmıyor', aux: 'Yardımcı' };
 const KEY = 'optraining';
+const VERSION = '1.2', DATE = '13.12.2026'; // her yayında ikisini de güncelle
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -199,7 +200,9 @@ document.addEventListener('submit', e => {
   change(p => p.sessions[si].items.push({ ex: id, raw: '', sets: 2, reps: [5, 8], rir: null, rest: null })); $(`a-${si}`)?.focus();
 });
 
-/* ---------- telefona kurulum ---------- */
+/* ---------- sürüm ve telefona kurulum ---------- */
+$('ver').textContent = `v${VERSION} · ${DATE}`;
+$('ver').addEventListener('click', () => location.reload());
 let ask = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; $('install').hidden = false; });
 addEventListener('appinstalled', () => { $('install').hidden = true; });
