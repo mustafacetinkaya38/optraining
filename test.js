@@ -201,12 +201,12 @@ test('seçerek girilen antrenman adı metne yazılıp okununca gün ve hareket k
 
 test('sorulara göre kurulan program günlere ve süreye uyuyor, her kası doğrudan çalıştırıyor', () => {
   const seen = {};
-  for (const gear of ['gym', 'basic', 'home']) for (const n of [1, 2, 3, 4, 5, 6]) for (const time of [45, 60, 90]) {
+  for (const gear of ['gym', 'basic', 'home']) for (const n of [1, 2, 3, 4, 5, 6, 7]) for (const time of [45, 60, 90]) {
     const days = E.DAYS_FOR[n], p = E.buildPlan({ days, gear, time }), r = E.analyze(p), tag = `${gear} ${n} gün ${time} dk`;
     assert.deepEqual([...new Set(p.sessions.flatMap(s => s.days))].sort(), days, tag);
     for (const s of p.sessions) assert.ok(s.items.reduce((a, i) => a + i.sets, 0) <= { 45: 12, 60: 16, 90: 24 }[time], tag);
     for (const k of Object.keys(D.MUSCLES)) if (D.MUSCLES[k].w && k !== 'fdelt' && !(k === 'adds' && time === 45)) assert.ok(r.mus[k].freq > 0, `${tag}: ${k}`);
-    if (n >= 3) { assert.ok(r.total >= 90, `${tag}: ${r.total}`); assert.equal(r.keys.filter(k => r.mus[k].tired.length).length, 0, tag); }
+    if (n >= 3) { assert.ok(r.total >= 90, `${tag}: ${r.total}`); if (n < 7 || gear !== 'home') assert.equal(r.keys.filter(k => r.mus[k].tired.length).length, 0, tag); } // evde 7 gün: izole arka bacak hareketi yok, arka arkaya iki bacak günü toparlanamıyor, ekranda uyarı çıkıyor
     assert.equal(E.analyze(E.parse(E.serialize(p))).total, r.total, tag);
     seen[`${gear}${n}`] = r.total;
   }
@@ -289,4 +289,12 @@ test('kurulan programda haftada 2 ve daha sık çalışan hiçbir kas yetersiz k
 test('toparlanamayan kas varken set azaltma önerisi puan farkı küçük diye gizlenmiyor', () => {
   const p = E.parse('RIR 1\nDinlenme 3 dk\nPazartesi, Perşembe: Upper\npec deck fly 3x6\nLat pulldown 3x6\nchest supported row 3x6\npreacher curl 3x6\nSalı, Cuma: Lower\nleg extension 3x6');
   assert.ok(E.analyze(p).mus.biceps.tired.length); assert.ok(E.suggest(p).some(x => x.title === 'Seans başına seti azalt'));
+});
+
+test('büyük kaslar haftada 5 setin altında kalmıyor, kanat iki row ile geçiştirilmiyor, fazla gelişmiş kas az setle korunuyor', () => {
+  const eod = { days: [0], cycle: 2, time: 75 }, big = r => r.keys.filter(k => D.MUSCLES[k].w === 1 && r.mus[k].weekly < 5), has = (p, id) => p.sessions.some(s => s.items.some(i => i.ex === id));
+  for (const o of [eod, { days: [0, 2, 4], time: 75 }, { days: [0, 1, 2, 3, 4, 5], time: 60 }]) { const p = E.buildPlan(o); assert.deepEqual(big(E.analyze(p)), []); assert.ok(!E.suggest(p, { time: o.time }).some(x => /5 set/.test(x.title))); }
+  const own = E.buildPlan({ ...eod, own: ['sarow'] }); assert.ok(has(own, 'csrow') && has(own, 'flapf'));
+  for (const o of [eod, { days: [0, 2, 4], time: 75 }, { days: [0, 1, 3, 5], time: 75 }]) { const keep = ['chest', 'quads'], a = E.analyze(E.buildPlan(o)), b = E.analyze(E.buildPlan({ ...o, keep }), { keep });
+    for (const k of keep) assert.ok(b.mus[k].held && b.mus[k].weekly >= 3 && b.mus[k].weekly < a.mus[k].weekly, k + ' ' + a.mus[k].weekly + ' > ' + b.mus[k].weekly); }
 });

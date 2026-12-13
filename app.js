@@ -8,7 +8,7 @@ const SHORT = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
 const dayShort = (i, L) => L === 7 ? SHORT[i] : `${i + 1}`;
 const STATE = { over: 'Toparlanamıyor', low: 'Yetersiz', none: 'Hiç çalışmıyor', good: 'İyi durumda', aux: 'Puana katılmayanlar' };
 const KEY = 'optraining';
-const VERSION = '3.2'; // her yayında artır
+const VERSION = '3.3'; // her yayında artır
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -286,26 +286,30 @@ function askView() {
     <h3><label for="asys">Hangi sistemle?</label></h3>
     <select id="asys"><option value="">En iyisini sen seç</option>${D.ownFill ? `<option value="own" ${mine ? 'selected' : ''}>Kurduğum günler</option>` : ''}${[2, 3, 4, 5, 6, 0].map(n => `<optgroup label="${n ? `Haftada ${n} gün` : 'Günleri kayan'}">${SYSTEMS.filter(x => perWeek(x) === n).map(x => `<option value="${x.id}" ${x.id === a.sys ? 'selected' : ''}>${x.name}</option>`).join('')}</optgroup>`).join('')}</select>
     ${s ? `<p class="small">${s.note} Bu sistemin olabilecek en iyi hâlini kurarım.</p>${sysStrip(s, 'sys')}${DRAG}` : mine ? '<p class="small">Günlerin kurduğun gibi kalır, her antrenmanı en iyi hâliyle doldururum.</p>' : `<p class="small">Günlerine en çok puanı getiren dağılımı ben bulurum.</p>
-    <h3>Haftada kaç gün gidebilirsin?</h3><div class="opts">${[1, 2, 3, 4, 5, 6].map(n => opt('n', n, n, !a.eod && a.days.length === n)).join('')}${opt('n', 'eod', 'Gün aşırı', a.eod)}</div>
+    <h3>Haftada kaç gün gidebilirsin?</h3><div class="opts">${[1, 2, 3, 4, 5, 6, 7].map(n => opt('n', n, n, !a.eod && a.days.length === n)).join('')}${opt('n', 'eod', 'Gün aşırı', a.eod)}</div>
     ${a.eod ? '<p class="small">Bir gün antrenman, bir gün dinlenme. Günler her hafta kayar.</p>' : `<p class="small">Günlerin farklıysa dokunup değiştir.</p><div class="days">${DAYS.map((d, i) => `<button id="o-d-${i}" data-opt="d,${i}" aria-pressed="${a.days.includes(i)}" aria-label="${d}">${SHORT[i]}</button>`).join('')}</div>`}`}
+    ${!s && !mine && !a.eod && a.days.length === 7 ? '<p class="small">7 günde tam dinlenme günün kalmaz. Kaslar sırayla dinlenir ama eklem ve genel yorgunluğu hesaba katmıyorum. 6 gün neredeyse aynı puanı verir.</p>' : ''}
     <h3>Bir antrenmana en fazla ne kadar vaktin var?</h3><div class="opts">${[45, 60, 75, 90].map(t => opt('t', t, `${t} dk`, a.time === t)).join('')}</div>
     <h3>Nerede çalışıyorsun?</h3><div class="opts">${Object.entries(PLACES).map(([k, v]) => opt('g', k, v, a.gear === k)).join('')}</div>
     ${has ? `<h3>Şu an yaptığın hareketler</h3><div class="opts">${opt('o', 1, 'Uygun olanları koru', a.own)}${opt('o', 0, 'Hepsini sen seç', !a.own)}</div>` : ''}
     <h3>Geri kalan bir kasın var mı?</h3><p class="small">Antrenmanın başına alırım, toparlanabiliyorsan 1 set fazla veririm. En fazla 3, boş da geçebilirsin.</p>
     <div class="opts">${FOCUSABLE.map(k => opt('f', k, MUSCLES[k].name, a.focus.includes(k))).join('')}</div>
+    <h3>Fazla gelişmiş bir kasın var mı?</h3><p class="small">Küçülmeyecek kadar set yazarım, kalan vakit öbür kaslara gider. En fazla 3, boş da geçebilirsin.</p>
+    <div class="opts">${FOCUSABLE.map(k => opt('k', k, MUSCLES[k].name, a.keep.includes(k))).join('')}</div>
     </div><footer><button class="main" id="build" data-build>Programı kur</button></footer>`;
 }
 function answer(kind, v) {
   const a = D.a;
   if (kind === 'n') { a.eod = v === 'eod'; if (!a.eod) a.days = DAYS_FOR[+v]; }
-  else if (kind === 'd') { const i = +v, has = a.days.includes(i); if (has ? a.days.length > 1 : a.days.length < 6) a.days = has ? a.days.filter(x => x !== i) : [...a.days, i].sort((x, y) => x - y); }
+  else if (kind === 'd') { const i = +v, has = a.days.includes(i); if (has ? a.days.length > 1 : a.days.length < 7) a.days = has ? a.days.filter(x => x !== i) : [...a.days, i].sort((x, y) => x - y); }
   else if (kind === 't') a.time = +v;
   else if (kind === 'g') a.gear = v;
   else if (kind === 'o') a.own = v === '1';
-  else a.focus = a.focus.includes(v) ? a.focus.filter(x => x !== v) : a.focus.length < 3 ? [...a.focus, v] : a.focus;
+  else { const [key, other] = kind === 'k' ? ['keep', 'focus'] : ['focus', 'keep']; // bir kas ikisinde birden olamaz
+    if (a[key].includes(v)) a[key] = a[key].filter(x => x !== v); else if (a[key].length < 3) { a[key] = [...a[key], v]; a[other] = a[other].filter(x => x !== v); } }
 }
 function build() {
-  const a = D.a, mine = a.sys === 'own' && { cycle: D.L, sessions: ownSessions().map(x => ({ ...x, mus: PARTS[kindOf(x.name) || 'full'].plan })) }, s = !mine && sysBy(a.sys), now = parse(D.before.text); S.ans = { ...a, sys: mine ? '' : a.sys }; S.focus = [...a.focus]; S.keep = S.keep.filter(k => !a.focus.includes(k));
+  const a = D.a, mine = a.sys === 'own' && { cycle: D.L, sessions: ownSessions().map(x => ({ ...x, mus: PARTS[kindOf(x.name) || 'full'].plan })) }, s = !mine && sysBy(a.sys), now = parse(D.before.text); S.ans = { ...a, sys: mine ? '' : a.sys, asked: true }; S.focus = [...a.focus]; S.keep = [...a.keep];
   const own = a.own ? [...new Set(now.sessions.flatMap(x => x.items.map(i => i.ex)))].filter(id => EX[id] && canDo(id, a.gear)) : [];
   D.p = buildPlan({ ...a, own, keep: S.keep, recovery: S.recovery, ...(mine ? mine : s ? { sessions: systemSessions(s), cycle: s.cycle } : { days: a.eod ? [0] : a.days, cycle: a.eod ? 2 : 7 }) });
   D.i = 0; D.view = 'made'; D.built = true; touch(); madeView(); $('done').focus();
@@ -358,7 +362,7 @@ const go = v => { D.trail.push(D.view); D.view = v; dialog(); $('dlg').querySele
 
 function openDialog(i, view = 'list', k, sys, item, program) {
   if (D) return; // kapanmakta olan pencere bitmeden yenisi açılmasın
-  D = { p: work(), i, view, q: '', sys, trail: [], sets: S.sets, before: snap(), score: S.res.total, had: S.res.sets > 0, dirty: false, a: clone(S.ans) }; if (view === 'own') openOwn(D.p); if (view === 'ask' && D.had) D.a.sys = systemOf(S.prog)?.id || ''; D.k = k || (ses() ? order(ses())[0] : 'chest');
+  D = { p: work(), i, view, q: '', sys, trail: [], sets: S.sets, before: snap(), score: S.res.total, had: S.res.sets > 0, dirty: false, a: { ...clone(S.ans), focus: [...S.focus], keep: [...S.keep] } }; if (view === 'own') openOwn(D.p); if (view === 'ask' && D.had) D.a.sys = systemOf(S.prog)?.id || ''; D.k = k || (ses() ? order(ses())[0] : 'chest');
   if (program) { D.p = clone(program); D.preview = D.built = true; touch(); }
   if (view === 'swap') D.w = { from: 'page', si: i, i: item, ex: ses().items[item].ex, all: false, y: 0 };
   dialog(); $('dlg').showModal(); document.documentElement.classList.add('modal');
@@ -472,7 +476,7 @@ function habit(k) { // programda kaç harekette yazıyor, hepsi aynı mı
 }
 function render() {
   const focus = document.activeElement?.id;
-  S.prog = parse(S.text); S.res = analyze(S.prog, fb()); S.sug = S.res.sets ? suggest(S.prog, { ...fb(), gear: S.ans.gear }) : []; S.fast = S.res.sets ? fasterSystems(S.prog, fb()) : { list: [] };
+  S.prog = parse(S.text); S.res = analyze(S.prog, fb()); S.sug = S.res.sets ? suggest(S.prog, { ...fb(), gear: S.ans.gear, time: S.ans.asked ? S.ans.time : 75 }) : []; S.fast = S.res.sets ? fasterSystems(S.prog, fb()) : { list: [] };
   $('total').textContent = S.res.total; $('verdict').textContent = verdict(S.res.total);
   $('empty').hidden = S.res.sets > 0; $('scored').hidden = !S.res.sets;
   $('drec').value = S.recovery; $('undo').hidden = !S.undo.length;

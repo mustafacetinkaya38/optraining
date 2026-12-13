@@ -64,3 +64,10 @@ Dengeli değiştirmede yardımcı kasa setin yarısı kadar izole set yazılır 
 İç bacak artık puanlanan 14. kas (ağırlığı 0,4). Önceden puana katılmıyordu, bu yüzden eksik kalsa da program "en iyi hâlinde" görünüyordu. Squat ve leg press iç bacağa yarım set yazar.
 
 Program kurulurken önce puana en çok katan setler eklenir, sonra yetersiz kalan kaslar tamamlanır: puana katkısı küçük diye hiçbir kas geride bırakılmaz. Haftada 1 kez çalışan kasta set eklemek yetmediği için ekleme yapılmaz, frekans önerilir. Bu ekleme Push / Pull / Legs ×2'yi haftada 58 setten 64 sete çıkarır.
+
+## Büyük kaslar için alt sınır (v3.3)
+Haftada 2 ve daha sık çalışan büyük kaslar (göğüs, kanat, üst sırt, yan omuz, ön ve arka bacak), süre ve toparlanma izin verdikçe haftada 5 setin altında bırakılmaz. Schoenfeld ve ark. 2017 haftalık seti 5'in altı, 5-9 ve 10 üstü diye ayırmış, en az gelişim ilk grupta çıkmıştı (fark anlamlılık sınırının biraz altında, p = 0,074). Puan bu sınırı ayrıca ödüllendirmez.
+
+Üst sırt hareketi row ise kanada önce pulldown ya da flap yazılır. Row ile pulldown'un kanadı farklı büyüttüğünü ölçen bir çalışma bulamadım, bu yalnızca iki farklı açı olsun diye yaptığım bir tercih.
+
+- [Schoenfeld ve ark. 2017, haftalık set ve kas gelişimi](https://pubmed.ncbi.nlm.nih.gov/27433992/)
