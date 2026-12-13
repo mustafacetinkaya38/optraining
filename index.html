@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Optraining puanı</title>
+<meta name="claude:search" content="Antrenman programını yapıştırınca optimal training ilkelerine göre 100 üzerinden puanlayan Türkçe araç. Frekans, hacim, net uyarı ve hareket seçimi halter barındaki plakalar olarak görünür; kas haritası, haftalık takvim, öneriler ve program düzenleyici içerir. Workout program scorer, hypertrophy split analyzer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<meta name="theme-color" content="#17181b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section class="band hero">
+  <header>
+    <p class="brand"><img src="logo.svg" width="44" height="44" alt="">Optraining <button id="install" hidden>Uygulamayı yükle</button></p>
+    <h1>Programın kaç kaldırıyor?</h1>
+    <p>Antrenman programını yapıştır, optimal training ilkelerine göre 100 üzerinden puanlansın.</p>
+  </header>
+  <div class="lift">
+    <div class="input">
+      <div class="row presets"><label for="preset">Örnek yükle</label><select id="preset"></select></div>
+      <label for="text" class="hide">Antrenman programın</label>
+      <textarea id="text" spellcheck="false" placeholder="Pazartesi, Perşembe: Push&#10;Bench press 3x8&#10;Lateral raise 2x8 RIR 1&#10;&#10;Salı: Pull&#10;Barfiks 3 set 6-8 tekrar"></textarea>
+      <p id="sample" class="small"></p>
+      <div class="row">
+        <button id="undo" disabled>Geri al</button>
+        <button id="clear">Temizle</button>
+        <button id="copy">Sonucu kopyala</button>
+      </div>
+      <fieldset>
+        <legend>Programda yazmıyorsa</legend>
+        <label>Kaç tekrar kala bitiriyorsun?
+          <select id="drir"><option value="0">Tükeniş</option><option value="1">1 tekrar kala</option><option value="2">2 tekrar kala</option><option value="3">3 tekrar kala</option><option value="5">5 ve üstü</option></select><small id="drir-n"></small></label>
+        <label>Setler arası dinlenme
+          <select id="drest"><option value="45">1 dakikadan az</option><option value="75">1-1,5 dakika</option><option value="120">2 dakika</option><option value="180">3 dakika ve üstü</option></select><small id="drest-n"></small></label>
+      </fieldset>
+    </div>
+    <div class="result" aria-live="polite">
+      <p class="score"><b id="total">0</b><span>/100</span></p>
+      <p id="verdict"></p>
+      <div id="bar"></div>
+      <p id="catwhy" class="catwhy"></p>
+    </div>
+  </div>
+  <ul id="notes"></ul>
+</section>
+
+<section class="band" id="fixes">
+  <h2>Puanı en çok ne artırır</h2>
+  <p class="lead">Her öneri programına uygulanıp yeniden puanlandı. Beğendiğini uygula, istersen geri al.</p>
+  <div id="sug"></div>
+</section>
+
+<section class="band tint" id="muscles">
+  <h2>Kas kas haftan</h2>
+  <div class="map">
+    <div class="figs" id="figs"></div>
+    <div>
+      <div id="week"></div>
+      <p class="key"><span class="k hit">2</span> o günkü set <span class="k on"></span> uyarı sürüyor (48 saat) <span class="k"></span> kas kaybı başlıyor</p>
+      <p class="key states"><span class="tag good">Yerinde</span><span class="tag low">Az uyarı</span><span class="tag over">Toparlanmaz</span><span class="tag">Çalışmıyor</span></p>
+      <div id="detail"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="edit">
+  <h2>Programı düzenle</h2>
+  <p class="lead">Günlere dokunarak taşı, setleri değiştir. Puan anında güncellenir.</p>
+  <div class="row cyc"><label for="cycle">Takvim</label><select id="cycle"></select></div>
+  <div id="cards"></div>
+  <datalist id="exlist"></datalist>
+</section>
+
+<section class="band tint" id="compare">
+  <h2>Yaygın programlarla kıyas</h2>
+  <div id="cmp"></div>
+</section>
+
+<section class="band method" id="method">
+  <h2>Puanlama nasıl çalışıyor</h2>
+  <div id="cats"></div>
+  <h3>Altındaki model</h3>
+  <p>Chris Beardsley'nin haftalık net uyarı fikrini kullanıyorum: her antrenman bir uyarı verir, uyarı yaklaşık 48 saat sürer, sonraki günlerde kas yavaşça geri gider. Bir seansta 6 set, 1 setin yalnızca iki katı uyarı verir. Haftada bir kez 3 set ancak mevcut kası korur. Bu yüzden aynı setleri haftaya yaymak puanı yükseltir.</p>
+  <p>Yardımcı çalışan kaslara yarım set yazılır: 2 set bench, triceps için 1 set sayılır. Kategori ağırlıkları, 48 saat varsayımı ve hareket notları benim yorumumdur, ölçüm değildir.</p>
+  <h3>Bilim bu konuda hemfikir değil</h3>
+  <p>Bu araç "optimal training" yaklaşımına göre puan verir. En geniş analiz (Pelland ve ark. 2025, 67 çalışma) haftalık set arttıkça gelişimin de azalan oranda arttığını gösteriyor. Yani düşük puan alan yüksek hacimli bir program da kas yapar; puan, yaklaşıma ne kadar uyduğunu söyler.</p>
+  <h3>Haftada 1, 2 ya da 3 kez</h3>
+  <p>Aynı analizde frekansın büyümeye olumlu etkisi olası (%91), ama küçük ve her yöntemde görünmüyor. En iyi uyan eğriye göre haftada 1'den 2'ye çıkmak, 2'den 3'e çıkmanın 3 katı fark yaratıyor. Schoenfeld'in 2016 analizi de haftada 2'yi 1'den iyi bulmuş, 3'ün 2'den iyi olup olmadığını açık bırakmıştı; 2019'daki daha geniş analizi ise toplam set eşitken anlamlı fark görmedi. Frekans puanını bu eğriye göre verdim: haftada 3 tam puan, 2 için %83, 1 için %30. Aradaki oran veriden, haftada 1'in düzeyi benim tercihim.</p>
+  <h3>Pushdown mı, overhead extension mı?</h3>
+  <p>Maeo ve ark. (2022) overhead extension ile triceps uzun başında %28,5, pushdown ile %19,6 büyüme ölçtü. Optimal training çevresinde buna itiraz var: pushdown'da kasın kaldıracı daha iyi, uzun boyda çalışan kas ise daha fazla ödem tutup olduğundan büyük görünebilir. Beardsley şişliğin antrenmandan 4-5 gün sonra tepe yaptığını ve ölçümlerin ödemi gerçek kastan ayıramadığını yazıyor. Bu çalışmadaki farkın ödemden geldiğini doğrudan gösteren bir veri bulamadım. Çalışma 12 hafta sürdüğü için farkın tamamını ödeme bağlamak da zor. Bu yüzden ikisini birbirine yakın tuttum: pushdown 9,5, overhead extension 9. İkisini birlikte yapmak da makul. Esnemiş pozisyona genel olarak ek puan vermiyorum.</p>
+  <h3>Kaynaklar</h3>
+  <ul class="src">
+    <li><a href="https://www.patreon.com/SandCResearch/posts/weekly-net-102750269">Beardsley, Weekly net stimulus</a></li>
+    <li><a href="https://www.patreon.com/posts/frequency-volume-82752712">Beardsley, The frequency-volume problem</a></li>
+    <li><a href="https://www.patreon.com/posts/strength-102633917">Beardsley, Strength training recovery</a></li>
+    <li><a href="https://www.patreon.com/posts/muscle-swelling-95535818">Beardsley, Muscle swelling</a></li>
+    <li><a href="https://www.youtube.com/watch?v=gWt53NuuP4U">Bilimsel Obez, Her set tükenişe gitmek hata mı?</a></li>
+    <li><a href="https://www.youtube.com/watch?v=sK-CLeXoclA">Bilimsel Obez, Optimal mi değil mi?</a></li>
+    <li><a href="https://doi.org/10.1007/s40279-025-02344-w">Pelland ve ark. 2025, hacim ve frekans</a></li>
+    <li><a href="https://pubmed.ncbi.nlm.nih.gov/27102172/">Schoenfeld ve ark. 2016, frekans</a></li>
+    <li><a href="https://pubmed.ncbi.nlm.nih.gov/30558493/">Schoenfeld ve ark. 2019, frekans</a></li>
+    <li><a href="https://www.frontiersin.org/articles/10.3389/fspor.2024.1429789/full">Singer ve ark. 2024, set arası dinlenme</a></li>
+    <li><a href="https://pubmed.ncbi.nlm.nih.gov/35819335/">Maeo ve ark. 2022, triceps</a></li>
+  </ul>
+  <p class="small">Bağımsız bir araçtır; adı geçen kişilerce hazırlanmadı ve onaylanmadı. Beardsley'nin ücretli yazılarının tamamını okuyamadım, herkese açık kısımlarını kullandım. Sakatlığın ya da sağlık sorunun varsa programını bir uzmanla belirle.</p>
+</section>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="figure.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
