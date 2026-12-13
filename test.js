@@ -335,3 +335,25 @@ test('az set: aynı günlerde sınıra yaklaşan program belirgin yüksek alır,
   const r = n => E.analyze(E.parse('RIR 1\nDinlenme 3 dk\nDöngü: 2 gün\nGün 1: Full body\n' + body.map(x => `${x} ${n}x6`).join('\n'))), [a, b, c] = [1, 2, 3].map(r);
   assert.ok(a.total <= 90 && b.total >= a.total + 7 && c.total < b.total, [a, b, c].map(x => x.total).join()); assert.notEqual(E.verdict(a.total), 'Optimal'); assert.equal(a.mus.lats.state, 'low');
 });
+
+test('inceleme bulguları: süre sınırı, tekrar eden hareket, boş öneri, ekipman ve dar tutuş row', () => {
+  const size = s => s.items.reduce((a, i) => a + i.sets, 0), ok = (p, cap, tag) => { for (const s of p.sessions) { assert.ok(size(s) <= cap, `${tag} ${size(s)} > ${cap}`); assert.equal(new Set(s.items.map(i => i.ex)).size, s.items.length, tag + ' aynı hareket iki kez'); } };
+  for (const x of E.suggest(E.parse('Pazar: Üst\nBulgarian split squat 2x7\nCable fly 4x10'), { time: 60 })) ok(x.program, 16, x.title);
+  ok(E.buildPlan({ days: [2, 3, 5, 8, 9, 10], cycle: 11, time: 60, focus: ['chest'] }), 16, 'öncelikli kas');
+  const legs = E.parse('Çarşamba: Alt\nNordic curl 1x8\nTibialis raise 2x12\nHanging leg raise 5x5\nCable crunch 1x9'); for (const x of E.suggest(legs)) { ok(x.program, 99, x.title); assert.notEqual(E.serialize(x.program), E.serialize(legs), x.title); }
+  const home = E.buildPlan({ gear: 'home', own: ['sarow', 'hack'] }); assert.ok(home.sessions.every(s => !('mus' in s) && s.items.every(i => E.canDo(i.ex, 'home'))));
+  assert.deepEqual(['Barbell row dar tutuş', 'T-bar row dar tutuş', 'Dumbbell row dar tutuş', 'Barbell row'].map(E.matchExercise), ['bbrown', 'tbarn', 'dbrow', 'bbrow']);
+});
+
+test('ikinci inceleme: yarım set, gün altındaki ad, 0 tekrar, row adları, süre sınırı, ön omuz önceliği', () => {
+  for (const t of ['Pazartesi, Perşembe: Upper\nBench press 2-3 set 8-10 tekrar\nLat pulldown 2-3 set 8-10 tekrar', 'Pazartesi: Upper\nBench press 2-3 set\nSquat 1,5x8\nLat pulldown 3x8', 'Pazartesi: A\nBench press 0.5 set\nSquat 3x8']) {
+    const a = E.parse(t), b = E.parse(E.serialize(a)), sets = p => p.sessions.map(s => s.items.map(i => [i.ex, i.sets, i.reps])); assert.ok(a.sessions[0].items.some(i => i.sets % 1), t); assert.deepEqual(sets(b), sets(a)); }
+  assert.deepEqual(E.parse('Pazartesi: Üst\nLateral raise 5.5kg x 12, 5.5kg x 10\nBench press 60x8 60x7').sessions[0].items.map(i => i.sets), [2, 2]);
+  assert.deepEqual(E.parse('Pazartesi, Perşembe: Antrenman\nUpper\nBench press 3x8').sessions.map(s => [s.name, s.days]), [['Upper', [0, 3]]]);
+  const eod = E.parse('Gün aşırı: Antrenman\nUpper\nBench press 3x8'); assert.equal(eod.cycle, 2); assert.ok(!eod.ask);
+  assert.deepEqual(one('Bench press 0x0').slice(0, 3), ['bench', 3, null]);
+  for (const [t, id] of [['Göğüs destekli row dar tutuş', 'csrown'], ['Cable row dar tutuş', 'cablerow'], ['Seated row geniş tutuş', 'cablewrow'], ['Wide grip barbell row', 'bbrow'], ['Wide grip t-bar row', 'tbar'], ['One arm cable row', 'sarow']]) assert.equal(E.matchExercise(t), id, t);
+  const size = s => s.items.reduce((a, i) => a + i.sets, 0), full = E.parse('Pazartesi, Perşembe: Upper\nPec deck fly 1x6\nFrontal flap 1x6\nTriceps pushdown 3x6\nPreacher curl 3x6\nChest supported row 3x6\nMachine lateral raise 1x6');
+  for (const x of E.suggest(full, { time: 45 })) assert.ok(x.program.sessions.every(s => size(s) <= 12), x.title);
+  for (const time of [45, 60, 90]) assert.equal(E.analyze(E.buildPlan({ days: [0, 2, 4], time, focus: ['fdelt'] })).mus.fdelt.state, 'good', `ön omuz ${time} dk`);
+});
