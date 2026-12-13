@@ -8,7 +8,7 @@ const SHORT = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
 const dayShort = (i, L) => L === 7 ? SHORT[i] : `${i + 1}`;
 const STATE = { over: 'Toparlanamıyor', low: 'Yetersiz', none: 'Hiç çalışmıyor', good: 'İyi durumda', aux: 'Puana katılmayanlar' };
 const KEY = 'optraining';
-const VERSION = '3.3'; // her yayında artır
+const VERSION = '3.4'; // her yayında artır
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -24,12 +24,14 @@ function why(id) {
   if (!r.sets) return '';
   switch (id) {
     case 'freq': { const f = [ks.filter(k => M(k).freq > 0 && M(k).freq < 1.6), ks.filter(k => M(k).freq >= 1.6 && M(k).freq < 2.9)], ok = ks.filter(k => M(k).freq >= 2.9);
+      const worn = ks.filter(k => M(k).freq >= 2.9 && M(k).tired.length); if (worn.length) return `Sık çalışıyor ama toparlanmadan: ${names(worn)}. Toparlanmadan yapılan antrenman frekans puanı kazandırmaz. Günlerin arasını açarsan daha az antrenmanla daha yüksek puan alırsın.`;
       return ok.length >= ks.length - 1 ? 'Neredeyse her kas haftada 3 kez ya da daha sık çalışıyor. Hedef bu.' :
         `${f[0].length ? `Haftada yaklaşık 1 kez çalışan: ${names(f[0])}. Asıl kayıp burada, 2'ye çıkarmak en büyük farkı yaratır. ` : ''}${f[1].length ? `Haftada 2 civarı: ${names(f[1])}. 3'e çıkarmanın ek katkısı küçük.` : ''}`; }
-    case 'vol': { const t = ks.filter(k => M(k).tired.length || M(k).perSession > 6);
-      return t.length ? `Seans başı set fazla: ${names(t)}. ${S.recovery > 1 ? 'Yavaş toparlandığın için haftada 3 çalışan kasta ön bacak, baldır, omuz ve üst sırt için 2, diğerleri için 1 set yeter. Haftada 2 çalışan kasta göğüs ve kol için 2, diğerleri için 3 set toparlanabilir.' : S.recovery < 1 ? 'Haftada 3 çalışan kasta 3 set senin için toparlanabilir.' : 'Haftada 3 çalışan kasta göğüs ve kol için 2, diğerleri için 3 set toparlanabilir.'}` : (few => few.length ? `Toparlanma sorunu yok ama bazı kaslarda seans başı set az: ${names(few)}. Haftada 2 çalışan kasta en az 3, haftada 1 çalışanda en az 5 set gerekir.` : 'Seans başı setler bir sonraki antrenmana kadar toparlanabilir düzeyde.')(ks.filter(k => !M(k).held && M(k).freq && M(k).volScore < .9)); }
+    case 'vol': { const t = ks.filter(k => M(k).tired.length || M(k).perSession > 6), far = r.cats.find(c => c.id === 'vol').part > .95 ? [] : ks.filter(k => !M(k).held && M(k).freq && M(k).perSession < nearOf(k, S.keep.includes(k) ? [] : S.focus) * M(k).max - .01);
+      const limits = a => a.slice(0, 4).map(k => `${low(MUSCLES[k].name)} ${num(M(k).perSession)} (sınırı ${num(M(k).max)})`).join(', ') + (a.length > 4 ? ` ve ${a.length - 4} kas daha` : '');
+      return t.length ? `Sınırını aşan kaslar, antrenman başına set: ${limits(t)}. Sonraki antrenmana kadar toparlanamazsın.` : far.length ? `Hiçbir kas sınırını aşmıyor. Sınırın epey altında kalanlar, antrenman başına set: ${limits(far)}. Toparlanabildiğin kadar set ekleyebilirsin.` : 'Setlerin toparlanma sınırına yakın ve onu aşmıyor. Hedef bu.'; }
     case 'net': { const b = ks.filter(k => M(k).freq && M(k).net < 1);
-      return b.length ? `Hafta boyunca biriken etki düşük: ${names(b)}. Araya giren boş günler kazancın çoğunu geri alıyor.` : (mid => mid.length && mid.every(k => M(k).freq < 2.9) ? `Kas kaybını karşılıyor ama hedefin altında kalanlar: ${names(mid)}. Haftada 2 kez çalışan kas, aradaki boş günlerde kazancının bir kısmını geri verir. Bu yüzden set ekleyerek en fazla 12 puana yaklaşılır, asıl artış frekanstan gelir.` : mid.length ? `Kas kaybını karşılıyor ama hedefin altında kalanlar: ${names(mid)}. Daha az boş gün ya da toparlanabildiğin kadar ek set bu puanı artırır.` : 'Biriken etki, boş günlerdeki kas kaybını rahatça karşılıyor.')(ks.filter(k => M(k).freq && M(k).netScore < .85)); }
+      return b.length ? `Hafta boyunca biriken etki düşük: ${names(b)}. Araya giren boş günler kazancın çoğunu geri alıyor.` : (mid => mid.length && mid.every(k => M(k).freq < 2.9) ? `Kas kaybını karşılıyor ama hedefin altında kalanlar: ${names(mid)}. Haftada 2 kez çalışan kas, aradaki boş günlerde kazancının bir kısmını geri verir. Bu yüzden set ekleyerek en fazla 12 puana yaklaşılır, asıl artış frekanstan gelir.` : mid.some(k => M(k).tired.length) ? `Toparlanmadan çalıştıkları için etkisi düşük kalan kaslar: ${names(mid.filter(k => M(k).tired.length))}. Araya gün koymak ya da seti azaltmak bu puanı artırır.` : mid.length ? `Kas kaybını karşılıyor ama hedefin altında kalanlar: ${names(mid)}. Daha az boş gün ya da toparlanabildiğin kadar ek set bu puanı artırır.` : 'Biriken etki, boş günlerdeki kas kaybını rahatça karşılıyor.')(ks.filter(k => M(k).freq && M(k).netScore < .85)); }
     case 'rir': return unsaid ? `Programda yazmıyor; ${S.rir === 0 ? 'tükeniş' : `${S.rir} tekrar kala`} varsaydım. Yanlışsa Program sekmesindeki ayarlardan değiştir.` : 'En iyisi 1-2 tekrar kala bitirmek. Her seti tükenişe götürmek toparlanmayı uzatır, 5 tekrar kala bırakmak ise neredeyse hiç uyarı vermez.';
     case 'fit': { const used = [...new Set(S.prog.sessions.flatMap(s => s.items.map(i => i.ex)))].filter(e => EX[e] && !EX[e].neutral);
       const w = used.filter(e => EX[e].alt), mid = used.filter(e => EX[e].fit < 9.5).sort((a, b) => EX[a].fit - EX[b].fit);
@@ -43,7 +45,7 @@ const ASKS = { vol: 'Setler bir sonraki antrenmana kadar toparlanıyor mu?', fre
   fit: 'Hareketlerin hedef kası doğrudan çalıştırıyor mu?', full: 'Atladığın kas var mı?', rep: 'Tekrar ve dinlenme süresi uygun mu?' };
 const ABOUT = {
   freq: 'Kas haftada kaç kez çalışıyor ve günler dengeli dağılmış mı. 3 ve 4 kez tam puan, 2 kez buna yakın, 1 kez belirgin düşük.',
-  vol: 'Seans başı set, bir sonraki antrenmana kadar toparlanıyor mu. 2 set 2 günden kısa, 4 set 2 günden biraz uzun, 6 set 3 günden uzun, 8-10 set 4 günden uzun sürer. Göğüs, biceps ve triceps %20, arka bacak %10 daha yavaş; ön bacak, baldır, yan ve arka omuz, üst sırt %10 daha hızlı sayılır. Haftada 2 çalışan kasta 3, 1 çalışanda 5 setin altı da puan kırar.',
+  vol: 'Önemli olan haftalık set değil, sonraki antrenmana kadar toparlanabileceğin set. Her kasın bir sınırı var: araya giren gün arttıkça yükselir, kasa ve sana göre değişir. Toparlanabildiğin sürece her ek set puan getirir, sınırda tam puan alırsın. Sınırı aşınca puan düşer. Gün aşırı çalışan kasta sınır göğüs, biceps ve triceps için yaklaşık 2, kanat için 3, ön bacak için 3,5 set. Göğüs ve kolun daha yavaş toparlandığı ölçüldü, set sayıları benim tahminim. Bir antrenmanda 6 setten sonrası pek bir şey katmaz. Kasına dokunursan kendi sınırını görürsün.',
   net: 'Her antrenmanın verdiği uyarı toplanır, boş günlerin kas kaybı çıkarılır. Frekansla birlikte yükselir, farkı set sayısını da hesaba katması.',
   rir: '0,5-2 tekrar kala tam puan. 5 tekrar kala neredeyse sıfır.',
   fit: 'Stabilite, hedef kası doğrudan çalıştırma, yüklenebilirlik.',
@@ -94,7 +96,7 @@ function detail(k) { // seçili kasın hemen altında açılır
   const kept = !S.keep.includes(k) ? '' : !m.freq ? 'Korumak için haftada en az 3 set gerek, o yüzden hâlâ eksik görünüyor.' : m.held ? `Haftada ${num(m.weekly)} setle korunuyor, eksik sayılmıyor.${m.weekly > 6 ? ' Bu kadarı gerekmez, azaltıp payı öncelikli kasına ayırabilirsin.' : ''}` : m.weekly < 3 ? `Haftada ${num(m.weekly)} set korumaya yetmiyor, 3 sete tamamla.` : 'Korumaya tam yetmiyor, setleri tükenişe daha yakın bitir.';
   return `<div class="detail" id="detail"><p>${!m.freq ? (m.weekly ? 'Yalnızca yardımcı olarak çalışıyor, seans başına 1 tam set bile almıyor.' : 'Programda bu kası çalıştıran hareket yok.') :
     `Haftada ${num(m.freq)} kez, antrenman başına ortalama ${num(m.perSession)} set, toplam ${num(m.weekly)}. ${t ? `${L === 7 ? `${DAYS[t.day]} gününün` : `${t.day + 1}. günün`} seti için yaklaşık ${num(t.need)} gün gerek, sonraki antrenmana ${t.gap} gün var.` :
-      m.cover.some(x => !x) ? `${L === 7 ? 'Haftanın' : `${L} günlük döngünün`} ${m.cover.filter(x => !x).length} günü boş geçiyor.` : 'Toparlanma süresi yeterli.'}`}${w ? ` Puanı ${m.score}/100.` : ''}</p>${from ? `<p class="small">Setlerin geldiği yer: ${from}</p>` : ''}${kept ? `<p>${kept}</p>` : ''}
+      m.cover.some(x => !x) ? `${L === 7 ? 'Haftanın' : `${L} günlük döngünün`} ${m.cover.filter(x => !x).length} günü boş geçiyor.` : 'Toparlanma süresi yeterli.'} ${!w || m.held ? '' : m.max >= 6 ? 'Araya giren günler 6 setten toparlanmaya yeter, bir antrenmanda fazlası pek bir şey katmaz.' : `Bu günlerle antrenman başına yaklaşık ${num(m.max)} sete kadar toparlanabilirsin.`}`}${w ? ` Puanı ${m.score}/100.` : ''}</p>${from ? `<p class="small">Setlerin geldiği yer: ${from}</p>` : ''}${kept ? `<p>${kept}</p>` : ''}
     ${tips.length ? `<ul class="tips">${tips.map((x, i) => `<li class="${x.ok ? 'ok' : 'no'}"><span>${esc(x.text)}</span>${x.btn ? `<button id="tip-${k}-${i}" data-tip="${k},${i}">${esc(x.btn)}${x.total !== r.total ? `, puan ${x.total}` : ''}</button>` : ''}</li>`).join('')}</ul>` : ''}
     <div class="row">${w && ['low', 'none'].includes(m.state) ? `<button class="main" data-more="${k}">${name} hareketi ekle</button>` : ''}${BEST[k] ? `<button id="foc-${k}" data-pri="focus,${k}" aria-pressed="${S.focus.includes(k)}">Öne çıkar</button><button id="kee-${k}" data-pri="keep,${k}" aria-pressed="${S.keep.includes(k)}">Korumada tut</button>` : ''}</div>
     ${BEST[k] ? '<p class="small">Öne çıkar: zor gelişen kasına programın iyi davranıyor mu diye bakarım. Korumada tut: az set yaptığın için puan kırmam. İkisinde de en fazla 3 kas.</p>' : ''}</div>`;
@@ -315,7 +317,7 @@ function build() {
   D.i = 0; D.view = 'made'; D.built = true; touch(); madeView(); $('done').focus();
 }
 function madeView() {
-  const p = D.p, r = analyze(p, fb()), s = systemOf(p), L = p.cycle, n = L === 7 ? p.sessions.reduce((a, x) => a + x.days.length, 0) : 3.5, rare = r.keys.filter(k => r.mus[k].freq && r.mus[k].freq < 1.6);
+  const p = D.p, r = analyze(p, fb()), s = systemOf(p), L = p.cycle, n = p.sessions.reduce((a, x) => a + x.days.length, 0) * 7 / L, rare = r.keys.filter(k => r.mus[k].freq && r.mus[k].freq < 1.6);
   const sets = Math.round(p.sessions.reduce((a, x) => a + x.days.length * x.items.reduce((b, i) => b + i.sets, 0), 0) * 7 / L);
   const tip = r.keys.some(k => r.mus[k].tired.length) ? 'Antrenman günlerin birbirine yakın olduğu için bazı kaslar tam toparlanamıyor. Araya boş gün koyabilirsen puan artar.'
     : s && rare.length > 2 ? `Bu sistemde ${names(rare)} haftada yalnızca 1 kez çalışıyor, puanı sınırlayan bu. Set eklemek bunu çözmez.` : n < 3 ? `Haftada ${n} günle ulaşılabilecek puan sınırlı. Bir gün daha ayırabilirsen en büyük farkı o yaratır.` : '';
@@ -477,7 +479,7 @@ function habit(k) { // programda kaç harekette yazıyor, hepsi aynı mı
 function render() {
   const focus = document.activeElement?.id;
   S.prog = parse(S.text); S.res = analyze(S.prog, fb()); S.sug = S.res.sets ? suggest(S.prog, { ...fb(), gear: S.ans.gear, time: S.ans.asked ? S.ans.time : 75 }) : []; S.fast = S.res.sets ? fasterSystems(S.prog, fb()) : { list: [] };
-  $('total').textContent = S.res.total; $('verdict').textContent = verdict(S.res.total);
+  $('total').textContent = S.res.total; $('verdict').textContent = verdict(S.res.total, S.res.keys.filter(k => S.res.mus[k].tired.length).length);
   $('empty').hidden = S.res.sets > 0; $('scored').hidden = !S.res.sets;
   $('drec').value = S.recovery; $('undo').hidden = !S.undo.length;
   for (const k in HABITS) { const h = habit(k), el = $(HABITS[k]), v = h.full ? h.same : S[k], val = v == null ? '' : k === 'reps' ? fmtReps(v) : String(v);
@@ -530,7 +532,7 @@ const DO = {
     openDialog(work().sessions.findIndex(s => !s.items.length && s.name === name)); },
 };
 $('copy').addEventListener('click', async e => {
-  const r = S.res, b = e.target, out = [`Optraining puanım: ${r.total}/100 (${verdict(r.total)})`, ...r.cats.map(c => `${c.name}: ${shares()[c.id]}/${c.max}`), '', S.text].join('\n');
+  const r = S.res, b = e.target, out = [`Optraining puanım: ${r.total}/100 (${verdict(r.total, r.keys.filter(k => r.mus[k].tired.length).length)})`, ...r.cats.map(c => `${c.name}: ${shares()[c.id]}/${c.max}`), '', S.text].join('\n');
   try { await navigator.clipboard.writeText(out); b.textContent = 'Kopyalandı'; } catch { b.textContent = 'Kopyalanamadı'; }
   setTimeout(() => { b.textContent = 'Sonucu kopyala'; }, 1800);
 });

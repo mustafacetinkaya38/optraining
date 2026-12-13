@@ -65,9 +65,47 @@ Dengeli değiştirmede yardımcı kasa setin yarısı kadar izole set yazılır 
 
 Program kurulurken önce puana en çok katan setler eklenir, sonra yetersiz kalan kaslar tamamlanır: puana katkısı küçük diye hiçbir kas geride bırakılmaz. Haftada 1 kez çalışan kasta set eklemek yetmediği için ekleme yapılmaz, frekans önerilir. Bu ekleme Push / Pull / Legs ×2'yi haftada 58 setten 64 sete çıkarır.
 
-## Büyük kaslar için alt sınır (v3.3)
-Haftada 2 ve daha sık çalışan büyük kaslar (göğüs, kanat, üst sırt, yan omuz, ön ve arka bacak), süre ve toparlanma izin verdikçe haftada 5 setin altında bırakılmaz. Schoenfeld ve ark. 2017 haftalık seti 5'in altı, 5-9 ve 10 üstü diye ayırmış, en az gelişim ilk grupta çıkmıştı (fark anlamlılık sınırının biraz altında, p = 0,074). Puan bu sınırı ayrıca ödüllendirmez.
+## Ana ilke: toparlanma sınırına yaklaş, aşma (v3.4)
+Programı haftalık set sayısı değil, kasın sonraki antrenmana kadar toparlanabileceği set belirler. Her kas için bir sınır hesaplanır: en kısa ara, kasın çarpanı, kişinin toparlanması ve hareketin yorgunluğu. Bir antrenmanda 6 setten sonrası zaten boşa sayılır. Toparlanabildiğin sürece her ek set puan getirir, tam hacim puanı sınırda alınır. Sınırın büyük kaslarda %70'i, küçüklerde %50'si, öncelikli kasta %85'i hacim puanının %85'ini verir. Altı orantılı düşer, sınırı aşmak da puan kırar. Bu yüzdeler benim tercihim.
 
-Üst sırt hareketi row ise kanada önce pulldown ya da flap yazılır. Row ile pulldown'un kanadı farklı büyüttüğünü ölçen bir çalışma bulamadım, bu yalnızca iki farklı açı olsun diye yaptığım bir tercih.
+Gün aşırı çalışan kasta, normal toparlanmada sınırlar: göğüs, biceps ve triceps 2, kanat 3, ön bacak 3,5 set. v3.3'teki "haftada en az 5 set" kuralının yerini bu aldı. Sınıra yaklaşınca haftalık set arttı: Push / Pull / Legs ×2 ve Upper / Lower ×2 64'ten 76'ya çıktı (PPL'de antrenman başına yaklaşık 13 set).
 
+Set önce programda olmayan ikinci bir harekete yazılır. Kassiano ve ark. 2022 derlemesine göre belli bir hareket çeşitliliği bölgesel büyümeye yardım edebiliyor, gereksiz çeşitlilik ise zarar verebiliyor. Üst sırt hareketi row ise kanada önce pulldown ya da flap yazılır. Row ile pulldown'un kanadı farklı büyüttüğünü ölçen bir çalışma bulamadım, bu bir tercih.
+
+## Kanat kaç setten toparlanır? (v3.4)
+Row ya da pulldown sonrası kanadın gücünü 24, 48 ve 72 saatte ölçen bir çalışma bulamadım. Elde dolaylı veri var:
+- Chen ve ark. 2019 dokuz kası aynı protokolle yordu. Dirsek bükücüler, dirsek açıcılar ve göğüs diğerlerinden çok güç kaybetti, kanat bu üçünün arasında değil. Katılanlar antrenmansızdı.
+- Flatt ve ark. 2019'da 6 set pulldown da vardı ama toparlanma yalnızca squat, bench ve sıçramada ölçüldü.
+- Soares ve ark. 2015'te 8 set seated row sonrası dirsek bükücüler 24 saatte eski gücündeydi. Kanat ölçülmedi.
+- Lif tipi bu soruyu çözmüyor. Paoli ve ark. 2013'te kanadın yavaş lif oranı %28, ön bacağın dış başınınki %35 çıktı. Johnson ve ark. 1973'ün otopsi verisinde ise kanat yaklaşık %50, ön bacağın dış başı %42. Aynı veride arka bacak %67 ile yavaş liflere yakın, ama Chen'de ön bacaktan çok güç kaybetti.
+- Chen 2019'da kalça ve omuz ölçülmedi. Bu kasların çarpanı ölçüme dayanmaz.
+
+Yorumum: kanat göğüs (2) ile ön bacak (3,5) arasında. Gün aşırı çalışmada 3 seti üst sınır aldım, program 2-2,5 sete yerleşiyor. Veri 2,5 ile 3'ü ayırmaya yetmiyor.
+
+## Aynı kası her gün çalıştırmak (v3.4)
+Her gün full body 90 puan alıyordu, kasların yarısı toparlanamadığı hâlde. Üç şey düzeltildi:
+- Tek setin toparlanması 0,8 günden 1,1 güne çıktı. Tek set için ölçüm yok. 6 set bench'ten sonra (Refalo ve ark. 2023) 24 saatte küçük bir düşüş kalıyor, 48 saatte kalmıyor. McLester ve ark. 2003'te 3 setten sonra da 24 saatte düşüş vardı.
+- Ertesi gün yapılan antrenmanın uyarısının %30'u sayılmaz. Beardsley kaybı kabaca %20-40 olarak tahmin ediyor: kas hâlâ önceki antrenmana yanıt veriyor. Kendisi de her gün çalışma için veri olmadığını söylüyor.
+- Toparlanmadan yapılan antrenman frekans puanı kazandırmaz. Gereken toplam dinlenme haftaya sığmıyorsa yorgunluk birikir, kayıp büyür.
+
+Karşı görüş: aynı haftalık setle haftada 6 ile 3 gün arasında fark bulunmadı (Saric ve ark. 2019, Colquhoun ve ark. 2018). Yani sık çalışmak kası geliştirir, yalnızca gün aşırıdan daha iyi olduğunu gösteren veri yok. Haftada 7 günü ölçen çalışma bulamadım.
+
+Her gün salona gitmek isteyene bir gün üst bir gün alt vücut kurulur, böylece hiçbir kas üst üste çalışmaz.
+
+- [Beardsley ve Doleschal, her gün antrenman (8. bölüm)](https://share.transistor.fm/s/ea3b2926)
+- [Beardsley ve Doleschal, neden haftada 3 (1. bölüm, 44:05)](https://share.transistor.fm/s/25c7bf8b/transcript)
+- [Refalo ve ark. 2023, tükenişe yakınlık ve toparlanma](https://pmc.ncbi.nlm.nih.gov/articles/PMC9908800)
+- [McLester ve ark. 2003, 24-96 saatte toparlanma](https://pubmed.ncbi.nlm.nih.gov/12741861/)
+- [Saric ve ark. 2019, haftada 3 ve 6](https://pubmed.ncbi.nlm.nih.gov/30363041/)
+- [Colquhoun ve ark. 2018, haftada 3 ve 6](https://pubmed.ncbi.nlm.nih.gov/29324578/)
+
+## Row'da tutuş (v3.4)
+Row adlarında tutuş yazıyor. Dar tutuş ve dirsek gövdeye yakın: kanat. Geniş tutuş ve dirsek açık: üst sırt. Padovan ve ark. 2025, 14 antrenmanlı erkekte seated row'da dar tutuşta kanadın, geniş tutuşta üst ve orta trapezin daha aktif olduğunu ölçtü. Bu EMG verisi, büyüme ölçümü değil. Tutuş yazılmadan girilen row'lar eskisi gibi okunur.
+
+- [Flatt ve ark. 2019, squat, bench ve pulldown sonrası toparlanma](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6835520/)
+- [Soares ve ark. 2015, seated row sonrası dirsek bükücüler](https://journals.lww.com/nsca-jscr/fulltext/2015/09000/Dissociated_Time_Course_of_Muscle_Damage_Recovery.26.aspx)
+- [Paoli ve ark. 2013, kanatta lif tipi](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3736486/)
+- [Johnson ve ark. 1973, 36 kasta lif tipi](https://pubmed.ncbi.nlm.nih.gov/4120482/)
+- [Padovan ve ark. 2025, seated row'da tutuş](https://johk.pl/wp-content/uploads/2025/09/Padovan_proof.pdf)
+- [Kassiano ve ark. 2022, hareket çeşitliliği](https://pubmed.ncbi.nlm.nih.gov/35438660/)
 - [Schoenfeld ve ark. 2017, haftalık set ve kas gelişimi](https://pubmed.ncbi.nlm.nih.gov/27433992/)

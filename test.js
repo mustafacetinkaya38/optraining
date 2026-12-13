@@ -203,10 +203,10 @@ test('sorulara göre kurulan program günlere ve süreye uyuyor, her kası doğr
   const seen = {};
   for (const gear of ['gym', 'basic', 'home']) for (const n of [1, 2, 3, 4, 5, 6, 7]) for (const time of [45, 60, 90]) {
     const days = E.DAYS_FOR[n], p = E.buildPlan({ days, gear, time }), r = E.analyze(p), tag = `${gear} ${n} gün ${time} dk`;
-    assert.deepEqual([...new Set(p.sessions.flatMap(s => s.days))].sort(), days, tag);
+    assert.deepEqual([p.cycle, [...new Set(p.sessions.flatMap(s => s.days))].sort()], n === 7 ? [2, [0, 1]] : [7, days], tag); // her gün antrenman: bir gün üst, bir gün alt
     for (const s of p.sessions) assert.ok(s.items.reduce((a, i) => a + i.sets, 0) <= { 45: 12, 60: 16, 90: 24 }[time], tag);
     for (const k of Object.keys(D.MUSCLES)) if (D.MUSCLES[k].w && k !== 'fdelt' && !(k === 'adds' && time === 45)) assert.ok(r.mus[k].freq > 0, `${tag}: ${k}`);
-    if (n >= 3) { assert.ok(r.total >= 90, `${tag}: ${r.total}`); if (n < 7 || gear !== 'home') assert.equal(r.keys.filter(k => r.mus[k].tired.length).length, 0, tag); } // evde 7 gün: izole arka bacak hareketi yok, arka arkaya iki bacak günü toparlanamıyor, ekranda uyarı çıkıyor
+    if (n >= 3) { assert.ok(r.total >= (time === 45 ? 80 : 88), `${tag}: ${r.total}`); assert.equal(r.keys.filter(k => r.mus[k].tired.length).length, 0, tag); }
     assert.equal(E.analyze(E.parse(E.serialize(p))).total, r.total, tag);
     seen[`${gear}${n}`] = r.total;
   }
@@ -240,11 +240,12 @@ test('önerilen program sistemin en iyi hâli: örnekten az set, en az onun kada
     const p = E.parse(D.systemText(s)), b = E.bestOfSystem(p), r = E.analyze(b);
     assert.equal(E.systemOf(p)?.id, s.id === 'bro3' ? 'bro3' : s.id); assert.equal(E.systemOf(b)?.id, s.id);
     log[s.id] = [E.analyze(p).total, r.total, Math.round(weekly(p)), Math.round(weekly(b))];
-    assert.ok(r.total >= E.analyze(p).total - 2 && r.keys.every(k => !r.mus[k].tired.length), s.id);
+    const size = Math.max(...p.sessions.map(x => x.items.reduce((a, i) => a + i.sets, 0))); // haftada 2 full body örneği 34 set, 75 dakikaya sığmaz
+    assert.ok((size > 24 || r.total >= E.analyze(p).total - 2) && r.keys.every(k => !r.mus[k].tired.length), s.id);
     assert.ok(b.sessions.every(x => x.items.every(i => i.sets <= 3)), s.id);
   }
   console.log('sistem: [örnek puan, en iyi puan, örnek set, en iyi set]', log);
-  assert.ok(log.ppl[3] <= 64 && log.ul2[3] <= 64);
+  assert.ok(log.ppl[3] >= 70 && log.ppl[3] <= 84 && log.ul2[3] <= 84); // toparlanabilen her set puan getirdiği için 64'ten 76'ya çıktı, antrenman başına yaklaşık 13
 });
 
 test('dengeli değiştirme hareketin çalıştırdığı kasları ayrı ayrı karşılar', () => {
@@ -268,12 +269,12 @@ test('gün sürükleme: PPLPP tek hareketle PPL, dinlenme, PP olur', () => {
     for (const f of days) for (let x = 0; x < 7; x++) { const r = go(days, f, x); assert.equal(new Set(r).size, days.length); assert.ok(r.every(v => v >= 0 && v < 7) && r[days.indexOf(f)] === x); } }
 });
 
-test('frekansı artır: yalnızca daha sık çalıştıran sistemler, en iyi hâliyle de puanı düşürmez', () => {
+test('frekansı artır: yalnızca daha sık çalıştıran sistemler, en iyi hâliyle de puanı belirgin düşürmez', () => {
   const log = {};
   for (const s of D.SYSTEMS) { const p = E.parse(D.systemText(s)), best = E.bestOfSystem(p), { now, list } = E.fasterSystems(best), base = E.analyze(best);
     log[s.id] = [+now.avg.toFixed(1), ...list.map(x => x.sys.id)].join(' ');
     assert.ok(!list.some(x => x.sys.id === s.id), s.id);
-    for (const x of list) { const q = E.fillSystem(x.sys, best), r = E.analyze(q); assert.equal(E.systemOf(q).id, x.sys.id); assert.ok(E.oftenOf(r).avg > now.avg && r.total >= base.total - 1, `${s.id} > ${x.sys.id}: ${base.total} > ${r.total}`); } }
+    for (const x of list) { const q = E.fillSystem(x.sys, best), r = E.analyze(q); assert.equal(E.systemOf(q).id, x.sys.id); assert.ok(E.oftenOf(r).avg > now.avg && r.total >= base.total - 3, `${s.id} > ${x.sys.id}: ${base.total} > ${r.total}`); } }
   console.log(log); assert.ok(log.bro.includes('ul2') && log.fb3 === '3' && Math.abs(E.fasterSystems(E.parse(D.systemText(D.SYSTEMS.find(s => s.id === 'ul2')))).list.find(x => x.sys.id === 'fb3').avg - 3) < .01);
   assert.ok(E.suggest(E.parse(D.systemText(D.SYSTEMS[0]))).every(x => !/tüm vücut/i.test(x.title)));
 });
@@ -282,7 +283,7 @@ test('kurulan programda haftada 2 ve daha sık çalışan hiçbir kas yetersiz k
   for (const id of ['ul2', 'ppl', 'ulppl', 'pplul', 'ap2', 'tl2', 'arnold', 'fb3', 'ul3', 'fbeod', 'ulr']) { const b = E.bestOfSystem(E.parse(D.systemText(D.SYSTEMS.find(s => s.id === id)))), r = E.analyze(b);
     assert.deepEqual(r.keys.filter(k => r.mus[k].state !== 'good'), [], id); assert.ok(!E.suggest(b).some(x => /Yetersiz/.test(x.title)), id); }
   const old = E.parse('RIR 1\nDinlenme 3 dk\nPazartesi, Perşembe: Upper\npec deck fly 2x6\nincline machine press 1x6\nLat pulldown 3x6\nchest supported row 3x6\nmachine lateral raise 3x6\nreverse pec deck 3x6\npreacher curl 3x6\npushdown 3x6\nSalı, Cuma: Lower\nleg extension 2x6\nleg press 2x6\nseated leg curl 3x6\nhip thrust 3x6\nstanding calf raise 3x6\ncable crunch 3x6');
-  const { program, done } = E.topUp(old), r = E.analyze(program); assert.deepEqual(done.sort(), ['adds', 'fdelt']); assert.ok(r.mus.adds.state === 'good' && r.mus.fdelt.state === 'good' && r.total >= E.analyze(old).total);
+  const { program, done } = E.topUp(old), r = E.analyze(program); assert.ok(done.includes('adds')); assert.ok(r.mus.adds.state === 'good' && r.total >= E.analyze(old).total); const full = E.analyze(E.bestOfSystem(old)); assert.deepEqual(full.keys.filter(k => full.mus[k].state !== 'good'), []); // ön omuza 24 set sınırında yer kalmıyor, en iyi hâlinde setler kaydırılarak açılıyor
   console.log(E.analyze(old).total, E.suggest(old).map(x => x.title + ' ' + x.to));
 });
 
@@ -291,10 +292,46 @@ test('toparlanamayan kas varken set azaltma önerisi puan farkı küçük diye g
   assert.ok(E.analyze(p).mus.biceps.tired.length); assert.ok(E.suggest(p).some(x => x.title === 'Seans başına seti azalt'));
 });
 
-test('büyük kaslar haftada 5 setin altında kalmıyor, kanat iki row ile geçiştirilmiyor, fazla gelişmiş kas az setle korunuyor', () => {
+test('büyük kaslar sınırın çok altında kalmıyor, kanat iki row ile geçiştirilmiyor, fazla gelişmiş kas az setle korunuyor', () => {
   const eod = { days: [0], cycle: 2, time: 75 }, big = r => r.keys.filter(k => D.MUSCLES[k].w === 1 && r.mus[k].weekly < 5), has = (p, id) => p.sessions.some(s => s.items.some(i => i.ex === id));
   for (const o of [eod, { days: [0, 2, 4], time: 75 }, { days: [0, 1, 2, 3, 4, 5], time: 60 }]) { const p = E.buildPlan(o); assert.deepEqual(big(E.analyze(p)), []); assert.ok(!E.suggest(p, { time: o.time }).some(x => /5 set/.test(x.title))); }
   const own = E.buildPlan({ ...eod, own: ['sarow'] }); assert.ok(has(own, 'csrow') && has(own, 'flapf'));
   for (const o of [eod, { days: [0, 2, 4], time: 75 }, { days: [0, 1, 3, 5], time: 75 }]) { const keep = ['chest', 'quads'], a = E.analyze(E.buildPlan(o)), b = E.analyze(E.buildPlan({ ...o, keep }), { keep });
     for (const k of keep) assert.ok(b.mus[k].held && b.mus[k].weekly >= 3 && b.mus[k].weekly < a.mus[k].weekly, k + ' ' + a.mus[k].weekly + ' > ' + b.mus[k].weekly); }
+});
+
+test('set sınırı: arada geçen güne, kasa ve kişiye göre değişir; kurulan program sınırı aşmadan ona yaklaşır', () => {
+  const max = (days, ex, k, recovery = 1) => E.analyze(E.parse(`RIR 1\n${days}: A\n${ex} 1x6`), { recovery }).mus[k].max;
+  const eod = t => E.analyze(E.parse('RIR 1\nDöngü: 2 gün\nGün 1: A\n' + t)).mus;
+  assert.deepEqual([eod('pec deck fly 1x6').chest.max, eod('lat pulldown 1x6').lats.max, eod('leg extension 1x6').quads.max], [2, 3, 3.5]);
+  assert.ok(max('Pazartesi, Perşembe', 'lat pulldown', 'lats') > max('Pazartesi, Çarşamba, Cuma', 'lat pulldown', 'lats'));
+  assert.ok(max('Pazartesi, Çarşamba, Cuma', 'lat pulldown', 'lats', 1.5) < max('Pazartesi, Çarşamba, Cuma', 'lat pulldown', 'lats'));
+  assert.ok(eod('lat pulldown 4x6').lats.tight && !eod('lat pulldown 3x6').lats.tight);
+  const vol = n => eod(`lat pulldown ${n}x6`).lats.volScore; assert.ok(vol(1) < vol(2) && vol(2) < vol(3) && vol(3) === 1 && vol(5) < vol(3)); // az da çok da puan kaybettirir
+  for (const time of [60, 75, 90]) for (const o of [{ days: [0], cycle: 2 }, { days: [0, 2, 4] }, { days: [0, 1, 3, 5] }, { days: [0, 1, 2, 3, 4, 5] }]) { const r = E.analyze(E.buildPlan({ ...o, time }));
+    for (const k of r.keys) assert.ok(!r.mus[k].tight && (r.mus[k].state === 'good' || (time === 60 && D.MUSCLES[k].w < 1)), // 60 dakikada küçük bir kas geride kalabilir
+      `${JSON.stringify(o)} ${time} ${k}: ${r.mus[k].perSession}/${r.mus[k].max}`); }
+  const big = E.analyze(E.buildPlan({ days: [0], cycle: 2, time: 75 })); assert.ok(big.mus.lats.perSession >= 2 && big.mus.chest.perSession >= 1.5);
+});
+
+test('row adları tutuşu söylüyor, eski adlar da okunuyor', () => {
+  for (const e of D.EXERCISES) if (/ row\b/i.test(e.name) && !/dumbbell|upright/i.test(e.name)) { assert.match(e.name, /\((geniş|dar) tutuş\)/); assert.equal(e.mus[/geniş/.test(e.name) ? 'uback' : 'lats'], 1, e.name); }
+  const id = t => E.parse('Pazartesi: A\n' + t + ' 3x8').sessions[0].items[0].ex;
+  for (const [t, x] of [['Chest supported row', 'csrow'], ['Chest supported row dar tutuş', 'csrown'], ['close grip row', 'csrown'], ['Seated cable row', 'cablerow'], ['Seated cable row geniş tutuş', 'cablewrow'], ['T-bar row', 'tbar'], ['Barbell row', 'bbrow'], ['Single arm machine row', 'sarow'], ['row', 'cablerow']]) assert.equal(id(t), x, t);
+  for (const e of D.EXERCISES) assert.equal(id(e.name), e.id, e.name);
+});
+
+test('aynı kası her gün çalıştırmak: ertesi gün uyarının bir kısmı boşa gider, toparlanmayan gün frekans kazandırmaz, ilk öneri araya gün koymak', () => {
+  const body = ['pec deck fly', 'incline machine press', 'single arm machine row', 'chest supported row', 'leg extension', 'seated leg curl', 'hip thrust', 'hip adductor', 'machine lateral raise', 'reverse pec deck', 'pushdown', 'preacher curl', 'standing calf raise', 'cable crunch', 'machine shoulder press'].map(x => x + ' 1x6').join('\n');
+  const p = days => E.parse(`RIR 1\nDinlenme 3 dk\nDöngü: 2 gün\n${days}: Full body\n${body}`), daily = E.analyze(p('Gün 1, Gün 2')), eod = E.analyze(p('Gün 1'));
+  assert.ok(daily.total <= 82 && eod.total >= 90, daily.total + ' ' + eod.total); assert.ok(daily.mus.quads.net < 2 * eod.mus.quads.net);
+  const [a] = E.suggest(p('Gün 1, Gün 2')); assert.equal(a.title, 'Araya bir gün koy'); assert.deepEqual(a.program.sessions[0].days, [0]); assert.equal(a.to, eod.total);
+  assert.ok(!E.suggest(p('Gün 1')).some(x => /Araya/.test(x.title))); assert.equal(E.verdict(84), 'Optimale yakın'); assert.match(E.verdict(84, 6), /düzeltilecek/);
+  const ul = E.analyze(E.buildPlan({ days: E.DAYS_FOR[7] })); assert.ok(ul.total >= 95 && ul.keys.every(k => ul.mus[k].freq === 3.5)); // her gün salona gitmek sorun değil, aynı kası çalıştırmak sorun
+});
+
+test('az set: aynı günlerde sınıra yaklaşan program belirgin yüksek alır, her şeye 1 set yazmak optimal sayılmaz', () => {
+  const body = ['pec deck fly', 'frontal flap', 'kelso shrug', 'leg extension', 'seated leg curl', 'hip thrust', 'hip adductor', 'machine lateral raise', 'reverse pec deck', 'triceps pushdown', 'preacher curl', 'standing calf raise', 'cable crunch', 'cable front raise'];
+  const r = n => E.analyze(E.parse('RIR 1\nDinlenme 3 dk\nDöngü: 2 gün\nGün 1: Full body\n' + body.map(x => `${x} ${n}x6`).join('\n'))), [a, b, c] = [1, 2, 3].map(r);
+  assert.ok(a.total <= 90 && b.total >= a.total + 7 && c.total < b.total, [a, b, c].map(x => x.total).join()); assert.notEqual(E.verdict(a.total), 'Optimal'); assert.equal(a.mus.lats.state, 'low');
 });

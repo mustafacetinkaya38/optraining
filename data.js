@@ -49,11 +49,13 @@ pullup|Pull up|lats:1,biceps:.5,uback:.5|8|1.1|pull up,pull ups,barfiks,weighted
 chinup|Chin up|lats:1,biceps:1,uback:.5|7.5|1.1|chin up,chin ups,ters barfiks,weighted chin up|
 pullover|Cable pullover|lats:1|6.5|1|pull over,cable pull over,straight arm pull down,lat prayer,duz kol cekis,rope pull over|Ayakta yapılınca yüklenebilirlik düşer, baş üstünde kanadın kaldıracı zayıf|flaps
 spullover|Seated pullover|lats:1|9|1|seated pull over,seated cable pull over,machine pull over,makine pull over,top half pull over,incline bench pull over|
-csrow|Chest supported row|uback:1,lats:.5,rdelt:.5,biceps:.5|9.5|1|chest supported row,bench supported row,chest supported t bar row,gogus destekli row,machine row,makine row,seated machine row,chest supported machine row,hammer row,iso row,seal row,wide grip machine row|
-sarow|Single arm machine row|lats:1,uback:.5,biceps:.5|9.5|1|single arm machine row,single arm row,unilateral machine row,tek kol row,tek kol makine row,single arm cable row|
-cablerow|Seated cable row|lats:1,uback:.5,rdelt:.5,biceps:.5|8|1.05|seated cable row,cable row,seated row,low row,oturarak row,kurek,kurek cekis,row|
-tbar|T-bar row|uback:1,lats:.5,biceps:.5,rdelt:.5,erector:.5|7|1.2|t bar row,tbar row,t bar|
-bbrow|Barbell row|uback:1,lats:.5,biceps:.5,rdelt:.5,erector:.5|5|1.4|barbell row,bent over row,pendlay row,bent over barbell row,yates row|Bel ve denge, sırttan önce yorulur|csrow
+csrow|Chest supported row (geniş tutuş)|uback:1,lats:.5,rdelt:.5,biceps:.5|9.5|1|chest supported row,bench supported row,chest supported t bar row,gogus destekli row,machine row,makine row,seated machine row,chest supported machine row,hammer row,iso row,seal row,wide grip machine row,wide grip chest supported row,wide grip row,genis tutus row|
+csrown|Chest supported row (dar tutuş)|lats:1,uback:.5,rdelt:.5,biceps:.5|9.5|1|narrow grip chest supported row,close grip chest supported row,neutral grip chest supported row,narrow grip machine row,close grip machine row,dar tutus machine row,narrow grip row,close grip row,dar tutus row|
+sarow|Single arm machine row (dar tutuş)|lats:1,uback:.5,biceps:.5|9.5|1|single arm machine row,single arm row,unilateral machine row,tek kol row,tek kol makine row,single arm cable row|
+cablerow|Seated cable row (dar tutuş)|lats:1,uback:.5,rdelt:.5,biceps:.5|8|1.05|seated cable row,cable row,seated row,low row,oturarak row,kurek,kurek cekis,row,narrow grip cable row,close grip cable row|
+cablewrow|Seated cable row (geniş tutuş)|uback:1,lats:.5,rdelt:.5,biceps:.5|8|1.05|wide grip cable row,wide grip seated cable row,wide grip seated row,genis tutus cable row|
+tbar|T-bar row (geniş tutuş)|uback:1,lats:.5,biceps:.5,rdelt:.5,erector:.5|7|1.2|t bar row,tbar row,t bar|
+bbrow|Barbell row (geniş tutuş)|uback:1,lats:.5,biceps:.5,rdelt:.5,erector:.5|5|1.4|barbell row,bent over row,pendlay row,bent over barbell row,yates row|Bel ve denge, sırttan önce yorulur|csrow
 dbrow|Dumbbell row|lats:1,uback:.5,biceps:.5|6|1.1|dumbbell row,single arm dumbbell row,one arm dumbbell row,tek kol dumbbell row,dumbbell kurek,one arm row|Gövde stabil değil, ağırlık çabuk yetersiz kalır|sarow
 kelso|Kelso shrug|uback:1|10|1|kelso shrug,kelso,chest supported shrug|
 shrug|Shrug|uback:.5|7|1|shrug,shrugs,dumbbell shrug,barbell shrug,trap bar shrug,omuz silkme,trapez,cable shrug,smith shrug,smith machine shrug|Üst trapezi çalıştırır, orta ve alt trapezi atlar|kelso
