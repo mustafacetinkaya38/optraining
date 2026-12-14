@@ -8,12 +8,12 @@ const SHORT = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
 const dayShort = (i, L) => L === 7 ? SHORT[i] : `${i + 1}`;
 const STATE = { over: 'Sınırını aşan', low: 'Yetersiz', none: 'Hiç çalışmıyor', good: 'İyi durumda', kept: 'Korumada', aux: 'Puana katılmayanlar' };
 const KEY = 'optraining';
-const VERSION = '3.8'; // her yayında artır
+const VERSION = '3.9'; // her yayında artır
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
 const known = a => (Array.isArray(a) ? a : []).filter(k => BEST[k]).slice(0, 3);
-const S = { text: saved.text ?? '', empty: Array.isArray(saved.empty) ? saved.empty : [], cyc: saved.cyc || 7, sets: saved.sets || 2, ans: { days: [0, 2, 4], eod: false, time: 60, gear: 'gym', focus: [], sys: '', own: true, ...saved.ans }, reps: saved.reps || [8, 12], rir: saved.rir ?? 1, rest: saved.rest ?? 120, recovery: saved.recovery === 1.3 ? 1.5 : saved.recovery ?? 1, focus: known(saved.focus), keep: known(saved.keep), tab: saved.tab || 'program', sysDays: 0, undo: [], cat: null, mus: null, prog: null, res: null, sug: [] };
+const S = { text: saved.text ?? '', empty: Array.isArray(saved.empty) ? saved.empty : [], cyc: saved.cyc || 7, sets: saved.sets || 2, ans: { days: [0, 2, 4], eod: false, time: 60, gear: 'gym', focus: [], sys: '', own: true, ...saved.ans }, reps: saved.reps || [8, 12], rir: saved.rir ?? 1, rest: saved.rest ?? 120, recovery: saved.recovery === 1.3 ? 1.5 : saved.recovery ?? 1, focus: known(saved.focus), keep: known(saved.keep), tab: saved.tab || 'program', sysDays: 0, undo: [], cat: null, mus: null, prog: null, res: null, sug: [], fast: { list: [] }, puanDirty: true };
 const fb = () => ({ reps: S.reps, rir: S.rir, rest: S.rest, recovery: S.recovery, focus: S.focus, keep: S.keep });
 
 /* ---------- açıklamalar ---------- */
@@ -455,6 +455,13 @@ $('dlg').addEventListener('click', e => {
 });
 /* ---------- sekmeler ---------- */
 const TABS = ['program', 'puan', 'kaslar', 'sistemler'];
+function ensurePuan() {
+  if (!S.puanDirty) return;
+  S.puanDirty = false;
+  S.sug = S.res.sets ? suggest(S.prog, { ...fb(), gear: S.ans.gear, time: S.ans.asked ? S.ans.time : 75 }) : [];
+  S.fast = S.res.sets ? fasterSystems(S.prog, fb()) : { list: [] };
+  plates(); suggestions();
+}
 function show(tab, top) {
   S.tab = TABS.includes(tab) ? tab : 'program'; const any = S.prog.sessions.length > 0 || S.empty.length > 0;
   $('home').hidden = any; $('tabs').hidden = !any; document.body.classList.toggle('start', !any);
@@ -462,6 +469,7 @@ function show(tab, top) {
   document.querySelectorAll('#tabs button').forEach(b => b.toggleAttribute('aria-current', b.dataset.tab === S.tab));
   $('notice').hidden = !any || !['program', 'puan'].includes(S.tab);
   $('notice').classList.toggle('ask', S.tab === 'puan');
+  if (any && S.tab === 'puan') ensurePuan(); // öneriler ve sıklık listesi yalnızca Puan sekmesinde hesaplanır
   if (any && S.tab === 'sistemler') systems(); // yalnızca bakılınca hesapla
   history.replaceState(history.state, '', any ? `#${S.tab}` : location.pathname + location.search);
   if (top) { scrollTo(0, 0); $('toast').classList.remove('on'); } save();
@@ -479,7 +487,7 @@ function habit(k) { // programda kaç harekette yazıyor, hepsi aynı mı
 }
 function render() {
   const focus = document.activeElement?.id;
-  S.prog = parse(S.text); S.res = analyze(S.prog, fb()); S.sug = S.res.sets ? suggest(S.prog, { ...fb(), gear: S.ans.gear, time: S.ans.asked ? S.ans.time : 75 }) : []; S.fast = S.res.sets ? fasterSystems(S.prog, fb()) : { list: [] };
+  S.prog = parse(S.text); S.res = analyze(S.prog, fb()); S.puanDirty = true; S.sug = []; S.fast = { list: [] };
   $('total').textContent = S.res.total; $('verdict').textContent = verdict(S.res.total, S.res.scored.filter(k => S.res.mus[k].worn).length);
   $('empty').hidden = S.res.sets > 0; $('scored').hidden = !S.res.sets;
   $('drec').value = S.recovery; $('undo').hidden = !S.undo.length;
@@ -489,7 +497,7 @@ function render() {
   const bad = S.prog.sessions.flatMap(s => s.items).filter(i => !i.ex).length, notes = [...S.prog.notes, ...(bad ? [`${bad} hareketi tanımadım. Program sekmesinde üstüne dokunup hangisi olduğunu seç.`] : [])];
   $('notice').innerHTML = (S.prog.ask ? `<div class="say"><p><b>Bu antrenmanı ne sıklıkta yapıyorsun?</b> Gün yazmadığın için haftada ${S.prog.sessions[0].days.length} saydım.</p><div class="opts"><button data-ask="Pazartesi">Haftada 1</button><button data-ask="Pazartesi, Perşembe">Haftada 2</button><button data-ask="Pazartesi, Çarşamba, Cuma">Haftada 3</button><button data-ask="Gün aşırı">Gün aşırı</button></div></div>` : '')
     + (notes.length ? `<div class="say notes">${notes.map(n => `<p>${esc(n)}</p>`).join('')}</div>` : '');
-  plates(); suggestions(); muscles(); planList(); show(S.tab);
+  muscles(); planList(); show(S.tab);
   if (focus) $(focus)?.focus({ preventScroll: true });
 }
 function save() {
@@ -532,6 +540,190 @@ const DO = {
     S.empty = [...S.empty, { name, days: [freeDay(p.sessions.flatMap(s => s.days), p.cycle)], items: [] }]; render();
     openDialog(work().sessions.findIndex(s => !s.items.length && s.name === name)); },
 };
+/* ---------- bağlantı paylaşımı ve puan kartı ---------- */
+const toB64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const fromB64 = s => { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+async function packBytes(u8, dir) {
+  const C = dir === 'in' ? globalThis.CompressionStream : globalThis.DecompressionStream;
+  if (!C) return null;
+  const st = new C('deflate-raw'), w = st.writable.getWriter();
+  w.write(u8); w.close();
+  return new Uint8Array(await new Response(st.readable).arrayBuffer());
+}
+async function encodeShare() {
+  const obj = { t: S.text };
+  if (S.recovery !== 1) obj.rc = S.recovery;
+  if (S.reps[0] !== 8 || S.reps[1] !== 12) obj.rp = S.reps;
+  if (S.rir !== 1) obj.ri = S.rir;
+  if (S.rest !== 120) obj.rs = S.rest;
+  if (S.focus.length) obj.f = S.focus;
+  if (S.keep.length) obj.k = S.keep;
+  const raw = new TextEncoder().encode(JSON.stringify(obj));
+  try { const z = await packBytes(raw, 'in'); if (z && z.length < raw.length) return 'z.' + toB64(z); } catch {}
+  return 'u.' + toB64(raw);
+}
+async function decodeShare(code) {
+  if (!code || code.length < 3 || code.length > 12000) return null;
+  const kind = code.slice(0, 2), body = code.slice(2);
+  if (kind !== 'z.' && kind !== 'u.') return null;
+  const bytes = fromB64(body), raw = kind === 'z.' ? await packBytes(bytes, 'out') : bytes;
+  if (!raw) return null;
+  const obj = JSON.parse(new TextDecoder().decode(raw));
+  return obj && typeof obj.t === 'string' && obj.t.trim() ? obj : null;
+}
+function saveBlob(blob, name) {
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function rr(ctx, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+async function buildScoreCard() {
+  if (document.fonts?.ready) await document.fonts.ready;
+  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d'), r = S.res, pts = shares(), p = work(), L = p.cycle, sys = systemOf(p);
+  const worn = r.scored.filter(k => r.mus[k].worn).length, vText = verdict(r.total, worn);
+  const C = { red: '#d6232a', blue: '#2a6fd6', yellow: '#f5bd02', green: '#1c9a4b', white: '#f4f5f6' };
+  const DISP = '"Barlow Condensed","Arial Narrow",sans-serif', BODY = 'Barlow,system-ui,sans-serif';
+
+  // Arka plan ve çerçeve
+  ctx.fillStyle = '#131416'; ctx.fillRect(0, 0, W, H);
+  rr(ctx, 28, 28, W - 56, H - 56, 28); ctx.strokeStyle = '#282b31'; ctx.lineWidth = 2; ctx.stroke();
+
+  // Üst bar: logo + marka + sistem adı
+  const lx = 72, ly = 66, ls = 64, sc = ls / 512;
+  ctx.save(); ctx.translate(lx, ly);
+  rr(ctx, 0, 0, ls, ls, 112 * sc); ctx.fillStyle = '#1c1e22'; ctx.fill(); ctx.strokeStyle = '#33373e'; ctx.lineWidth = 2; ctx.stroke();
+  for (const [x, y, w, h, rad, col] of [[44, 236, 424, 40, 12, '#c9ced3'], [84, 188, 58, 136, 16, '#1c9a4b'], [154, 154, 66, 204, 18, '#f5bd02'], [232, 116, 74, 280, 20, '#2a6fd6'], [318, 76, 86, 360, 22, '#d6232a']]) {
+    rr(ctx, x * sc, y * sc, w * sc, h * sc, rad * sc); ctx.fillStyle = col; ctx.fill();
+  }
+  ctx.restore();
+  ctx.fillStyle = '#f2f3f4'; ctx.font = `700 44px ${DISP}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.fillText('Optraining', lx + ls + 18, ly + ls / 2 + 2);
+  const nDays = p.sessions.reduce((a, s) => a + s.days.length, 0);
+  const freqTxt = L === 7 ? `Haftada ${nDays} gün` : L === 2 && nDays === 1 ? 'Gün aşırı' : `${L} günde ${nDays} antrenman`;
+  const rightTag = sys ? `${sys.name} · ${freqTxt}` : freqTxt;
+  ctx.fillStyle = '#b6bcc4'; ctx.font = `500 26px ${BODY}`; ctx.textAlign = 'right';
+  ctx.fillText(rightTag.length > 42 ? rightTag.slice(0, 41) + '…' : rightTag, W - 72, ly + ls / 2 + 2);
+
+  // Büyük puan + değerlendirme
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#f2f3f4'; ctx.font = `700 216px ${DISP}`;
+  const scoreStr = String(r.total), sw = ctx.measureText(scoreStr).width;
+  ctx.fillText(scoreStr, 70, 360);
+  ctx.fillStyle = '#6b727c'; ctx.font = `700 66px ${DISP}`;
+  ctx.fillText('/100', 70 + sw + 10, 360);
+
+  let vSize = 54; ctx.font = `700 ${vSize}px ${DISP}`;
+  while (ctx.measureText(vText).width > W - 144 && vSize > 34) { vSize -= 2; ctx.font = `700 ${vSize}px ${DISP}`; }
+  ctx.fillStyle = r.total >= 92 && !worn ? '#4fd07f' : (r.total < 40 || worn >= 8) ? '#ff8a8f' : '#f2f3f4';
+  ctx.fillText(vText, 72, 434);
+
+  const weeklySets = Math.round(p.sessions.reduce((a, s) => a + s.days.length * s.items.reduce((b, i) => b + i.sets, 0), 0) * 7 / L);
+  const goodCount = r.scored.filter(k => r.mus[k].state === 'good').length;
+  ctx.fillStyle = '#b6bcc4'; ctx.font = `500 28px ${BODY}`;
+  ctx.fillText(`Haftada ${weeklySets} set  ·  ${goodCount}/${r.scored.length} kas iyi durumda${S.keep.length ? `  ·  ${S.keep.length} korumada` : ''}`, 72, 488);
+
+  // Halter plakaları (7 kategori)
+  const bx = 72, by = 548, bw = W - 144, bh = 230, gap = 12;
+  rr(ctx, bx - 14, by + bh / 2 - 11, bw + 28, 22, 10); ctx.fillStyle = '#6b727c'; ctx.fill();
+  const totalFlex = r.cats.reduce((a, c) => a + c.max + 32, 0), usableW = bw - gap * (r.cats.length - 1);
+  let cx = bx;
+  for (const c of r.cats) {
+    const pw = usableW * (c.max + 32) / totalFlex, fh = Math.max(0, Math.min(1, c.part)) * bh;
+    rr(ctx, cx, by, pw, bh, 12); ctx.fillStyle = '#282b31'; ctx.fill();
+    if (fh > 0) {
+      ctx.save(); rr(ctx, cx, by, pw, bh, 12); ctx.clip();
+      ctx.fillStyle = C[c.color] || '#f4f5f6'; ctx.fillRect(cx, by + bh - fh, pw, fh);
+      ctx.restore();
+    }
+    rr(ctx, cx, by, pw, bh, 12); ctx.strokeStyle = '#545b65'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    const midX = cx + pw / 2;
+    ctx.fillStyle = '#f2f3f4'; ctx.font = `700 34px ${DISP}`;
+    const pStr = String(pts[c.id]), mStr = `/${c.max}`, pw1 = ctx.measureText(pStr).width;
+    ctx.font = `600 22px ${BODY}`; const pw2 = ctx.measureText(mStr).width;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#f2f3f4'; ctx.font = `700 34px ${DISP}`; ctx.fillText(pStr, midX - (pw1 + pw2) / 2, by + bh + 44);
+    ctx.fillStyle = '#b6bcc4'; ctx.font = `600 22px ${BODY}`; ctx.fillText(mStr, midX - (pw1 + pw2) / 2 + pw1, by + bh + 44);
+    ctx.textAlign = 'center'; ctx.fillStyle = '#b6bcc4'; ctx.font = `500 23px ${BODY}`;
+    ctx.fillText(c.short, midX, by + bh + 76);
+    cx += pw + gap;
+  }
+
+  // Alt kart: haftalık düzen + kas durumu özeti
+  const kx = 72, ky = 900, kw = W - 144, kh = 310;
+  rr(ctx, kx, ky, kw, kh, 20); ctx.fillStyle = '#1c1e22'; ctx.fill(); ctx.strokeStyle = '#33373e'; ctx.lineWidth = 2; ctx.stroke();
+
+  const cells = {};
+  p.sessions.forEach(s => s.days.forEach(d => { cells[d] = cells[d] ? `${cells[d]}, ${label(title(s))}` : label(title(s)); }));
+  const slots = L < 7 ? 7 : L, sx = kx + 36, sy = ky + 48, swAll = kw - 72, colW = swAll / slots;
+  rr(ctx, sx, sy + 28, swAll, 10, 5); ctx.fillStyle = '#6b727c'; ctx.fill();
+  for (let i = 0; i < slots; i++) {
+    const c = cells[i % L], mid = sx + colW * (i + .5), day = L === 7 ? SHORT[i] : String(i % L + 1);
+    if (c) {
+      const pw = Math.min(colW * .56, 56);
+      rr(ctx, mid - pw / 2, sy, pw, 66, 9); ctx.fillStyle = '#2a6fd6'; ctx.fill();
+      ctx.fillStyle = '#f2f3f4'; ctx.font = `600 ${slots > 7 ? 17 : 21}px ${BODY}`; ctx.textAlign = 'center';
+      ctx.fillText(c.length > 9 ? c.slice(0, 8) + '…' : c, mid, sy + 96);
+    }
+    ctx.fillStyle = '#b6bcc4'; ctx.font = `500 ${slots > 7 ? 18 : 21}px ${BODY}`; ctx.textAlign = 'center';
+    ctx.fillText(day, mid, sy + 128);
+  }
+
+  ctx.strokeStyle = '#33373e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(kx + 36, ky + 214); ctx.lineTo(kx + kw - 36, ky + 214); ctx.stroke();
+
+  const counts = [
+    ['#1c9a4b', 'İyi durumda', goodCount],
+    ['#f5bd02', 'Yetersiz', r.scored.filter(k => r.mus[k].state === 'low').length],
+    ['#d6232a', 'Sınırını aşan', r.scored.filter(k => r.mus[k].state === 'over').length],
+    ['#5b616a', 'Eksik', r.scored.filter(k => r.mus[k].state === 'none').length],
+  ].filter(x => x[2] > 0);
+  let mx = kx + 36; const my = ky + 268;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  for (const [col, lbl, cnt] of counts) {
+    rr(ctx, mx, my - 10, 20, 20, 5); ctx.fillStyle = col; ctx.fill();
+    ctx.fillStyle = '#f2f3f4'; ctx.font = `600 24px ${BODY}`;
+    const txt = `${lbl}: ${cnt}`; ctx.fillText(txt, mx + 28, my + 1);
+    mx += 28 + ctx.measureText(txt).width + 26;
+  }
+
+  // Alt bilgi
+  ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#6b727c'; ctx.font = `500 25px ${BODY}`;
+  ctx.textAlign = 'left'; ctx.fillText('mustafacetinkaya38.github.io/optraining', 72, H - 64);
+  ctx.textAlign = 'right'; ctx.font = `600 25px ${BODY}`; ctx.fillText(`v${VERSION}`, W - 72, H - 64);
+
+  return new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/png'));
+}
+$('share').addEventListener('click', async e => {
+  const b = e.target; if (!S.text.trim()) return;
+  try {
+    const code = await encodeShare(), url = `${location.href.split(/[?#]/)[0]}?p=${code}#puan`;
+    if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(url); b.textContent = 'Bağlantı kopyalandı'; }
+    else if (navigator.share) { await navigator.share({ title: `Optraining puanım: ${S.res.total}/100`, url }); b.textContent = 'Paylaşıldı'; }
+    else prompt('Paylaşım bağlantısı:', url);
+  } catch { b.textContent = 'Kopyalanamadı'; }
+  setTimeout(() => { b.textContent = 'Bağlantıyı kopyala'; }, 1800);
+});
+$('card').addEventListener('click', async e => {
+  const b = e.target; if (!S.res?.sets) return;
+  b.disabled = true; b.textContent = 'Hazırlanıyor...';
+  try {
+    const blob = await buildScoreCard(), name = `optraining-puan-${S.res.total}.png`;
+    const file = new File([blob], name, { type: 'image/png' });
+    if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: `Optraining puanım: ${S.res.total}/100` }); b.textContent = 'Paylaşıldı'; }
+      catch (err) { if (err?.name !== 'AbortError') saveBlob(blob, name); b.textContent = 'Puan kartı indir'; }
+    } else {
+      saveBlob(blob, name); b.textContent = 'İndirildi';
+    }
+  } catch { b.textContent = 'Oluşturulamadı'; }
+  b.disabled = false;
+  setTimeout(() => { b.textContent = 'Puan kartı indir'; }, 1800);
+});
 $('copy').addEventListener('click', async e => {
   const r = S.res, b = e.target, out = [`Optraining puanım: ${r.total}/100 (${verdict(r.total, r.scored.filter(k => r.mus[k].worn).length)})`, ...r.cats.map(c => `${c.name}: ${shares()[c.id]}/${c.max}`), '', S.text].join('\n');
   try { await navigator.clipboard.writeText(out); b.textContent = 'Kopyalandı'; } catch { b.textContent = 'Kopyalanamadı'; }
@@ -614,6 +806,26 @@ addEventListener('appinstalled', () => { $('install').hidden = true; });
 $('install').addEventListener('click', async () => { if (!ask) return; ask.prompt(); await ask.userChoice; ask = null; $('install').hidden = true; });
 if (location.protocol.startsWith('http') && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
-if (location.hash) S.tab = location.hash.slice(1);
-render();
+const shared = new URLSearchParams(location.search).get('p');
+if (shared) {
+  render();
+  decodeShare(shared).then(obj => {
+    if (!obj) return;
+    const had = Boolean(S.text.trim());
+    if (had) remember({ ...snap(), reps: S.reps, rir: S.rir, rest: S.rest, recovery: S.recovery, focus: [...S.focus], keep: [...S.keep] });
+    S.text = obj.t; S.empty = []; S.cyc = 7;
+    S.recovery = typeof obj.rc === 'number' && [0.8, 1, 1.5].includes(obj.rc) ? obj.rc : 1;
+    S.reps = Array.isArray(obj.rp) && obj.rp.length === 2 && obj.rp.every(x => typeof x === 'number' && x > 0 && x <= 100) ? obj.rp : [8, 12];
+    S.rir = typeof obj.ri === 'number' && obj.ri >= 0 && obj.ri <= 10 ? obj.ri : 1;
+    S.rest = typeof obj.rs === 'number' && obj.rs >= 15 && obj.rs <= 600 ? obj.rs : 120;
+    S.focus = known(obj.f); S.keep = known(obj.k).filter(k => !S.focus.includes(k));
+    S.mus = S.cat = null; S.tab = 'puan';
+    history.replaceState(history.state, '', location.pathname + '#puan');
+    render();
+    toast(had ? 'Paylaşılan program açıldı. Kendi programın için geri al.' : 'Paylaşılan program açıldı.', had ? 'undo' : null);
+  }).catch(() => {});
+} else {
+  if (location.hash) S.tab = location.hash.slice(1);
+  render();
+}
 }
