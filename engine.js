@@ -804,8 +804,8 @@ const GEAR_PICKS = { // ekipmana göre kas başına en uygun hareketler
     quads: ['bss'], hams: ['rdl'], glutes: ['hipthrust'], calves: ['scalf'], abs: ['situp'], adds: ['copen'], fdelt: ['dbohp'] },
 };
 const NEEDS = { // hangi hareket hangi ortamda yapılamaz
-  basic: 'pecdeck mpress incmpress smithinc smithbench mpulldown flapf flaps spullover sarow mlateral mohp revpec legext hack pendulum legpress smithsq slcurl llcurl secalf abductor adductor gkick smithskull'.split(' '),
-  home: 'cadd cfraise cablefly cuffl bench incbench decbench pulldown sapulldown pullover cablerow cablewrow tbar tbarn bbrow bbrown facepull clateral ohp crear preacher ccurl bbcurl pushdown cgbench squat fsquat deadlift trapdl gm crunch chop hipext backext'.split(' '),
+  basic: 'pecdeck mpress incmpress mdecpress smithinc smithbench mpulldown highrow flapf flaps spullover sarow mlateral mohp smithohp revpec mdip legext hack pendulum beltsq legpress slegpress smithsq slcurl llcurl dcalf secalf abductor adductor gkick smithskull mcrunch'.split(' '),
+  home: 'cadd cfraise cablefly inccfly cuffl bench incbench decbench pulldown cgpulldown sapulldown pullover cablerow cablewrow tbar tbarn meadows bbrow bbrown facepull clateral ohp landpress crear rearpull preacher ccurl bayesian ezcurl bbcurl rhammer pushdown xbodytri jmpress cgbench squat fsquat deadlift rackpull trapdl gm crunch chop pallof hipext backext'.split(' '),
 };
 const COMPACT = { gym: [['chest', 'mpress'], ['lats', 'mpulldown'], ['quads', 'legpress'], ['hams', 'rdl']], basic: [['chest', 'dbbench'], ['lats', 'pulldown'], ['quads', 'squat'], ['hams', 'rdl']], home: [['chest', 'dbbench'], ['lats', 'dbrow'], ['quads', 'bss'], ['hams', 'rdl']] }; // tek sette birkaç kas
 const canDo = (id, gear) => gear === 'gym' || !(NEEDS.basic.includes(id) || (gear === 'home' && NEEDS.home.includes(id)));
