@@ -8,7 +8,7 @@ const SHORT = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
 const dayShort = (i, L) => L === 7 ? SHORT[i] : `${i + 1}`;
 const STATE = { over: 'Sınırını aşan', low: 'Yetersiz', none: 'Hiç çalışmıyor', good: 'İyi durumda', kept: 'Korumada', aux: 'Puana katılmayanlar' };
 const KEY = 'optraining';
-const VERSION = '3.10'; // her yayında artır
+const VERSION = '3.11'; // her yayında artır
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -347,8 +347,8 @@ function swapView() {
   const w = D.w, old = EX[w.ex], k = Object.keys(old.mus).find(k => isLead(old, k)), s = D.p.sessions[w.si], there = s.items.map(i => i.ex), others = D.p.sessions.filter((x, i) => i !== w.si && x.items.some(i => i.ex === w.ex));
   const total = id => analyze(swapped(D.p, w, id), fb()).total, now = analyze(D.p, fb()).total;
   const iso = isoParts(s, w.ex, gearNow()), mine = helps(old), lose = e => mine.filter(m => !e.mus[m]);
-  const all = EXERCISES.filter(e => !e.neutral && isLead(e, k) && !there.includes(e.id)).sort(byFit), can = e => canDo(e.id, gearNow());
-  const line = e => { const gone = lose(e); return `<button class="mv" id="to-${e.id}" data-to="${e.id}"><span>${e.name}<small>${gone.length ? `${names(gone)} çalışmaz` : e.note ? '' : names(helps(e)) || leads(e)}${e.note ? `${gone.length ? '. ' : ''}${e.note}` : ''}</small></span><em class="f${e.fit >= 8.5 ? 3 : e.fit >= 6 ? 2 : 1}">${num(e.fit)}/10</em></button>`; };
+  const all = EXERCISES.filter(e => !e.neutral && isLead(e, k) && (e.id === w.ex || !there.includes(e.id))).sort(byFit), can = e => canDo(e.id, gearNow());
+  const line = e => { const cur = e.id === w.ex, gone = cur ? [] : lose(e); return `<button class="mv${cur ? ' cur' : ''}" id="to-${e.id}" ${cur ? 'data-back aria-current="true"' : `data-to="${e.id}"`}><span>${e.name}${cur ? ' <b>şu anki</b>' : ''}<small>${gone.length ? `${names(gone)} çalışmaz` : e.note ? '' : names(helps(e)) || leads(e)}${e.note ? `${gone.length ? '. ' : ''}${e.note}` : ''}</small></span><em class="f${e.fit >= 8.5 ? 3 : e.fit >= 6 ? 2 : 1}">${num(e.fit)}/10</em></button>`; };
   const part = (h, es) => es.length ? `<h3>${h}</h3>${es.map(line).join('')}` : '', yes = all.filter(can);
   $('dlg').innerHTML = `<header><button id="back" data-back aria-label="Geri">${ARROW}</button><h2>${old.name} yerine</h2></header><div class="body" id="hits">
     ${others.length ? `<label class="check"><input type="checkbox" id="wall" ${w.all ? 'checked' : ''}>${esc(others.map(title).join(', '))} içinde de değiştir</label>` : ''}
