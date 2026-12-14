@@ -436,6 +436,10 @@ function analyze(program, fallback = {}) {
     m.net = on.length ? (stim - ATROPHY * (L - cover.size)) * week : 0;
     m.netScore = clamp(m.net / NET_TARGET) ** .7 * fresh1 * (on.length ? m.ready ** .5 : 1); // haftada 1'den 2'ye büyük, 2'den 3'e küçük fark
     m.have = m.freq ? aid * fresh1 * (m.net >= 1 ? 1 : .5) : clamp(m.weekly * week / 2) * .5;
+    if (k === 'lats') { // kanat: frontal ve sagittal düzlemler farklı lifleri hedefler; tek düzlemde hafif kesinti
+      m.planes = [...new Set(Object.keys(m.from).map(id => LAT_PLANE[id]).filter(Boolean))];
+      if (m.freq && !keep.includes(k) && m.planes.length === 1) { m.freqScore *= .85; m.netScore *= .75; m.have *= .65; }
+    }
     if (keep.includes(k) && on.length) { // kaybı karşılayacak uyarı varsa korumadaki kas eksik sayılmaz
       const held = real * clamp(stim / Math.max(1e-9, ATROPHY * (L - cover.size)));
       m.held = held > .99; m.freqScore = Math.max(m.freqScore, held); m.netScore = Math.max(m.netScore, held); m.have = Math.max(m.have, held);
@@ -788,6 +792,10 @@ function focusCheck(program, fallback, k) {
     return analyze(p, fallback).mus[k].tired.length <= m.tired.length; });
   else put(false, `${EX[used[0]].name} idare eder, ${EX[best].name} bu kası daha iyi çalıştırır.${EX[used[0]].note ? ` ${EX[used[0]].note}.` : ''}`, `${EX[best].name} ile değiştir`, p => { p.sessions.forEach(s => mains(s).forEach(i => { if (i.ex === used[0]) i.ex = best; })); });
 
+  if (k === 'lats' && m.planes) {
+    if (m.planes.length === 2) put(true, 'Kanadı hem frontal hem sagittal düzlemde çalışıyorsun.');
+    else if (m.planes.length === 1) put(false, `Kanadı yalnızca ${m.planes[0]} düzlemde çalışıyorsun. Aynı toplam setle yanına ${m.planes[0] === 'frontal' ? 'dar tutuş row ya da sagittal flap' : 'pulldown ya da frontal flap'} eklemek farklı bölgeleri hedefler.`);
+  }
   /* sıra: öncelikli olmayan bir hareket bu kasın önüne geçmiş mi */
   const isFocus = i => focus.some(f => isMain(i.ex, f)), late = s => { const i = s.items.findIndex(i => isMain(i.ex, k)); return i > 0 && s.items.slice(0, i).some(x => EX[x.ex] && !EX[x.ex].neutral && !isFocus(x)); };
   if (live.some(late)) put(false, 'Seansın başında değil, önünde önceliği olmayan hareketler var.', 'Başa al', p => p.sessions.forEach(s => { if (late(s)) s.items = [...s.items.filter(isFocus), ...s.items.filter(i => !isFocus(i))]; }));

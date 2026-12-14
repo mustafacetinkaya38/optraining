@@ -399,4 +399,9 @@ Leg curl 4x12
 Calf raise 4x15` },
 ];
 
-if (typeof module !== 'undefined') module.exports = { MUSCLES, EXERCISES, EX, PRESETS, SYSTEMS, PARTS, PART_NAME, systemSessions, systemText };
+/* Kanat hareketlerinin düzlemi: frontal (omuz adduksiyonu) ve sagittal (omuz ekstansiyonu). İkisi birlikte farklı lifleri hedefler. */
+const LAT_PLANE = Object.fromEntries([
+  ...['pulldown', 'mpulldown', 'flapf', 'pullup'].map(id => [id, 'frontal']),
+  ...['cgpulldown', 'sapulldown', 'flaps', 'chinup', 'pullover', 'spullover', 'csrown', 'sarow', 'cablerow', 'tbarn', 'meadows', 'bbrown', 'dbrow', 'highrow'].map(id => [id, 'sagittal']),
+]);
+if (typeof module !== 'undefined') module.exports = { MUSCLES, EXERCISES, EX, LAT_PLANE, PRESETS, SYSTEMS, PARTS, PART_NAME, systemSessions, systemText };

@@ -297,7 +297,7 @@ test('toparlanamayan kas varken set azaltma önerisi puan farkı küçük diye g
 test('büyük kaslar sınırın çok altında kalmıyor, kanat iki row ile geçiştirilmiyor, fazla gelişmiş kas az setle korunuyor', () => {
   const eod = { days: [0], cycle: 2, time: 75 }, big = r => r.keys.filter(k => D.MUSCLES[k].w === 1 && r.mus[k].weekly < 5), has = (p, id) => p.sessions.some(s => s.items.some(i => i.ex === id));
   for (const o of [eod, { days: [0, 2, 4], time: 75 }, { days: [0, 1, 2, 3, 4, 5], time: 60 }]) { const p = E.buildPlan(o); assert.deepEqual(big(E.analyze(p)), []); assert.ok(!E.suggest(p, { time: o.time }).some(x => /5 set/.test(x.title))); }
-  const own = E.buildPlan({ ...eod, own: ['sarow'] }); assert.ok(has(own, 'csrow') && has(own, 'flapf'));
+  const own = E.buildPlan({ ...eod, own: ['sarow'] }); assert.deepEqual(E.analyze(own).mus.lats.planes.sort(), ['frontal', 'sagittal']);
   for (const o of [eod, { days: [0, 2, 4], time: 75 }, { days: [0, 1, 3, 5], time: 75 }]) { const keep = ['chest', 'quads'], a = E.analyze(E.buildPlan(o)), b = E.analyze(E.buildPlan({ ...o, keep }), { keep });
     for (const k of keep) assert.ok(b.mus[k].held && b.mus[k].weekly >= 3 && b.mus[k].weekly < a.mus[k].weekly, k + ' ' + a.mus[k].weekly + ' > ' + b.mus[k].weekly); }
 });
