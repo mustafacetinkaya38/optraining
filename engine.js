@@ -355,6 +355,7 @@ const READY_P = [[1, 1], [1.1, .95], [1.35, .76], [1.7, .6], [2.2, .45], [3, .25
 /* Haftalık set az olduğunda sıklık açığı kapatmaz: haftada 3 set, 4-6 setten az büyütür (Pelland 2025, Schoenfeld 2017). Eğri tercih */
 const WEEKSETS_P = [[0, .4], [2, .45], [3, .58], [4, .9], [6, 1]], weekSets = s => lerp(WEEKSETS_P, s);
 const INDIRECT = .7; // doğrudan hareketi olmayan, yalnızca yardımcı çalışan kas: aynı set daha az büyütür (Brandão 2020: bench press triceps uzun başını az büyütüyor). Sayı tercih. Ön omuz preslerde zaten ana yükü aldığı için bunun dışında
+const CLEARS = .55; // üst üste günlerin yorgunluğu döngü bitmeden atılıyorsa kaybın bu kadarı sayılır: iki küçük çalışmada üst üste 3 gün, arası açık 3 günden kötü çıkmadı (Yang 2018, PMID 27682004). Her gün çalışmada geçmez, orada yorgunluk birikir. Sayı tercih
 const WORN = .25; // sınır ne kadar aşılırsa aşılsın antrenmanın etkisi sıfırlanmaz: çok hacmin az hacimden kötü büyüttüğünü gösteren çalışma yok (Pelland 2025). Sayı tercih
 const USEFUL = 6; // bir antrenmanda bunun üstü boşa sayılır
 const nearOf = (k, focus = []) => focus.includes(k) ? .85 : MUSCLES[k].w === 1 ? .7 : .5; // sınırın en az ne kadarı yapılsın; büyük kaslarda daha yakın
@@ -415,11 +416,11 @@ function analyze(program, fallback = {}) {
     const base = SUM(on, m.days, 'base') / Math.max(1e-9, setSum), half = x => Math.max(.5, Math.floor(x * 2 + .05) / 2);
     const limit = gap => { const can = setsIn(gap / (MUSCLES[k].rec || 1) / def.recovery); return Math.max(half(Math.min(USEFUL, can / fat)), half(Math.min(USEFUL, can / base))); };
     const needOf = d => recoveryDays(m.days[d].fat) * (MUSCLES[k].rec || 1) * def.recovery;
-    const pile = Math.max(1, on.reduce((a, d) => a + needOf(d), 0) / L); // gereken dinlenme döngüye sığmıyorsa yorgunluk hiç sıfırlanmaz, birikir
+    const total = on.reduce((a, d) => a + needOf(d), 0), pile = Math.max(1, total / L); // gereken dinlenme döngüye sığmıyorsa yorgunluk hiç sıfırlanmaz, birikir
     let vol = 0, w = 0, stim = 0, ready = 0, rest = 0, kept = 0; m.tired = []; m.tight = 0; m.worn = false;
     on.forEach((d, i) => {
       const D = m.days[d], gap = on.length === 1 ? L : (on[(i + 1) % on.length] - d + L) % L;
-      const need = needOf(d), alone = readiness(Math.max(need / gap, pile ** 1.35)), rec = Math.max(WORN, alone);
+      const need = needOf(d), strict = readiness(Math.max(need / gap, pile ** 1.35)), alone = gap < 2 && total <= L - 1 ? Math.max(strict, Math.min(1 - CLEARS * (1 - strict), readiness(need / 2))) : strict, rec = Math.max(WORN, alone);
       const junk = Math.min(1, USEFUL / D.sets);
       const dose = keep.includes(k) ? 1 : lerp([[0, 0], [nearOf(k), .85], [1, 1]], D.sets / limit(gap < 2 ? gap : Math.max(2, near))); // toparlanabildiğin sürece her ek set puan getirir, sınırda tam puan
       const fresh = on.length > 1 && (d - on[(i + on.length - 1) % on.length] + L) % L < 2 ? OVERLAP : 1; // bir önceki antrenmanın etkisi sürüyor mu
@@ -459,10 +460,10 @@ function analyze(program, fallback = {}) {
     sets: q.n, days: new Set(program.sessions.flatMap(s => s.days)).size };
 }
 
-function verdict(t, worn = 0) { // worn: toparlanamayan kas sayısı. 3 ve üstünde puan yüksek olsa da "optimal" denmez
+function verdict(t, worn = 0) { // worn: toparlanamayan kas sayısı. Tek kas bile toparlanamıyorsa "optimal" denmez
   if (worn >= 8 && t >= 40) return 'Kasların çoğu toparlanamıyor';
   if (worn >= 3 && t >= 68) return 'İyi, ama toparlanamayan kaslar var';
-  return t >= 92 ? 'Optimal' : t >= 82 ? 'Optimale yakın' : t >= 68 ? 'İyi temel, düzeltilecek yeri var' : t >= 40 ? 'Optimalden uzak' : 'Baştan kurmaya değer';
+  return t >= 92 && !worn ? 'Optimal' : t >= 82 ? 'Optimale yakın' : t >= 68 ? 'İyi temel, düzeltilecek yeri var' : t >= 40 ? 'Optimalden uzak' : 'Baştan kurmaya değer';
 }
 
 /* ---------- öneriler: her biri programa gerçekten uygulanıp yeniden puanlanır ---------- */
@@ -903,14 +904,15 @@ function systemOf(p) {
 }
 /* Kişinin günlerini ve antrenman türlerini koruyup içini en iyi hâline getirir */
 /* Ortalama frekans ve frekans puanı */
-const oftenOf = r => ({ avg: r.scored.filter(k => BEST[k]).reduce((a, k, _, ks) => a + r.mus[k].freq / ks.length, 0), pts: 20 * r.scored.reduce((a, k) => a + MUSCLES[k].w * r.mus[k].freqPlan, 0) / r.scored.reduce((a, k) => a + MUSCLES[k].w, 0) }); // yalnızca günlere bakar, set fazlalığı karışmaz
+const oftenOf = (r, only = r.scored) => ({ avg: r.scored.filter(k => BEST[k]).reduce((a, k, _, ks) => a + r.mus[k].freq / ks.length, 0), pts: 20 * only.reduce((a, k) => a + MUSCLES[k].w * r.mus[k].freqPlan, 0) / Math.max(1e-9, only.reduce((a, k) => a + MUSCLES[k].w, 0)) }); // yalnızca günlere bakar, set fazlalığı karışmaz
 /* Kasları belirgin şekilde daha sık çalıştıran sistemler. Frekans puanına 1 puandan az katan sistem listeye girmez */
 function fasterSystems(p, opts = {}) {
   const r = analyze(p, opts), now = oftenOf(r), rare = r.keys.filter(k => !(opts.keep || []).includes(k) && r.mus[k].freq && r.mus[k].freq < 2.9);
   if (!rare.length || rare.length < Math.min(4, r.keys.filter(k => !(opts.keep || []).includes(k) && r.mus[k].freq).length)) return { now, rare, list: [] };
   const each = s => ({ cycle: s.cycle, def: {}, notes: [], sessions: systemSessions(s).map(x => ({ ...x, items: x.mus.flatMap(k => BEST[k]).map(ex => ({ ex, sets: 2, reps: null, rir: 1, rest: null })) })) }); // her kasa bolca set: frekansı yalnızca günler belirlesin
   const worked = r.scored.filter(k => BEST[k] && r.mus[k].freq), often = worked.reduce((a, k) => a + r.mus[k].freq, 0) / Math.max(1, worked.length), own = systemOf(p); // çalışmayan kas ortalamayı düşürüp aynı sıklıktaki sistemi "daha sık" göstermesin
-  return { now, rare, list: SYSTEMS.filter(s => s !== own).map(sys => ({ sys, ...oftenOf(analyze(each(sys), opts)) })).filter(x => x.pts >= now.pts + 1 && x.avg >= Math.max(now.avg, often) + .3).sort((a, b) => b.avg - a.avg) };
+  const same = r.scored.filter(k => r.mus[k].freq), base = oftenOf(r, same).pts; // sıklık yalnızca zaten çalışan kaslarda kıyaslanır, eksik kas ayrı öneridir
+  return { now, rare, list: SYSTEMS.filter(s => s !== own).map(sys => { const x = analyze(each(sys), opts); return { sys, ...oftenOf(x), up: oftenOf(x, same).pts - base }; }).filter(x => x.up >= 1 && x.avg > Math.max(now.avg, often) + .251).sort((a, b) => b.avg - a.avg) };
 }
 /* Seçilen sistemin en iyi hâli, kişinin iyi hareketleriyle */
 const fillSystem = (sys, p, opts = {}) => buildPlan({ time: 75, ...opts, own: [...new Set(p.sessions.flatMap(s => s.items.map(i => i.ex)))].filter(id => EX[id]), sessions: systemSessions(sys), cycle: sys.cycle });

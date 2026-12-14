@@ -429,3 +429,13 @@ test('aynı setle daha seyrek çalışan kas daha yorgun görünmez, ağır yorg
   const fs = E.analyze(E.parse('Salı, Cuma: Bacak\nfront squat 4x8'));
   assert.ok(fs.mus.adds.freq >= 2);
 });
+
+test('üst üste 3 gün her gün çalışmaktan iyi, sıklık listesi eksik kasa aldanmaz, yorgun kas varken optimal denmez', () => {
+  const body = n => ['pec deck', 'frontal flap', 'chest supported row', 'leg extension', 'seated leg curl', 'hip thrust', 'hip adductor', 'machine lateral raise', 'reverse pec deck', 'triceps pushdown', 'preacher curl', 'standing calf raise', 'cable crunch'].map(x => `${x} ${n}x6`).join('\n') + '\nRIR 1\nDinlenme 3 dk';
+  const run = (days, n) => E.analyze(E.parse(`${days}: Full body\n${body(n)}`));
+  const row = run('Pazartesi, Salı, Çarşamba', 2), daily = run('Pazartesi, Salı, Çarşamba, Perşembe, Cuma, Cumartesi, Pazar', 1), apart = run('Pazartesi, Çarşamba, Cuma', 2);
+  assert.ok(row.total > daily.total && row.total <= apart.total - 10, [row, daily, apart].map(x => x.total).join());
+  const ids = E.fasterSystems(E.parse('Pazartesi, Perşembe: Full body\n' + body(2))).list.map(x => x.sys.id);
+  assert.ok(!ids.includes('arnold') && ids.includes('fb3'), ids.join());
+  assert.equal(E.verdict(94, 0), 'Optimal'); assert.equal(E.verdict(94, 1), 'Optimale yakın');
+});

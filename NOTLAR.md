@@ -138,3 +138,8 @@ Row adlarında tutuş yazıyor. Dar tutuş ve dirsek gövdeye yakın: kanat. Gen
 - [Yang ve ark. 2018, üst üste ve arası açık günler](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6015912/)
 - [2018, üst üste ve arası açık 3 gün](https://pubmed.ncbi.nlm.nih.gov/27682004/)
 - [Sødal ve ark. 2023, drop set](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10390395/)
+
+## Üst üste günler ve öneri listesi (v3.8)
+- Üst üste günlerin yorgunluğu hafta bitmeden atılıyorsa kaybın %55'i sayılır. Üst üste 3 gün çalışıp 4 gün dinlenmek artık her gün çalışmaktan iyi puan alıyor (önce 65'e 70, şimdi 73'e 70). Dayanak v3.7'deki iki küçük çalışma, %55 sayısı tercih. Aralıklı günler hâlâ belirgin şekilde önde (95), bu da 48 saat ilkesinden gelen bir tercih.
+- "Frekansı artır" listesi sıklığı yalnızca programda zaten çalışan kaslarda kıyaslıyor. Önceden eksik bir kas ortalamayı düşürdüğü için haftada 2 çalışana Arnold split önerilebiliyordu.
+- Tek kas bile toparlanamıyorsa "Optimal" yazılmaz, puan 92 üstü olsa da "Optimale yakın" yazılır.
