@@ -7,7 +7,7 @@ const MUSCLES = {
   chest:   { name: 'Göğüs',        w: 1, rec: 1.2 },
   lats:    { name: 'Kanat',        w: 1 },
   uback:   { name: 'Üst sırt',     w: 1, rec: .9 },
-  sdelt:   { name: 'Yan omuz',     w: 1, rec: .9 },
+  sdelt:   { name: 'Yan omuz',     w: 1 },
   rdelt:   { name: 'Arka omuz',    w: .6, rec: .9 },
   fdelt:   { name: 'Ön omuz',      w: .3 },
   biceps:  { name: 'Biceps',       w: .8, rec: 1.2 },
@@ -25,10 +25,10 @@ const MUSCLES = {
 /* id | ad | kaslar (1 = ana hedef, .5 = yardımcı) | uygunluk 0-10 | yorgunluk çarpanı | takma adlar | not | daha iyi alternatif
    Uygunluk: stabilite, hedef kası ne kadar doğrudan çalıştırdığı ve yüklenebilirlik. Uzman görüşüne dayalı bir yorumdur, ölçüm değildir. */
 const EXERCISES = `
-pecdeck|Pec deck fly|chest:1|10|1|pec deck,peck deck,pektek,pec dec,butterfly,kelebek,machine fly,makine fly,chest fly machine|
-cablefly|Cable fly|chest:1|8.5|1|cable fly,cable cross,crossover,cable crossover,kablo fly,fly,chest fly,flye,cable capraz,cable acis|
-inccfly|Incline cable fly|chest:1|8.5|1|incline cable fly,incline bench cable fly,low to high cable fly,low to high fly,alt kablo fly,ust gogus cable fly|
-dbfly|Dumbbell fly|chest:1|6|1.1|dumbbell fly,dumbbell flye,dumbbell acis,gogus acis,gogus acma|Kısa kas boyunda direnç neredeyse sıfırlanır|pecdeck
+pecdeck|Pec deck fly|chest:1,fdelt:.5|10|1|pec deck,peck deck,pektek,pec dec,butterfly,kelebek,machine fly,makine fly,chest fly machine|
+cablefly|Cable fly|chest:1,fdelt:.5|8.5|1|cable fly,cable cross,crossover,cable crossover,kablo fly,fly,chest fly,flye,cable capraz,cable acis|
+inccfly|Incline cable fly|chest:1,fdelt:.5|8.5|1|incline cable fly,incline bench cable fly,low to high cable fly,low to high fly,alt kablo fly,ust gogus cable fly|
+dbfly|Dumbbell fly|chest:1,fdelt:.5|6|1.1|dumbbell fly,dumbbell flye,dumbbell acis,gogus acis,gogus acma|Kısa kas boyunda direnç neredeyse sıfırlanır|pecdeck
 mpress|Machine chest press|chest:1,triceps:.5,fdelt:.5|9.5|1|machine chest press,chest press,makine press,hammer press,makine gogus press,gogus press,seated chest press|
 incmpress|Incline machine press|chest:1,fdelt:.5,triceps:.5|9.5|1|incline machine press,machine incline press,incline chest press,incline press,incline hammer press,incline makine press,incline gogus press,incline chest press machine|
 smithinc|Smith machine incline press|chest:1,fdelt:.5,triceps:.5|9|1.05|smith incline press,smith machine incline press,incline smith press,smith incline|
@@ -46,13 +46,13 @@ pulldown|Lat pulldown|lats:1,biceps:.5,uback:.5|8.5|1|lat pull down,lat pulley,w
 cgpulldown|Close grip lat pulldown|lats:1,biceps:.5|9|1|close grip lat pull down,close grip pull down,neutral grip lat pull down,neutral grip pull down,dar tutus lat pull down,dar tutus pull down,v bar pull down|
 sapulldown|Single arm pulldown|lats:1,biceps:.5|9|1|single arm pull down,single arm lat pull down,tek kol pull down,tek kol lat pull down,unilateral pull down|
 mpulldown|Machine pulldown|lats:1,biceps:.5,uback:.5|9.5|1|machine pull down,hammer pull down,iso lateral pull down,makine pull down|
-highrow|Machine high row (dar tutuş)|lats:1,uback:.5,biceps:.5|9.5|1|machine high row,high row,hammer high row,iso high row,yuksek row|
+highrow|Machine high row (dar tutuş)|lats:1,uback:.5,rdelt:.5,biceps:.5|9.5|1|machine high row,high row,hammer high row,iso high row,yuksek row|
 flapf|Frontal flap|lats:1|10|1|frontal flap,flap,lat flap,cuff pull down,lateral flap,yan flap,keenan flap|
-flaps|Sagittal flap|lats:1|10|1|sagittal flap,on flap,front flap,cuff pull over|
+flaps|Sagittal flap|lats:1,rdelt:.5|10|1|sagittal flap,on flap,front flap,cuff pull over|
 pullup|Pull up|lats:1,biceps:.5,uback:.5|8|1.1|pull up,pull ups,barfiks,weighted pull up,agirlikli barfiks,assisted pull up,machine assisted pull up,muscle up|
 chinup|Chin up|lats:1,biceps:1,uback:.5|7.5|1.1|chin up,chin ups,ters barfiks,weighted chin up|
-pullover|Cable pullover|lats:1|6.5|1|pull over,cable pull over,straight arm pull down,lat prayer,duz kol cekis,rope pull over|Ayakta yapılınca yüklenebilirlik düşer, baş üstünde kanadın kaldıracı zayıf|flaps
-spullover|Seated pullover|lats:1|9|1|seated pull over,seated cable pull over,machine pull over,makine pull over,top half pull over,incline bench pull over|
+pullover|Cable pullover|lats:1,rdelt:.5|6.5|1|pull over,cable pull over,straight arm pull down,lat prayer,duz kol cekis,rope pull over|Ayakta yapılınca yüklenebilirlik düşer, baş üstünde kanadın kaldıracı zayıf|flaps
+spullover|Seated pullover|lats:1,rdelt:.5|9|1|seated pull over,seated cable pull over,machine pull over,makine pull over,top half pull over,incline bench pull over|
 csrow|Chest supported row (geniş tutuş)|uback:1,lats:.5,rdelt:.5,biceps:.5|9.5|1|chest supported row,bench supported row,chest supported t bar row,gogus destekli row,machine row,makine row,seated machine row,chest supported machine row,hammer row,iso row,seal row,wide grip machine row,wide grip chest supported row,wide grip row,genis tutus row,genis tutus machine row|
 csrown|Chest supported row (dar tutuş)|lats:1,uback:.5,rdelt:.5,biceps:.5|9.5|1|narrow grip chest supported row,close grip chest supported row,neutral grip chest supported row,narrow grip machine row,close grip machine row,dar tutus machine row,narrow grip row,close grip row,dar tutus row,dar tutus gogus destekli row,dar tutus chest supported row,dar tutus bench supported row,dar tutus makine row|
 sarow|Single arm machine row (dar tutuş)|lats:1,uback:.5,rdelt:.5,biceps:.5|9.5|1|single arm machine row,single arm row,unilateral machine row,tek kol row,tek kol makine row,single arm cable row,one arm cable row,one arm machine row,tek kol cable row|

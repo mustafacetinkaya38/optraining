@@ -584,7 +584,7 @@ function climb(program, opts = {}, seen = new Map()) { // seen: daha önce puanl
       const many = (items, n, k, id) => { for (; n > 0 && items; n--) items = plus(items, s, k, id); return items; };
       for (const [k, id] of can) { while (!atTop(k) && test(plus(s.items, s, k, id))); for (const n of [2, 3]) if (!atTop(k)) test(many(s.items, n, k, id)); }
       for (let i = s.items.length - 1; i >= 0; i--) { if (locked(s.items[i])) continue; if (test(minus(s.items, i))) continue;
-        for (const [k, id] of can) { const it = s.items[i]; if (!it || it.ex === id) continue;
+        for (const [k, id] of can) { const it = s.items[i]; if (!it || locked(it) || it.ex === id) continue;
           if (isMain(it.ex, k) && !s.items.some(x => x.ex === id) && test(s.items.map((x, j) => j === i ? { ...x, ex: id } : x))) continue; // aynı setle başka hareket
           if (atTop(k) && !isMain(it.ex, k)) continue;
           if (test(plus(minus(s.items, i), s, k, id))) { if (!s.items[i]) break; continue; }
@@ -943,7 +943,7 @@ function bestOfSystem(p, opts = {}) {
 
 /* ---------- dengeli değiştirme: bileşik hareketi kas kas izole hareketlere böler ---------- */
 const SMALL = ['fdelt', 'forearm', 'erector']; // yardımcı payı küçük, ayrı hareket istemez
-const isolates = (id, k) => EX[id].mus[k] === 1 && !EX[id].neutral && Object.values(EX[id].mus).filter(Boolean).length === 1;
+const isolates = (id, k) => EX[id].mus[k] === 1 && !EX[id].neutral && Object.entries(EX[id].mus).every(([m, c]) => !c || m === k || (c < 1 && SMALL.includes(m)));
 function isoParts(session, exId, gear = 'gym') {
   const e = EX[exId], it = session.items.find(i => i.ex === exId); if (!e || !it) return null;
   const rest = session.items.filter(i => i !== it), parts = [], lost = [];
