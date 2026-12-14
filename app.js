@@ -8,7 +8,7 @@ const SHORT = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
 const dayShort = (i, L) => L === 7 ? SHORT[i] : `${i + 1}`;
 const STATE = { over: 'Sınırını aşan', low: 'Yetersiz', none: 'Hiç çalışmıyor', good: 'İyi durumda', kept: 'Korumada', aux: 'Puana katılmayanlar' };
 const KEY = 'optraining';
-const VERSION = '3.12'; // her yayında artır
+const VERSION = '3.13'; // her yayında artır
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -286,7 +286,7 @@ const FOCUSABLE = Object.keys(BEST);
 const opt = (kind, v, label, on) => `<button id="o-${kind}-${v}" data-opt="${kind},${v}" aria-pressed="${!!on}">${label}</button>`;
 function askView() {
   const a = D.a, mine = a.sys === 'own', s = !mine && sysBy(a.sys), has = S.res.sets > 0;
-  $('dlg').innerHTML = `<header><h2>Sana program kurayım</h2><button data-close>Vazgeç</button></header><div class="body asks">
+  $('dlg').innerHTML = `<header><h2>Sana program kurayım</h2><button data-cancel>Vazgeç</button></header><div class="body asks">
     <h3><label for="asys">Hangi sistemle?</label></h3>
     <select id="asys"><option value="">En iyisini sen seç</option>${D.ownFill ? `<option value="own" ${mine ? 'selected' : ''}>Kurduğum günler</option>` : ''}${[2, 3, 4, 5, 6, 0].map(n => `<optgroup label="${n ? `Haftada ${n} gün` : 'Günleri kayan'}">${SYSTEMS.filter(x => perWeek(x) === n).map(x => `<option value="${x.id}" ${x.id === a.sys ? 'selected' : ''}>${x.name}</option>`).join('')}</optgroup>`).join('')}</select>
     ${s ? `<p class="small">${s.note} Bu sistemin olabilecek en iyi hâlini kurarım.</p>${sysStrip(s, 'sys')}${DRAG}` : mine ? '<p class="small">Günlerin kurduğun gibi kalır, her antrenmanı en iyi hâliyle doldururum.</p>' : `<p class="small">Günlerine en çok puanı getiren dağılımı ben bulurum.</p>
@@ -366,7 +366,7 @@ const go = v => { D.trail.push(D.view); D.view = v; dialog(); $('dlg').querySele
 
 function openDialog(i, view = 'list', k, sys, item, program) {
   if (D) return; // kapanmakta olan pencere bitmeden yenisi açılmasın
-  D = { p: work(), i, view, q: '', sys, trail: [], sets: S.sets, before: snap(), score: S.res.total, had: S.res.sets > 0, dirty: false, a: { ...clone(S.ans), focus: [...S.focus], keep: [...S.keep] } }; if (view === 'own') openOwn(D.p); if (view === 'ask' && D.had) D.a.sys = systemOf(S.prog)?.id || ''; D.k = k || (ses() ? order(ses())[0] : 'chest');
+  D = { p: work(), i, view, q: '', sys, trail: [], sets: S.sets, before: { ...snap(), ans: clone(S.ans), focus: [...S.focus], keep: [...S.keep] }, score: S.res.total, had: S.res.sets > 0, dirty: false, a: { ...clone(S.ans), focus: [...S.focus], keep: [...S.keep] } }; if (view === 'own') openOwn(D.p); if (view === 'ask' && D.had) D.a.sys = systemOf(S.prog)?.id || ''; D.k = k || (ses() ? order(ses())[0] : 'chest');
   if (program) { D.p = clone(program); D.preview = D.built = true; touch(); }
   if (view === 'swap') D.w = { from: 'page', si: i, i: item, ex: ses().items[item].ex, all: false, y: 0 };
   dialog(); $('dlg').showModal(); document.documentElement.classList.add('modal');
@@ -430,7 +430,7 @@ $('dlg').addEventListener('click', e => {
   else if ('ownfill' in d) { D.ownFill = true; D.a.sys = 'own'; go('ask'); }
   else if (d.fast) { D.fast = d.fast; D.p = fillSystem(SYSTEMS.find(x => x.id === d.fast), S.prog, { ...fb(), gear: S.ans.gear }); D.i = 0; D.preview = D.built = true; D.view = 'made'; touch(); dialog(); $('dlg').querySelector('.body').scrollTop = 0; $('done').focus({ preventScroll: true }); }
   else if ('cancel' in d && D.fast) unpick();
-  else if ('cancel' in d) { const b = D.before; S.undo.pop(); Object.assign(S, b); D.dirty = false; closeDialog(); }
+  else if ('cancel' in d) { if (D.dirty) { S.undo.pop(); Object.assign(S, D.before); D.dirty = false; save(); } closeDialog(); }
   else if ('fill' in d) { D.a.sys = D.sys; go('ask'); }
   else if ('use' in d) { const t = $('text').value; if (!t.trim() && S.text) { closeDialog(); return DO.clear(); } if (t !== S.text) { remember(D.before); S.text = t; S.empty = []; D.dirty = true; } closeDialog(); }
   else if (d.opt) { answer(...d.opt.split(',')); redraw(); }
