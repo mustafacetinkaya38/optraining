@@ -1,6 +1,7 @@
 /* Kaslar ve hareket veritabanı (kaynaklar NOTLAR.md'de).
    w: kasın puandaki ağırlığı (0 = haritada gösterilir ama puana girmez).
    rec: toparlanma süresi çarpanı (yazmıyorsa 1). İstemli aktivasyon (VA) ve Tip II lif oranı yüksek kaslar (göğüs, biceps, triceps) ile uzun boyda eksantrik yüklenen arka bacak daha fazla kalsiyum iyonu hasarı alır ve yavaş toparlanır; büyük/düşük VA'lı ön bacak ile hasara dirençli omuz, üst sırt ve baldır daha hızlı toparlanır. */
+if (typeof require !== 'undefined' && typeof LANG === 'undefined') Object.assign(globalThis, require('./en.js'), require('./dil.js'));
 const MUSCLES = {
   chest:   { name: 'Göğüs',        w: 1, rec: 1.2 },
   lats:    { name: 'Kanat',        w: 1 },
@@ -22,8 +23,9 @@ const MUSCLES = {
 
 /* id | ad | kaslar (1 = ana hedef, .5 = yardımcı) | uygunluk 0-10 | yorgunluk çarpanı | takma adlar | not | daha iyi alternatif
    Uygunluk: stabilite, hedef kası ne kadar doğrudan çalıştırdığı ve yüklenebilirlik. Uzman görüşüne dayalı bir yorumdur, ölçüm değildir. */
+for (const m of Object.values(MUSCLES)) m.name = $n(m.name);
 const EXERCISES = `
-pecdeck|Pec deck fly|chest:1,fdelt:.5|10|1|pec deck,peck deck,pektek,pec dec,butterfly,kelebek,machine fly,makine fly,chest fly machine|
+pecdeck|Pec deck fly|chest:1,fdelt:.5|10|1|pec deck,peck deck,pek dek,pekdek,pektek,pec dec,butterfly,kelebek,machine fly,makine fly,chest fly machine|
 cablefly|Cable fly|chest:1,fdelt:.5|8.5|1|cable fly,cable cross,crossover,cable crossover,kablo fly,fly,chest fly,flye,cable capraz,cable acis|
 inccfly|Incline cable fly|chest:1,fdelt:.5|9.5|1|incline cable fly,incline bench cable fly,low to high cable fly,low to high fly,low to high seated fly,alt kablo fly,ust gogus cable fly|
 dbfly|Dumbbell fly|chest:1,fdelt:.5|6|1.1|dumbbell fly,dumbbell flye,dumbbell acis,gogus acis,gogus acma|Kısa kas boyunda direnç neredeyse sıfırlanır|pecdeck
@@ -38,7 +40,7 @@ incdb|Incline dumbbell press|chest:1,fdelt:.5,triceps:.5|7|1.1|incline dumbbell 
 decbench|Decline press|chest:1,triceps:.5|7|1.1|decline press,decline bench press,decline bench|
 mdecpress|Machine decline press|chest:1,triceps:.5|9|1|machine decline press,decline machine press,decline chest press machine,makine decline press|
 dips|Dips|chest:1,triceps:1,fdelt:.5|7|1.2|dips,dip,triceps dips,tricep dips,paralel,weighted dips,paralel bar|
-pushup|Push up|chest:1,triceps:.5,fdelt:.5|5|1|push up,push ups,sinav|Yük artırmak zor, tükeniş yüksek tekrara kayar|mpress
+pushup|Push up|chest:1,triceps:.5,fdelt:.5|5|1|push up,push ups,sinav,snav|Yük artırmak zor, tükeniş yüksek tekrara kayar|mpress
 
 pulldown|Lat pulldown|lats:1,biceps:.5,uback:.5|8.5|1|lat pull down,lat pulley,wide grip lat pull down,wide grip pull down,pull down,lat cekis,kanat cekis,lat machine,one cekis,onde cekis,enseye cekis,yukaridan cekis,asagi cekis|
 cgpulldown|Close grip lat pulldown|lats:1,biceps:.5|9|1|close grip lat pull down,close grip pull down,neutral grip lat pull down,neutral grip pull down,dar tutus lat pull down,dar tutus pull down,v bar pull down|
@@ -47,7 +49,8 @@ mpulldown|Machine pulldown|lats:1,biceps:.5,uback:.5|9.5|1|machine pull down,ham
 highrow|Machine high row (dar tutuş)|lats:1,uback:.5,rdelt:.5,biceps:.5|9.5|1|machine high row,high row,hammer high row,iso high row,yuksek row|
 flapf|Frontal flap|lats:1|10|1|frontal flap,flap,lat flap,cuff pull down,lateral flap,yan flap,keenan flap|
 flaps|Sagittal flap|lats:1,rdelt:.5|10|1|sagittal flap,on flap,front flap,cuff pull over|
-pullup|Pull up|lats:1,biceps:.5,uback:.5|8|1.1|pull up,pull ups,barfiks,weighted pull up,agirlikli barfiks,assisted pull up,machine assisted pull up,muscle up|
+pullup|Pull up|lats:1,biceps:.5,uback:.5|8|1.1|pull up,pull ups,barfiks,weighted pull up,agirlikli barfiks,muscle up|
+apullup|Destekli barfiks|lats:1,biceps:.5,uback:.5|8|1|assisted pull up,machine assisted pull up,assisted pull up machine,destekli barfiks,yardimli barfiks,makinede barfiks|
 chinup|Chin up|lats:1,biceps:1,uback:.5|7.5|1.1|chin up,chin ups,ters barfiks,weighted chin up|
 pullover|Cable pullover|lats:1,rdelt:.5|6.5|1|pull over,cable pull over,straight arm pull down,lat prayer,duz kol cekis,rope pull over|Ayakta yapılınca yüklenebilirlik düşer, baş üstünde kanadın kaldıracı zayıf|flaps
 spullover|Seated pullover|lats:1,rdelt:.5|9|1|seated pull over,seated cable pull over,machine pull over,makine pull over,top half pull over,incline bench pull over|
@@ -120,7 +123,7 @@ legext|Leg extension|quads:1|10|1|leg extension,leg extensions,bacak acma,diz ek
 hack|Hack squat|quads:1,glutes:.5,adds:.5|9|1.25|hack squat,hack,machine squat,v squat|
 pendulum|Pendulum squat|quads:1,glutes:.5,adds:.5|9.5|1.25|pendulum squat,pendulum|
 beltsq|Belt squat|quads:1,glutes:.5,adds:.5|9.5|1.2|belt squat,kemerli squat|
-legpress|Leg press|quads:1,glutes:.5,adds:.5|8.5|1.2|leg press,bacak press,45 leg press|
+legpress|Leg press|quads:1,glutes:.5,adds:.5|8.5|1.2|leg press,bacak press,45 leg press,bacak itme,bacak itis|
 slegpress|Single leg press|quads:1,glutes:.5,adds:.5|9.5|1.1|single leg press,tek bacak leg press,unilateral leg press|
 smithsq|Smith machine squat|quads:1,glutes:.5,adds:.5|8.5|1.25|smith squat,smith machine squat|
 squat|Barbell squat|quads:1,glutes:.5,adds:.5,erector:.5|6.5|1.5|barbell squat,squat,sq,back squat,high bar squat,low bar squat,comelme|Çok yorar: yüksek frekansta toparlanmayı zorlaştırır|hack
@@ -128,12 +131,12 @@ bwsquat|Bodyweight squat|quads:1,glutes:.5,adds:.5|4.5|1|bodyweight squat,air sq
 fsquat|Front squat|quads:1,glutes:.5,adds:.5,erector:.5|6|1.5|front squat|Tutuş ve sırt, bacaktan önce yorulabilir|hack
 goblet|Goblet squat|quads:1,glutes:.5,adds:.5|6.5|1.1|goblet squat,dumbbell goblet squat,kettlebell goblet squat|Ağırlık artırmak bir noktadan sonra kol ve sırt yüzünden zorlaşır|legpress
 sissy|Sissy squat|quads:1|7|1|sissy squat|Yük artırmak leg extension kadar kolay değil|legext
-bss|Bulgarian split squat|quads:1,glutes:1,adds:.5|6.5|1.3|bulgarian split squat,split squat,bulgarian,bss|Denge, hedef kasın aktivasyonunu sınırlar|legpress
+bss|Bulgarian split squat|quads:1,glutes:1,adds:.5|6.5|1.3|bulgarian split squat,split squat,bulgarian,bss,bulgar squat,bulgar split squat,bulgarian squat,makas squat|Denge, hedef kasın aktivasyonunu sınırlar|legpress
 stepup|Step up|quads:1,glutes:1,adds:.5|6.5|1.25|step up,step ups,dumbbell step up,kutu cikma,box step up|Denge sınırlayıcı olabilir|legpress
 lunge|Lunge|quads:1,glutes:1,adds:.5|5|1.4|lunge,lunges,walking lunge,adimlama,hamle|Stabilite düşük, yorgunluk yüksek|legpress
 slcurl|Seated leg curl|hams:1|10|1|seated leg curl,seated hamstring curl,oturarak leg curl,leg curl,hamstring curl,bacak bukme,ham curl,hams curl,bacak curl,arka bacak,arka bacak curl,hamstring machine,hamstring bukme|
 nordic|Nordic curl|hams:1|7|1.3|nordic curl,nordic hamstring curl,nordic|
-llcurl|Lying leg curl|hams:1|9|1|lying leg curl,lying hamstring curl,prone leg curl,yatarak leg curl,standing leg curl|
+llcurl|Lying leg curl|hams:1|9|1|lying leg curl,lying hamstring curl,prone leg curl,yatarak leg curl,yuzustu leg curl,yuzustu hamstring curl,standing leg curl|
 rdl|Romanian deadlift|hams:1,glutes:1,erector:.5,adds:.5|7.5|1.4|romanian deadlift,rdl,stiff deadlift,deadlift romanya,romanya deadlift,stiff leg deadlift,sldl,romen deadlift,dumbbell rdl,smith rdl,stiff leg,dumbbell romanian deadlift,barbell rdl|
 hipext|45° hip extension|hams:1,glutes:1,erector:.5|9.5|1.05|45 hip extension,45 hyper,45 degree hyper,ghd,ghd raise,cable pull through,pull through,single leg back extension,single leg 45 back extension,hip extension,glute ham,hip extension hamstring|
 backext|Back extension|erector:1,glutes:.5,hams:.5|8.5|1.1|back extension,jefferson curl,hyperextension,hiperekstansiyon,bel ekstansiyon,hyper,ters hiper,reverse hyper,sirt extension,superman|
@@ -171,7 +174,7 @@ cardio|Kardiyo|abs:0|5|1|kardiyo,cardio,kosu,yuruyus,box jump,battle rope,treadm
 `.trim().split('\n').filter(Boolean).map(l => {
   const [id, name, mus, fit, fat, aliases, note, alt] = l.split('|');
   return {
-    id, name, fit: +fit, fat: +fat, note: note || '', alt: alt || '',
+    id, name: LANG === 'tr' ? name : EN[name] || name, tr: name, fit: +fit, fat: +fat, note: $n(note || ''), alt: alt || '',
     mus: Object.fromEntries(mus.split(',').map(p => p.split(':')).map(([k, v]) => [k, +v])),
     aliases: aliases.split(','),
   };
@@ -205,6 +208,8 @@ const PARTS = {
   legday: { short: 'Bacak', plan: ['quads', 'hams', 'glutes', 'adds', 'calves'], ex: ['squat', 'legext', 'rdl', 'llcurl', 'scalf'] },
 };
 
+for (const p of Object.values(PARTS)) p.short = $n(p.short);
+
 /* Bilinen antrenman sistemleri: id | ad | döngü | günler (gün numarası:antrenman) | kısa açıklama */
 const SYSTEMS = `
 fb2|Full body ×2|7|0:full 3:full|Her antrenmanda bütün vücut. Haftada 2 gün ayırabilene en uygunu.
@@ -229,11 +234,11 @@ ulr|Upper / Lower / Dinlenme|3|0:upper 1:lower|İki gün antrenman, bir gün din
 pplr|Push / Pull / Legs / Dinlenme|4|0:push 1:pull 2:legs|Üç gün antrenman, bir gün dinlenme, baştan. Günler her hafta kayar.
 `.trim().split('\n').map(l => {
   const [id, name, cycle, days, note] = l.split('|');
-  return { id, name, note, cycle: +cycle, plan: days.split(' ').map(x => x.split(':')).map(([d, k]) => [+d, k]) };
+  return { id, name: $n(name), note: $n(note), cycle: +cycle, plan: days.split(' ').map(x => x.split(':')).map(([d, k]) => [+d, k]) };
 });
 /* Kurulacak antrenmanların adı. Metne yazılıp geri okunabilmeli, adına göre kas sıralaması da FOR_NAME'den gelir */
-const PART_NAME = { full: 'Full body', upper: 'Upper', lower: 'Lower', push: 'Push', pull: 'Pull', legs: 'Legs', torso: 'Torso', limbs: 'Limbs', front: 'Anterior', rear: 'Posterior', chestback: 'Göğüs ve sırt', deltarm: 'Omuz ve kol',
-  chesttri: 'Göğüs ve triceps', backbi: 'Sırt ve biceps', legdelt: 'Bacak ve omuz', chest: 'Göğüs', back: 'Sırt', delts: 'Omuz', arms: 'Kol', legday: 'Bacak' };
+const PART_TR = { full: 'Full body', upper: 'Upper', lower: 'Lower', push: 'Push', pull: 'Pull', legs: 'Legs', torso: 'Torso', limbs: 'Limbs', front: 'Anterior', rear: 'Posterior', chestback: 'Göğüs ve sırt', deltarm: 'Omuz ve kol',
+  chesttri: 'Göğüs ve triceps', backbi: 'Sırt ve biceps', legdelt: 'Bacak ve omuz', chest: 'Göğüs', back: 'Sırt', delts: 'Omuz', arms: 'Kol', legday: 'Bacak' }, PART_NAME = Object.fromEntries(Object.entries(PART_TR).map(([k, n]) => [k, $n(n)]));
 /* Aynı antrenman haftada iki kez yapılıyorsa tek antrenman, iki gün olarak kurulur */
 const systemSessions = sys => [...new Set(sys.plan.map(p => p[1]))].map(k => ({ kind: k, name: PART_NAME[k], days: sys.plan.filter(p => p[1] === k).map(p => p[0]), mus: PARTS[k].plan }));
 
@@ -241,7 +246,7 @@ const systemSessions = sys => [...new Set(sys.plan.map(p => p[1]))].map(k => ({ 
    Kayan döngülerde set döngü uzunluğuna göre en yakın tam sayıya yuvarlanır. */
 const WEEKLY = { bench: [6, '6-10'], incdb: [4, '8-12'], pulldown: [6, '8-12'], cablerow: [4, '8-12'], dblateral: [6, '10-15'], bbcurl: [6, '8-12'], pushdown: [6, '8-12'],
   squat: [6, '5-8'], legext: [4, '10-15'], rdl: [6, '6-10'], llcurl: [4, '8-12'], scalf: [6, '8-12'], crunch: [4, '10-15'] };
-const WEEK_DAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+const WEEK_DAYS = [$t`Pazartesi`, $t`Salı`, $t`Çarşamba`, $t`Perşembe`, $t`Cuma`, $t`Cumartesi`, $t`Pazar`];
 function systemText(sys) {
   const L = sys.cycle, seen = {}, count = {};
   sys.plan.forEach(([, k]) => PARTS[k].ex.forEach(e => { count[e] = (count[e] || 0) + 1; }));
@@ -250,8 +255,8 @@ function systemText(sys) {
     return `${EX[e].name} ${Math.floor(total / count[e]) + (turn < total % count[e] ? 1 : 0)}x${WEEKLY[e][1]}`; }).join('\n') }));
   const groups = []; // aynı içerikli günler birleşir
   list.forEach(x => { const g = groups.find(g => g.k === x.k && g.body === x.body); if (g) g.days.push(x.day); else groups.push({ k: x.k, body: x.body, days: [x.day] }); });
-  return (L === 7 ? '' : `Döngü: ${L} gün\n`) + groups.map(g => { const same = groups.filter(x => x.k === g.k);
-    return `${g.days.map(d => L === 7 ? WEEK_DAYS[d] : `Gün ${d + 1}`).join(', ')}: ${PART_NAME[g.k]}${same.length > 1 ? ` ${'ABCDEF'[same.indexOf(g)]}` : ''}\n${g.body}`; }).join('\n');
+  return (L === 7 ? '' : $t`Döngü: ${L} gün\n`) + groups.map(g => { const same = groups.filter(x => x.k === g.k);
+    return `${g.days.map(d => L === 7 ? WEEK_DAYS[d] : $t`Gün ${d + 1}`).join(', ')}: ${PART_NAME[g.k]}${same.length > 1 ? ` ${'ABCDEF'[same.indexOf(g)]}` : ''}\n${g.body}`; }).join('\n');
 }
 
 /* Antrenman adına göre önce gösterilecek kaslar */
@@ -400,7 +405,8 @@ Calf raise 4x15` },
 
 /* Kanat hareketlerinin düzlemi: frontal (omuz adduksiyonu) ve sagittal (omuz ekstansiyonu). İkisi birlikte farklı lifleri hedefler. */
 const LAT_PLANE = Object.fromEntries([
-  ...['pulldown', 'mpulldown', 'flapf', 'pullup'].map(id => [id, 'frontal']),
+  ...['pulldown', 'mpulldown', 'flapf', 'pullup', 'apullup'].map(id => [id, 'frontal']),
   ...['cgpulldown', 'sapulldown', 'flaps', 'chinup', 'pullover', 'spullover', 'csrown', 'sarow', 'cablerow', 'tbarn', 'meadows', 'bbrown', 'dbrow', 'highrow'].map(id => [id, 'sagittal']),
 ]);
-if (typeof module !== 'undefined') module.exports = { MUSCLES, EXERCISES, EX, LAT_PLANE, PRESETS, SYSTEMS, PARTS, PART_NAME, systemSessions, systemText };
+for (const p of PRESETS) p.name = $n(p.name);
+if (typeof module !== 'undefined') module.exports = { PART_TR, MUSCLES, EXERCISES, EX, LAT_PLANE, PRESETS, SYSTEMS, PARTS, PART_NAME, systemSessions, systemText };

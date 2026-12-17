@@ -1,6 +1,6 @@
 /* Önce internet, olmazsa kayıtlı kopya: güncellemeler hemen gelir, salonda çekmese de açılır. */
-const CACHE = 'optraining-19';
-const FILES = ['./', 'style.css', 'data.js', 'engine.js', 'figure.js', 'app.js', 'logo.svg', 'manifest.webmanifest', 'icons/icon-192.png'];
+const CACHE = 'optraining-21';
+const FILES = ['./', 'style.css', 'en.js', 'dil.js', 'data.js', 'engine.js', 'figure.js', 'log.js', 'kayit.js', 'app.js', 'logo.svg', 'manifest.webmanifest', 'icons/icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
   .then(ks => Promise.all(ks.filter(k => k.startsWith('optraining-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));

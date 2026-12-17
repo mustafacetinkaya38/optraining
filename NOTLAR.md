@@ -1,5 +1,21 @@
 # Optraining: modelin notları ve kaynakları
 
+## v5.0: Antrenman kaydı ve siyah zemin (17.12.2026)
+- **Neden:** puan bir tahmin, toparlanmanın asıl ölçüsü ağırlıkların artması. Kayıt bu ölçüyü uygulamaya getirir.
+- **Dosyalar:** mantık `log.js`, ekran `kayit.js`. Kayıtlar `optraining-log` anahtarında, programdan ayrı durur. Program silinse de kalır.
+- **Ağırlık artırma:** geçen sefer bütün setler hedefin üst tekrarına ulaştıysa. Adım 30 kg altında 1, 100 kg altında 2,5, üstünde 5 kg. Adımlar tercih.
+- **İlerleme:** her antrenmanın en iyi seti Epley formülüyle tek tekrara çevrilir. Son 21 günün en iyisi öncekileri %0,5 geçerse artıyor, %3 altındaysa geriliyor, arası yerinde sayıyor. Son 21 günde en az 3 kayıt yoksa karar verilmez. Eşikler tercih.
+- **Yerinde sayan kas:** ana hareketlerinin yarısından fazlası ilerlemiyorsa. Seti az değilse önce uyku ve yemek, sonra seans başına 1 set azaltma önerilir. Korumadaki kaslar için uyarı çıkmaz.
+- **Vücut ağırlığı** hareketlerinde 70 kg varsayılır, yalnızca ek ağırlık kıyaslanabilsin diye.
+- **Sıradaki antrenman** kayda yazılan güne göre bulunur, adsız döngü günleri de sırayla gelir.
+- **Destekli barfiks** ayrı hareket: yazılan kilo destektir, azalması ilerleme sayılır.
+- **Yedek** programı ve ayarları da içerir. iPhone'da Safari, uzun süre girilmeyen sitenin verisini silebildiği için önce ana ekrana ekleme önerilir ([WebKit](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/)).
+- **Öneriler** bir harekete 3 setten fazlasını yığmaz (iki hareket birleşirken), puanı artsa da bir kası sınırının üstünde bırakan program "en iyi hâli" olamaz.
+- **Siyah zemin:** karanlık temada zemin #000, kartlar #15171a.
+- **Dil:** Türkçe ve İngilizce. Metinler kodda Türkçe durur, `$t` etiketi karşılığını `en.js` sözlüğünden bulur (`dil.js`). Yeni bir Türkçe metin yazınca İngilizcesi de `en.js`'e eklenmeli, eksikse test hata verir. Yeni dil eklemek için yeni bir sözlük dosyası ve `dil.js`'te bir satır gerekir.
+- **Dil seçimi:** adresteki `?lang=`, sonra kayıtlı seçim, sonra tarayıcı dili. Önceden programı kayıtlı olanlar Türkçe açar. İngilizce paylaşım adresi `/en/`.
+- **Birim:** ağırlıklar hep kg olarak saklanır, lb yalnızca gösterim ve giriş için. lb seçiliyken öneriler 2,5 lb'nin katlarına yuvarlanır.
+
 ## v4.2: Uzun full body, A / B ve paylaşım (17.12.2026)
 Çıkış noktası: uygulamanın 99 verdiği 21 setlik full body'nin eleştirisi. Aynı program artık 87, baldır ve karın korumadaysa 95 alıyor.
 

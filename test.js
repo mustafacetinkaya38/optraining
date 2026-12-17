@@ -441,7 +441,7 @@ test('uzun full body: sona kalan setler az sayılır, A / B kurulur, omuz presi 
 
 test('tarayıcı dosyaları sözdizimi hatası içermiyor', () => {
   const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
-  for (const f of ['data.js', 'engine.js', 'figure.js', 'app.js', 'sw.js']) assert.doesNotThrow(() => new vm.Script(fs.readFileSync(path.join(__dirname, f), 'utf8')), f);
+  for (const f of ['en.js', 'dil.js', 'data.js', 'engine.js', 'figure.js', 'log.js', 'kayit.js', 'app.js', 'sw.js']) assert.doesNotThrow(() => new vm.Script(fs.readFileSync(path.join(__dirname, f), 'utf8')), f);
 });
 
 test('aynı setle daha seyrek çalışan kas daha yorgun görünmez, ağır yorgunluk "yetersiz" diye yazılmaz', () => {
@@ -461,4 +461,55 @@ test('üst üste 3 gün her gün çalışmaktan iyi, sıklık listesi eksik kasa
   const ids = E.fasterSystems(E.parse('Pazartesi, Perşembe: Full body\n' + body(2))).list.map(x => x.sys.id);
   assert.ok(!ids.includes('arnold') && ids.includes('fb3'), ids.join());
   assert.equal(E.verdict(94, 0), 'Optimal'); assert.equal(E.verdict(94, 1), 'Optimale yakın');
+});
+
+test('antrenman kaydı: hedef, ilerleme, sıradaki antrenman, rekor ve bozuk yedek', () => {
+  const K = require('./log.js'), DAY = 864e5, t0 = new Date(2026, 8, 7, 18).getTime(), w = (d, ex, sets, name = 'A') => ({ id: t0 + d * DAY, end: t0 + d * DAY + 36e5, name, items: [{ ex, sets: sets.map(([w, r]) => ({ w, r })) }] });
+  const up = K.goalOf([w(0, 'pecdeck', [[50, 8], [50, 8]])], 'pecdeck', [5, 8], 2); assert.ok(up.up); assert.deepEqual(up.sets[0], { w: 52.5, r: 5 });
+  const stay = K.goalOf([w(0, 'pecdeck', [[50, 8], [50, 7]])], 'pecdeck', [5, 8], 3); assert.ok(!stay.up); assert.deepEqual(stay.sets[2], { w: 50, r: 7 });
+  assert.equal(K.goalOf([], 'pecdeck', [5, 8], 2).last, null); assert.ok(!K.goalOf([w(0, 'pullup', [[0, 8]])], 'pullup', [5, 8], 1).up);
+  const run = f => Array.from({ length: 12 }, (_, i) => w(i * 3, 'pecdeck', [f(i)]));
+  assert.equal(K.progressOf(run(i => [50 + i, 8]), 'pecdeck').status, 'up'); assert.equal(K.progressOf(run(() => [50, 8]), 'pecdeck').status, 'stall'); assert.equal(K.progressOf(run(i => [60 - i * 2, 8]), 'pecdeck').status, 'down');
+  assert.equal(K.progressOf(run(i => [50, 8]).slice(0, 4), 'pecdeck').status, 'new'); assert.ok(K.progressOf([w(0, 'pullup', [[0, 10]]), w(3, 'pullup', [[10, 8]])], 'pullup').gain > 0, 'ek ağırlık ilerleme sayılır');
+  const p = E.parse('Pazartesi, Çarşamba, Cuma: Full body\nPec deck fly 2x5-8\nLeg extension 2x5-8'); assert.deepEqual(K.stuckMuscles(run(() => [50, 8]), p).map(x => x.k), ['chest']); assert.deepEqual(K.stuckMuscles(run(i => [50 + i, 8]), p), []);
+  const n = (list, day) => K.nextUp(list, p, t0 + day * DAY); assert.ok(n([], 0).today); assert.deepEqual([n([], 1).d, n([], 1).today], [2, false]); assert.equal(n([w(0, 'pecdeck', [[50, 8]])], 0).d, 2); assert.equal(n([], 5).d, 0);
+  assert.equal(n([w(3, 'pecdeck', [[50, 8]], p.sessions[0].name)], 3).d, 4, 'kaçan çarşamba perşembe yapıldı, sırada cuma');
+  const ab = E.parse('Pazartesi, Cuma: Full body A\nbench 2x8\nÇarşamba: Full body B\nsquat 2x8'), a = ab.sessions[0].name; assert.equal(K.nextUp([w(3, 'bench', [[50, 8]], a)], ab, t0 + 3 * DAY).d, 0, 'cumanınki perşembe yapıldı, sırada pazartesi');
+  assert.equal(K.nextUp([w(0, 'bench', [[50, 8]], a)], ab, t0 + 4 * DAY).d, 4);
+  const ring = E.parse('Döngü: 3 gün\nGün 1: Upper\nbench 2x8\nGün 2: Lower\nsquat 2x8'); assert.equal(K.nextUp([w(0, 'bench', [[60, 8]], ring.sessions[0].name)], ring).i, 1); assert.equal(K.nextUp([w(0, 'squat', [[60, 8]], ring.sessions[1].name)], ring).i, 0);
+  const same = E.parse('Döngü: 4 gün\nGün 1:\nbench 2x8\nGün 2:\nsquat 2x8\nGün 3:\nbarbell row 2x8'), done = day => ({ ...w(0, 'bench', [[60, 8]], 'x'), key: same.sessions[day].name, day });
+  assert.deepEqual([0, 1, 2].map(d => K.nextUp([done(d)], same).i), [1, 2, 0], 'adsız döngü günleri sırayla gelir'); assert.deepEqual(K.cleanLog([done(1)])[0], done(1));
+  const help = r => K.goalOf([w(0, 'apullup', [[30, r], [30, r]])], 'apullup', [5, 8], 2); assert.equal(help(8).sets[0].w, 27.5, 'destek azalır'); assert.ok(!help(6).up);
+  const less = [w(0, 'apullup', [[30, 8]]), w(2, 'apullup', [[20, 8]])]; assert.deepEqual(K.summaryOf(less, less[1]).records, ['apullup']);
+  const two = [w(0, 'pecdeck', [[50, 8]]), w(2, 'pecdeck', [[50, 9], [50, 7]])]; assert.deepEqual(K.summaryOf(two, two[1]), { sets: 2, minutes: 60, records: ['pecdeck'] }); assert.deepEqual(K.summaryOf(two, two[0]).records, []);
+  assert.deepEqual(K.cleanLog([null, 5, { id: 'x' }, { id: 1, items: [{ ex: 'yok', sets: [{ w: 1, r: 1 }] }] }, { id: 2, items: [{ ex: 'bench', sets: [{ w: '50', r: 5 }, { w: 50, r: 5, kod: '<b>' }, { w: -1, r: 5 }] }] }, { id: 2, items: [] }]), [{ id: 2, end: 2, name: 'Antrenman', items: [{ ex: 'bench', sets: [{ w: 50, r: 5 }] }] }]); assert.deepEqual(K.cleanLog('x'), []);
+  assert.deepEqual(['82,5', '82.5', ' 80 ', '', 'abc', '-5', null].map(K.readNum), [82.5, 82.5, 80, null, null, null, null]);
+});
+
+test('öneri bir hareketi 3 setin üstüne yığmaz, benzer adlı hareketler karışmaz', () => {
+  const p = E.parse('Pazartesi: Göğüs triceps\nBench press 4x12\nIncline dumbbell press 4x12\nPec deck 3x15\nTriceps pushdown 4x12\nÇarşamba: Sırt biceps\nLat pulldown 4x12\nSeated row 4x12\nBarbell curl 4x12\nCuma: Bacak omuz\nLeg press 4x12\nLeg curl 3x15\nShoulder press 4x12\nLateral raise 4x15'), f = { reps: [8, 12], rir: 1, rest: 120, recovery: 1, focus: [], keep: [], gear: 'gym', time: 75 };
+  const best = E.suggest(p, f)[0], r = E.analyze(best.program, f); assert.ok(best.to >= 56, best.to); for (const k of r.keys) assert.ok(r.mus[k].perSession <= 6, k);
+  for (const [t, id] of [['Bulgar squat', 'bss'], ['Yüzüstü leg curl', 'llcurl'], ['Bacak itme', 'legpress'], ['Assisted pull up', 'apullup'], ['Pek dek', 'pecdeck'], ['Şnav', 'pushup']]) assert.equal(E.matchExercise(t), id, t);
+});
+
+test('İngilizce: her metnin çevirisi var, program İngilizce yazılıp aynen geri okunuyor', () => {
+  const run = require('child_process').spawnSync(process.execPath, ['-e', `
+    const D = require('./data.js'), E = require('./engine.js'), K = require('./log.js'), { $t: T } = require('./dil.js'), TR = /[çğıöşüÇĞİÖŞÜ]/, bad = [];
+    const bare = p => JSON.stringify([p.cycle, p.def, p.sessions.map(s => [s.days, s.items.map(i => [i.ex, i.sets, i.reps, i.rir, i.rest])])]);
+    const same = (n, t) => { const p = E.parse(t), s = E.serialize(p), q = E.parse(s); if (bare(p) !== bare(q) || E.systemOf(p)?.id !== E.systemOf(q)?.id) bad.push('okunmadı: ' + n); if (TR.test(s)) bad.push('Türkçe kaldı: ' + n); };
+    for (const s of D.SYSTEMS) same(s.id, D.systemText(s)); for (const p of D.PRESETS) same(p.id, E.toLang(p.text));
+    for (const e of D.EXERCISES) for (const n of [e.name, e.tr]) if (E.matchExercise(n) !== e.id) bad.push('ad: ' + n);
+    same('ayar', 'Monday, Friday: Chest and back\\nBench press 3x5-8 RIR 2 rest 3 min\\nWednesday: Leg day\\nSquat 3x5 rest 90 sec\\nReps 5-8\\nRIR 1\\nRest 2 min'); same('döngü', E.toLang('Döngü: 4 gün\\nGün 1: Göğüs ve sırt A\\nbench 2x8 tükeniş ötesi\\nGün 3: Antrenman\\nsquat 2x8'));
+    const fb = { reps: [8, 12], rir: 1, rest: 120, recovery: 1, focus: [], keep: [], gear: 'gym', time: 75 };
+    for (const p of D.PRESETS) { const q = E.parse(p.text); for (const s of E.suggest(q, fb)) if (TR.test(s.title + s.why)) bad.push(s.title); for (const k of ['chest', 'lats', 'quads']) for (const t of E.focusCheck(q, fb, k)) if (TR.test(t.text + t.btn)) bad.push(t.text); }
+    const up = K.goalOf([{ id: 1, items: [{ ex: 'bench', sets: [{ w: 135 / 2.20462, r: 8 }, { w: 135 / 2.20462, r: 8 }] }] }], 'bench', [5, 8], 2, undefined, true); if (Math.abs(up.sets[0].w * 2.20462 - 140) > .01) bad.push('lb adımı');
+    console.log(JSON.stringify([...bad, ...T.miss]));`], { cwd: __dirname, env: { ...process.env, OPT_LANG: 'en' }, encoding: 'utf8' });
+  assert.equal(run.stderr, ''); assert.deepEqual(JSON.parse(run.stdout), []);
+  /* arayüz: $t etiketli her metin sözlükte olmalı, etiketsiz Türkçe metin kalmamalı */
+  const { EN } = require('./en.js'), { $t } = require('./dil.js'), fs = require('fs'), seen = $t.phrase.seen = new Set();
+  for (const f of ['app.js', 'kayit.js', 'engine.js']) for (const [, s] of fs.readFileSync(`${__dirname}/${f}`, 'utf8').matchAll(/\$t`((?:[^`\\$]|\\.|\$(?!\{))*)`/g)) $t([s.replace(/\\(.)/g, '$1')]);
+  $t([fs.readFileSync(`${__dirname}/index.html`, 'utf8').replace(/<script[\s\S]*?<\/script>|<svg[\s\S]*?<\/svg>/g, '')]); $t.phrase.seen = null;
+  assert.ok(seen.size > 250, seen.size); assert.deepEqual([...seen].filter(k => !(k in EN)), []);
+  for (const [k, v] of Object.entries(EN)) assert.deepEqual([...new Set(v.match(/\{\d+/g))].sort(), [...new Set(k.match(/\{\d+/g))].sort(), k);
+  for (const f of ['app.js', 'kayit.js']) for (const m of fs.readFileSync(`${__dirname}/${f}`, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '').matchAll(/(.{2})'([^'\n]*[çğıöşüÇĞİÖŞÜ][^'\n]*)'/g)) assert.ok(/["\w>]$/.test(m[1]) || /[`<$]/.test(m[2]), `${f}: etiketsiz metin ${m[2].slice(0, 60)}`);
 });
