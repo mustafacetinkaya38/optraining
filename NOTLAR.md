@@ -1,5 +1,34 @@
 # Optraining: modelin notları ve kaynakları
 
+## v4.2: Uzun full body, A / B ve paylaşım (17.12.2026)
+Çıkış noktası: uygulamanın 99 verdiği 21 setlik full body'nin eleştirisi. Aynı program artık 87, baldır ve karın korumadaysa 95 alıyor.
+
+- **Uzun seans:** kesinti 26 set yerine 15 setten sonra başlıyor (18 set %2, 21 set %4, 26 set %7,5). Sona kalan hareketlere yorgun girildiği biliniyor, başlangıç noktası ve eğri tercih. Daha sert bir eğri denendi, kas başına 2 seti 1 setle aynı puana düşürdüğü için bırakıldı.
+- **Korumadaki kasın setleri** seans uzunluğuna da katılmaz.
+- **A / B:** haftada en az 3 gün yapılan tek full body, daha iyi sonuç veriyorsa ikiye bölünür. Kol ve büyük kaslar her antrenmanda kendi hareketini alır, küçük kaslar dönüşümlü çalışır.
+- **Süre:** set başına 3,6 dk, hareket başına 0,6 dk, ısınma 6 dk. 45 / 60 / 75 / 90 dakikaya en çok 10 / 13 / 17 / 20 set yazılır (önce 12 / 16 / 20 / 24).
+- **Ön omuz** preslerden ve fly'dan pay alır, öncelikli seçilmedikçe omuz presi yazılmaz. Seçilirse triceps'ten önce gelir.
+- **Sıra puanı etkilemez:** [Nunes ve ark. 2021](https://pubmed.ncbi.nlm.nih.gov/32077380/) hareket sırasının kas büyümesinde anlamlı fark yaratmadığını, gücün ise önce yapılan harekette daha çok arttığını buldu.
+- **Çeşit:** büyük kasa iki set yazılıyorsa iki ayrı hareket tercih edilir. Göğüs, ön bacak ve arka bacakta en az biri izole olur.
+- **Paylaşım:** puan kartı ve bağlantı, önerilerden önceki puanı da gösterir. Paylaşılan programı açan kişinin kendi programı saklanır.
+- Sitede kişi adı geçmez, kaynaklar yalnızca bu dosyada.
+
+## v4.0: Tek çerçeve — Chris Beardsley & Bilimsel Obez (14.12.2026)
+Önceki sürümlerde Pelland 2025, Yang 2018 ve Ağırsağlam'ın uzun kas boyu (stretch-biased) kuralları Beardsley'nin mekanistik modeliyle karıştığı için tutarsızlıklar oluşuyordu. v4.0 ile motor tek bir tutarlı yaklaşıma — **Chris Beardsley'nin mekanistik hipertrofi modeli** (Weekly Net Stimulus, Stimulating Reps, kalsiyum iyonu hasarı / ECCF, supraspinal CNS yorgunluğu, nöromekanik eşleşme) ve **Bilimsel Obez'in (Ali Deniz Kırık)** optimal training ilkelerine — oturtuldu. Puan evrensel bir ölçüm değil, bu yaklaşıma göre **tahmini optimalite puanıdır**.
+
+### Temel güncellemeler
+- **Kategori ağırlıkları (100 puan):** Toparlanabilir hacim `28`, Frekans `20`, Haftalık net uyarı `12` (toplam `60`), Tükenişe yakınlık `15`, Kas kapsamı `10`, Hareket seçimi `8`, Tekrar ve dinlenme `7`. Bilimsel Obez'in öncelik sırasıyla uyumlu: sıklık, şiddet ve iyileşebilir hacim egzersiz seçiminden önce gelir.
+- **Frekans ve üst üste günler:** Pelland 2025'in `1/f` eğrisi ve Yang 2018'in yumuşatılmış üst üste gün yaması (`CLEARS = 0.55`) temizlendi. Frekans eğrisi `1× (0,25) << 2× (0,80) < 3× (0,96) < 3,5× FBEOD (1,00)` şeklinde düzenlendi; üst üste gün overlap kaybı `%28` (`OVERLAP = 0.72`), `CLEARS = 0.25`, `WORN = 0.12` oldu.
+- **Toparlanma ve düşük hacim:** 1–3 set 48 saatte toparlanır (BO: 3×'te 1–3, 2×'te 3–5 set), 6+ set tükenişe 4–6 gün sürer (Beardsley). Yan omuz hasara dirençli olduğu için `rec: 0.9` eklendi. Pelland kaynaklı `<4 set/hafta` sert kesintisi (`weekSets`) yumuşatıldı, böylece 3×1 / FBEOD 1 set gibi düşük hacimli kaslar haksız ceza almıyor.
+- **Stimulating Reps (RIR):** Yüksek eşikli motor üniteler yalnızca tükenişe son ~5 tekrarda uyarılır. `1–2 RIR` tam puan (en iyi SFR), `0 RIR` yüksek kalsiyum maliyetiyle (`failCost = 1.25`) hafif geride, `5 RIR` neredeyse sıfır uyarı (`0.18`).
+- **4–8 tekrar ve 3 dk dinlenme:** `4–8` tekrar tatlı nokta (4 tekrar `0.96`, 5–8 `1.0`). 8 tekrardan sonra kalsiyum hasarı/CNS maliyeti (`repCost`) kademeli artar; `180 sn` (3 dk) dinlenme tam puan.
+- **Hareket veritabanı (nöromekanik eşleşme + stabilite + ödem itirazı):**
+  - **Biceps:** Klasik `Preacher curl` omuz fleksiyonunda biceps brachii'yi üstten kısalttığı ve yükü brachialis'e kaydırdığı için `9.5 → 8.0`; ayakta stabilitesi sınırlı ve aşırı esnetmeli `Bayesian cable curl` `9.5 → 8.5`; yeni **Dirsek destekli curl** (`escurl`, kol gövde yanında) `10`, `Cable curl` `9`, `Incline curl` `8.5`. `Hammer curl` ağırlıklı olarak ön kol/brachioradialis çalıştırdığı için `biceps: 0.5, forearm: 1`.
+  - **Triceps:** Kol gövde yanında uzun baş kaldıracı en yüksek olduğu için `Triceps pushdown` ve `Crossbody cable triceps extension` `10`; `Overhead triceps extension` baş üstünde uzun baş kaldıracı zayıfladığı ve ödem/hasar arttığı için `8.5` (lateral ve medial başlar için tamamlayıcı).
+  - **Diğer:** `45° hip extension` (`9.5`, quad ko-aktivasyonsuz kalça ekstansiyonlu hamstring), `Lying leg curl` (`9`), `Single leg press` (`9.5`, bilateral deficit), `Incline / low-to-high cable fly` (`9.5`), `Hip thrust` (`9.5`), `Dumbbell lateral raise` (`8.5`).
+
+---
+
 Bu metin 13.12.2026'da uygulamanın "Puanlama nasıl çalışıyor" bölümünden buraya taşındı.
 
 ## Altındaki model

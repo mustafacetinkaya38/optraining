@@ -8,12 +8,12 @@ const SHORT = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
 const dayShort = (i, L) => L === 7 ? SHORT[i] : `${i + 1}`;
 const STATE = { over: 'Sınırını aşan', low: 'Yetersiz', none: 'Hiç çalışmıyor', good: 'İyi durumda', kept: 'Korumada', aux: 'Puana katılmayanlar' };
 const KEY = 'optraining';
-const VERSION = '3.14'; // her yayında artır
+const VERSION = '4.2'; // her yayında artır
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
 const known = a => (Array.isArray(a) ? a : []).filter(k => BEST[k]).slice(0, 3);
-const S = { text: saved.text ?? '', empty: Array.isArray(saved.empty) ? saved.empty : [], cyc: saved.cyc || 7, sets: saved.sets || 2, ans: { days: [0, 2, 4], eod: false, time: 60, gear: 'gym', focus: [], sys: '', own: true, ...saved.ans }, reps: saved.reps || [8, 12], rir: saved.rir ?? 1, rest: saved.rest ?? 120, recovery: saved.recovery === 1.3 ? 1.5 : saved.recovery ?? 1, focus: known(saved.focus), keep: known(saved.keep), tab: saved.tab || 'program', sysDays: 0, undo: [], cat: null, mus: null, prog: null, res: null, sug: [], fast: { list: [] }, puanDirty: true };
+const S = { text: saved.text ?? '', empty: Array.isArray(saved.empty) ? saved.empty : [], cyc: saved.cyc || 7, sets: saved.sets || 2, ans: { days: [0, 2, 4], eod: false, time: 60, gear: 'gym', focus: [], sys: '', own: true, ...saved.ans }, reps: saved.reps || [8, 12], rir: saved.rir ?? 1, rest: saved.rest ?? 120, recovery: saved.recovery === 1.3 ? 1.5 : saved.recovery ?? 1, focus: known(saved.focus), keep: known(saved.keep), tab: saved.tab || 'program', sysDays: 0, undo: [], start: Number.isFinite(saved.start) ? saved.start : null, guest: saved.guest || null, cat: null, mus: null, prog: null, res: null, sug: [], fast: { list: [] }, puanDirty: true };
 const fb = () => ({ reps: S.reps, rir: S.rir, rest: S.rest, recovery: S.recovery, focus: S.focus, keep: S.keep });
 
 /* ---------- açıklamalar ---------- */
@@ -27,30 +27,30 @@ function why(id) {
       const worn = ks.filter(k => M(k).freq >= 2.9 && M(k).worn); if (worn.length) return `Sık çalışıyor ama toparlanmadan: ${names(worn)}. Toparlanmadan yapılan antrenman frekans puanı kazandırmaz. Günlerin arasını açarsan daha az antrenmanla daha yüksek puan alırsın.`;
       return ok.length >= ks.length - 1 ? 'Neredeyse her kas haftada 3 kez ya da daha sık çalışıyor. Hedef bu.' :
         `${out.length ? `Hiç doğrudan çalışmayan: ${names(out)}. ` : ''}${f[0].length ? `Haftada yaklaşık 1 kez çalışan: ${names(f[0])}. Asıl kayıp burada, 2'ye çıkarmak en büyük farkı yaratır. ` : ''}${f[1].length ? `Haftada 2 civarı: ${names(f[1])}. 3'e çıkarmanın ek katkısı küçük.` : ''}`; }
-    case 'vol': { const t = ks.filter(k => M(k).worn), big = ks.filter(k => M(k).perSession > 6), edge = ks.filter(k => M(k).tight || M(k).tired.length), out = ks.filter(k => !M(k).freq), far = r.cats.find(c => c.id === 'vol').part > .95 ? [] : ks.filter(k => M(k).freq && M(k).perSession < nearOf(k, S.focus) * M(k).max - .01);
+    case 'vol': { const tail = r.longest > 18 ? ` En uzun antrenmanın ${num(r.longest)} set. 15 setten sonra sona kalan hareketlere yorgun girersin, bu yüzden puan biraz düşüyor.` : ''; const t = ks.filter(k => M(k).worn), big = ks.filter(k => M(k).perSession > 6), edge = ks.filter(k => M(k).tight || M(k).tired.length), out = ks.filter(k => !M(k).freq), far = r.cats.find(c => c.id === 'vol').part > .95 ? [] : ks.filter(k => M(k).freq && M(k).perSession < nearOf(k, S.focus) * M(k).max - .01);
       const limits = a => a.slice(0, 4).map(k => `${low(MUSCLES[k].name)} ${num(M(k).perSession)} (sınırı ${num(M(k).max)})`).join(', ') + (a.length > 4 ? ` ve ${a.length - 4} kas daha` : '');
-      return t.length ? `Sınırını aşan kaslar, antrenman başına set: ${limits(t)}. Sonraki antrenmana kadar toparlanamazsın.` : big.length ? `Bir antrenmanda 6 setten fazla yapılan: ${names(big)}. Toparlanırsın ama 6 setten sonrası pek bir şey katmaz, o setleri başka bir güne taşımak daha iyi.` : edge.length ? `Sınırını biraz aşanlar, antrenman başına set: ${limits(edge)}. Yorgunluk yavaş yavaş birikir, antrenman başına 1 set azaltmak yeter.` : far.length ? `Hiçbir kas sınırını aşmıyor. Sınırın epey altında kalanlar, antrenman başına set: ${limits(far)}. Toparlanabildiğin kadar set ekleyebilirsin.` : out.length ? `Çalışan kaslarda setler uygun. Puanı hiç çalışmayanlar düşürüyor: ${names(out)}.` : 'Setlerin toparlanma sınırına yakın ve onu aşmıyor. Hedef bu.'; }
+      return (t.length ? `Sınırını aşan kaslar, antrenman başına set: ${limits(t)}. Sonraki antrenmana kadar toparlanamazsın.` : big.length ? `Bir antrenmanda 6 setten fazla yapılan: ${names(big)}. Toparlanırsın ama 6 setten sonrası pek bir şey katmaz, o setleri başka bir güne taşımak daha iyi.` : edge.length ? `Sınırını biraz aşanlar, antrenman başına set: ${limits(edge)}. Yorgunluk yavaş yavaş birikir, antrenman başına 1 set azaltmak yeter.` : far.length ? `Hiçbir kas sınırını aşmıyor. Sınırın epey altında kalanlar, antrenman başına set: ${limits(far)}. Toparlanabildiğin kadar set ekleyebilirsin.` : out.length ? `Çalışan kaslarda setler uygun. Puanı hiç çalışmayanlar düşürüyor: ${names(out)}.` : tail ? 'Setlerin toparlanma sınırına uygun.' : 'Setlerin toparlanma sınırına yakın ve onu aşmıyor. Hedef bu.') + tail; }
     case 'net': { const b = ks.filter(k => M(k).freq && M(k).net < 1);
       return b.length ? `Hafta boyunca biriken etki düşük: ${names(b)}. Araya giren boş günler kazancın çoğunu geri alıyor.` : (mid => mid.length && mid.every(k => M(k).freq < 2.9) ? `Kas kaybını karşılıyor ama hedefin altında kalanlar: ${names(mid)}. Haftada 2 kez çalışan kas, aradaki boş günlerde kazancının bir kısmını geri verir. Set eklemek burada az kazandırır, asıl artış frekanstan gelir.` : mid.some(k => M(k).worn) ? `Toparlanmadan çalıştıkları için etkisi düşük kalan kaslar: ${names(mid.filter(k => M(k).worn))}. Araya gün koymak ya da seti azaltmak bu puanı artırır.` : mid.length ? `Kas kaybını karşılıyor ama hedefin altında kalanlar: ${names(mid)}. Daha az boş gün ya da toparlanabildiğin kadar ek set bu puanı artırır.` : ks.some(k => !M(k).freq) ? `Çalışan kaslarda biriken etki yeterli. Puanı hiç çalışmayanlar düşürüyor: ${names(ks.filter(k => !M(k).freq))}.` : 'Biriken etki, boş günlerdeki kas kaybını rahatça karşılıyor.')(ks.filter(k => M(k).freq && M(k).netScore < .85)); }
-    case 'rir': return unsaid ? `Programda yazmıyor; ${S.rir < 0 ? 'tükeniş ötesi' : S.rir === 0 ? 'tükeniş' : `${S.rir} tekrar kala`} varsaydım. Yanlışsa Program sekmesindeki ayarlardan değiştir.` : 'En iyisi 1-2 tekrar kala bitirmek. Her seti tükenişe götürmek toparlanmayı uzatır, 5 tekrar kala bırakılan set ise yarısından az uyarı verir.';
+    case 'rir': return unsaid ? `Programda yazmıyor; ${S.rir < 0 ? 'tükeniş ötesi' : S.rir === 0 ? 'tükeniş' : `${S.rir} tekrar kala`} varsaydım. Yanlışsa Program sekmesindeki ayarlardan değiştir.` : 'En iyisi 1-2 tekrar kala bitirmek. Her seti tükenişe götürmek toparlanmayı uzatır, 5 tekrar kala bırakılan set ise kası neredeyse hiç büyütmez.';
     case 'fit': { const used = [...new Set(S.prog.sessions.flatMap(s => s.items.map(i => i.ex)))].filter(e => EX[e] && !EX[e].neutral);
       const w = used.filter(e => EX[e].alt), mid = used.filter(e => EX[e].fit < 9.5).sort((a, b) => EX[a].fit - EX[b].fit);
       return w.length ? `Daha iyi seçeneği olan hareketler: ${w.slice(0, 4).map(e => EX[e].name).join(', ')}. Stabil ve hedef kası doğrudan çalıştıran hareketler daha yüksek puan alır.` : `Hareketler stabil ve hedef kası doğrudan çalıştırıyor. ${mid.length ? `Tam puanın altındakiler: ${mid.slice(0, 3).map(e => `${EX[e].name} (${num(EX[e].fit)})`).join(', ')}.` : ''}`; }
     case 'full': { const m = ks.filter(k => !M(k).freq), h = ks.filter(k => M(k).freq && M(k).net < 1);
       return m.length ? `Hiç doğrudan çalışmayan: ${names(m)}.` : h.length ? `Ancak koruma düzeyinde kalan: ${names(h)}.` : 'Büyük kasların hepsi programda.'; }
-    case 'rep': return '5-8 tekrar ve 2,5-3 dakika dinlenme tam puan alır. Yüksek tekrar ve kısa dinlenme aynı uyarıyı daha çok yorgunlukla verir.';
+    case 'rep': return '4-8 tekrar ve 3 dakika dinlenme en az yorgunlukla en çok etkiyi verir. Çok tekrar toparlanmayı uzatır, kısa dinlenme sonraki seti zayıflatır.';
   }
 }
 const ASKS = { vol: 'Setler bir sonraki antrenmana kadar toparlanıyor mu?', freq: 'Kasların yeterince sık çalışıyor mu?', net: 'Hafta boyunca gelişmeye yetecek etki birikiyor mu?', rir: 'Setlerin yeterince zor bitiyor mu?',
   fit: 'Hareketlerin hedef kası doğrudan çalıştırıyor mu?', full: 'Atladığın kas var mı?', rep: 'Tekrar ve dinlenme süresi uygun mu?' };
 const ABOUT = {
-  freq: 'Kas haftada kaç kez çalışıyor ve günler dengeli dağılmış mı. 3 ve 4 kez tam puan, 2 kez buna yakın, 1 kez belirgin düşük.',
-  vol: 'Önemli olan haftalık set değil, sonraki antrenmana kadar toparlanabileceğin set. Her kasın bir sınırı var: araya giren gün arttıkça yükselir, kasa ve sana göre değişir. Toparlanabildiğin sürece her ek set puan getirir, sınırda tam puan alırsın. Sınırı aşınca puan düşer. Haftada 1 kez çalışan kasta toparlanma payının bir kısmı boş kalır, o yüzden hacim tam puan alamaz. Gün aşırı çalışan kasta sınır göğüs, biceps ve triceps için yaklaşık 2, kanat için 3, ön bacak için 3,5 set. Göğüs ve kolun daha yavaş toparlandığı ölçüldü, set sayıları benim tahminim. Bir kasa bir antrenmanda 6 setten sonrası pek bir şey katmaz, toplamı 26 seti geçen antrenmanda da sonraki setlerin etkisi azalır. Kasına dokunursan kendi sınırını görürsün.',
-  net: 'Her antrenmanın verdiği uyarı toplanır, boş günlerin kas kaybı çıkarılır. Frekansla birlikte yükselir, farkı set sayısını ve setlerin kalitesini de hesaba katması. Frekansla örtüştüğü için yalnızca 10 puan.',
-  rir: '0,5-2 tekrar kala tam puan. Daha uzakta bitirdikçe düşer, 5 tekrar kala setin etkisi yarısından az.',
-  fit: 'Stabilite, hedef kası doğrudan çalıştırma, yüklenebilirlik.',
+  freq: 'Kas haftada kaç kez çalışıyor ve günler dengeli dağılmış mı. Gün aşırı (3,5×) ve haftada 3 kez en yüksek, 2 kez güçlü, 1 kez belirgin düşük; üst üste günler toparlanmayı bozar.',
+  vol: 'Önemli olan haftalık toplam set değil, sonraki antrenmana kadar toparlanabileceğin set. Her kasın sınırı araya giren güne, kasa ve sana göre değişir. Toparlanabildiğin sürece her ek set puan getirir, sınırda tam puan alırsın; sınırı aşınca yorgunluk birikir ve puan düşer. Gün aşırı çalışan kasta sınır göğüs, biceps ve triceps için yaklaşık 2, kanat için 3, ön bacak ve yan omuz için 3,5 set. Bir kasa tek antrenmanda 6 setten sonrası pek bir şey katmaz, toplamı 15 seti geçen antrenmanda da sona kalan hareketlere yorgun girersin, puan yavaş yavaş düşer. Kasına dokunursan kendi sınırını görürsün.',
+  net: 'Her antrenmanın kası büyütme etkisi toplanır, 2 günden uzun süren boşluklardaki kayıp çıkarılır. İlk set en değerlisidir, 6 set yaklaşık onun 2 katı etki verir. Frekans, set sayısı ve toparlanmayı birlikte ölçer (12 puan).',
+  rir: 'Kası büyüten, tükenişten önceki son 5 tekrar kadardır. 1-2 tekrar kala bitirmek tam puan alır. Her seti tükenişe götürmek toparlanmayı uzatır, 5 tekrar kala bırakılan set neredeyse hiç işe yaramaz.',
+  fit: 'Hareket sabit mi, hedef kası doğrudan çalıştırıyor mu, ağırlığı kolay artırılıyor mu. Sıklık ve set sayısından sonra geldiği için 8 puan.',
   full: '14 ana kas grubundan programda kaçı var ve en azından gelişecek kadar uyarı alıyor mu. Korumaya aldıkların sayılmaz.',
-  rep: '5-8 tekrar ve 2,5 dakikadan uzun dinlenme tam puan. 3 tekrarın altı ve 1 dakikanın altında dinlenme setin etkisini de düşürür, yani hacim ve frekans puanına da yansır.',
+  rep: '4-8 tekrar ve 3 dakika dinlenme tam puan (7 puan). Çok tekrar toparlanmayı uzatır, kısa dinlenme sonraki seti zayıflatır.',
 };
 
 /* ---------- çizim ---------- */
@@ -60,7 +60,7 @@ function strip(cells, L, where) { // cells[gün] = antrenman adı ya da boş
   return `<div class="strip ${n > 7 ? 'many' : ''} ${where ? 'drag' : ''}" style="--n:${n}" ${where ? `data-where="${where}" data-len="${L}"` : ''}>${Array.from({ length: n }, (_, i) => { const c = cells[i % L], day = L === 7 ? SHORT[i] : i % L + 1;
     return `<span data-slot="${i}" class="${c ? '' : 'rest'}" ${c && where ? `id="st-${where}-${i}" role="button" tabindex="${i < L ? 0 : -1}" aria-label="${esc(c)}, ${dayName(i % L, L)}. Taşımak için sürükle ya da sağ sol ok tuşlarına bas"` : ''}><i></i><b>${c ? esc(c) : ''}</b><small>${day}</small></span>`; }).join('')}</div>`;
 }
-const label = name => { const k = kindOf(name); return k ? PARTS[k].short : name; };
+const label = name => { const k = kindOf(name); return k ? PARTS[k].short + (/\s[A-F]$/.exec(name)?.[0] || '') : name; }; // Full body A -> Full A
 const sysStrip = (s, where) => strip(Object.fromEntries(s.plan.map(([d, k]) => [d, PARTS[k].short])), s.cycle, where);
 const DRAG = '<p class="small">Plakaları sürükleyip günlerini değiştirebilirsin.</p>';
 
@@ -326,7 +326,7 @@ function madeView() {
   $('dlg').innerHTML = `<header><h2>${s ? `${s.name}, en iyi hâli` : 'Programın hazır'}</h2><b class="big">${r.total}<small>/100</small></b></header><div class="body made">
     <p class="lead1">Haftada ${sets} set. Daha fazlası puana neredeyse hiç katmıyor, yalnızca yorar.</p>${tip ? `<p>${tip}</p>` : ''}<p><b>Sevmediğin harekete dokun, değiştir.</b></p>
     ${p.sessions.map((x, si) => { const t = x.items.reduce((a, i) => a + i.sets, 0);
-      return `<h3>${esc(x.name)} <small>${when(x, L)}, ${t} set, yaklaşık ${Math.round((t * 3.6 + 5) / 5) * 5} dk</small></h3>${x.items.map((it, i) => `<button class="mv" id="sw-${si}-${i}" data-swap="${si},${i}"><span>${EX[it.ex].name}<small>${leads(EX[it.ex])}</small></span><em>${it.sets} × ${fmtReps(it.reps)}</em>${SWAP}</button>`).join('')}`; }).join('')}
+      return `<h3>${esc(x.name)} <small>${when(x, L)}, ${t} set, yaklaşık ${minutesOf(x)} dk</small></h3>${x.items.map((it, i) => `<button class="mv" id="sw-${si}-${i}" data-swap="${si},${i}"><span>${EX[it.ex].name}<small>${leads(EX[it.ex])}</small></span><em>${it.sets} × ${fmtReps(it.reps)}</em>${SWAP}</button>`).join('')}`; }).join('')}
     <p class="after">Her seti 1 tekrar kala bitir, setler arası 3 dakika dinlen. Bütün setlerde 8 tekrara ulaşınca ağırlığı artır.</p>
     </div><footer>${D.preview ? `<button data-cancel>${D.fast ? 'Başka seç' : 'Vazgeç'}</button>` : '<button data-again>Cevapları değiştir</button>'}<button class="main" id="done" data-close>Kullan</button></footer>`;
 }
@@ -389,7 +389,7 @@ addEventListener('popstate', () => {
 });
 $('dlg').addEventListener('cancel', e => { e.preventDefault(); if (history.state?.dlg) history.back(); else $('dlg').close(); });
 $('dlg').addEventListener('close', () => {
-  const { i, dirty, had, score, built } = D; D = null; $('dlg').innerHTML = ''; document.documentElement.classList.remove('modal');
+  const { i, dirty, had, score, built, sample } = D; D = null; if (dirty && had && built) began(score); if (sample) S.start = null; $('dlg').innerHTML = ''; document.documentElement.classList.remove('modal');
   if (dirty) S.mus = S.cat = null;
   render();
   if (dirty) { // ilk kez elle girilen program tamamlanınca doğrudan puanı göster
@@ -432,7 +432,7 @@ $('dlg').addEventListener('click', e => {
   else if ('cancel' in d && D.fast) unpick();
   else if ('cancel' in d) { if (D.dirty) { S.undo.pop(); Object.assign(S, D.before); D.dirty = false; save(); } closeDialog(); }
   else if ('fill' in d) { D.a.sys = D.sys; go('ask'); }
-  else if ('use' in d) { const t = $('text').value; if (!t.trim() && S.text) { closeDialog(); return DO.clear(); } if (t !== S.text) { remember(D.before); S.text = t; S.empty = []; D.dirty = true; } closeDialog(); }
+  else if ('use' in d) { const t = $('text').value; if (!t.trim() && S.text) { closeDialog(); return DO.clear(); } if (t !== S.text) { remember(D.before); S.text = t; S.empty = []; D.dirty = D.sample = true; } closeDialog(); }
   else if (d.opt) { answer(...d.opt.split(',')); redraw(); }
   else if ('build' in d) build();
   else if ('again' in d) { D.view = 'ask'; D.trail = D.ownFill ? ['own'] : []; dialog(); $('build').focus({ preventScroll: true }); }
@@ -496,15 +496,19 @@ function render() {
     el.querySelector('.own')?.remove(); if (![...el.options].some(o => o.value === val)) el.insertAdjacentHTML('afterbegin', `<option class="own" value="${val}">${v == null ? 'Karışık' : k === 'reps' ? val : k === 'rir' ? (v < 0 ? 'Tükeniş ötesi' : `${num(v)} tekrar kala`) : fmtRest(v)}</option>`);
     el.value = val; $(`${HABITS[k]}-n`).textContent = h.full ? (h.same == null ? 'Hareketlerinde farklı yazıyor. Değiştirirsen hepsi aynı olur.' : '') : h.said ? `${h.said} harekette ayrıca yazıyor, onlar değişmez.` : ''; }
   const bad = S.prog.sessions.flatMap(s => s.items).filter(i => !i.ex).length, notes = [...S.prog.notes, ...(bad ? [`${bad} hareketi tanımadım. Program sekmesinde üstüne dokunup hangisi olduğunu seç.`] : [])];
+  $('guest').hidden = !S.guest; if (S.guest) $('guest').innerHTML = `<h2>Seninle paylaşılan program: ${S.res.total}/100</h2><p>${S.guest.from && S.guest.from < S.res.total ? `Puanı ${S.guest.from} iken ${S.res.total} olmuş. ` : ''}${S.guest.mine ? 'Kendi programın duruyor, kaybolmadı.' : 'Seninki kaç puan alır?'}</p><div class="opts"><button class="main" data-do="mine">${S.guest.mine ? 'Kendi programıma dön' : 'Benim programım kaç puan?'}</button><button data-do="take">Bu programı kullan</button></div>`;
   $('notice').innerHTML = (S.prog.ask ? `<div class="say"><p><b>Bu antrenmanı ne sıklıkta yapıyorsun?</b> Gün yazmadığın için haftada ${S.prog.sessions[0].days.length} saydım.</p><div class="opts"><button data-ask="Pazartesi">Haftada 1</button><button data-ask="Pazartesi, Perşembe">Haftada 2</button><button data-ask="Pazartesi, Çarşamba, Cuma">Haftada 3</button><button data-ask="Gün aşırı">Gün aşırı</button></div></div>` : '')
     + (notes.length ? `<div class="say notes">${notes.map(n => `<p>${esc(n)}</p>`).join('')}</div>` : '');
   muscles(); planList(); show(S.tab);
   if (focus) $(focus)?.focus({ preventScroll: true });
 }
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({ tab: S.tab, text: S.text, empty: S.empty, cyc: S.cyc, sets: S.sets, ans: S.ans, reps: S.reps, rir: S.rir, rest: S.rest, recovery: S.recovery, focus: S.focus, keep: S.keep })); } catch {}
+  try { localStorage.setItem(KEY, JSON.stringify({ tab: S.tab, text: S.text, empty: S.empty, cyc: S.cyc, sets: S.sets, ans: S.ans, reps: S.reps, rir: S.rir, rest: S.rest, recovery: S.recovery, focus: S.focus, keep: S.keep, start: S.start, guest: S.guest })); } catch {}
 }
-const snap = () => ({ text: S.text, empty: S.empty, cyc: S.cyc });
+const snap = () => ({ text: S.text, empty: S.empty, cyc: S.cyc, start: S.start });
+/* Uygulamanın önerisiyle değişmeden önceki ilk puan: puan kartında ve bağlantıda "62 → 91" diye görünür */
+const began = was => { if (S.start == null && was) S.start = was; };
+const rose = () => S.start != null && S.res.total > S.start ? S.start : null;
 function remember(x) { S.undo.push(x); if (S.undo.length > 50) S.undo.shift(); }
 function setText(t) {
   if (t === S.text) return;
@@ -521,6 +525,7 @@ function commit(p) {
   S.empty = p.sessions.filter(s => !s.items.length).map(s => ({ name: s.name, days: s.days, items: [] }));
   return full.length ? serialize({ ...p, sessions: full }) : '';
 }
+const PLAIN = () => ({ reps: [8, 12], rir: 1, rest: 120, recovery: 1, focus: [], keep: [] }); // varsayılan ayarlar
 const freeDay = (used, L) => Math.max(0, Array.from({ length: L }, (_, i) => i).findIndex(i => !used.includes(i)));
 function change(fn) { const p = work(), was = snap(); fn(p); const t = commit(p); if (t !== S.text) { remember(was); S.text = t; } render(); }
 
@@ -534,9 +539,12 @@ let timer;
 const pickDays = v => { S.sysDays = v === '' ? 0 : v === '0' ? 'x' : +v; };
 const DO = {
   enter: () => openDialog(0, 'own'), days: () => openDialog(0, 'own'), systems: () => openDialog(0, 'sys'), ask: () => openDialog(0, 'ask'), paste: () => openDialog(0, 'paste'),
-  demo: () => { setText(systemText(SYSTEMS.find(s => s.id === 'ul2'))); show('puan', true); toast('Örnek: Upper / Lower ×2. Kendi programın için geri al.'); },
+  demo: () => { setText(systemText(SYSTEMS.find(s => s.id === 'ul2'))); S.start = null; show('puan', true); toast('Örnek: Upper / Lower ×2. Kendi programın için geri al.'); },
   undo: () => { if (!S.undo.length) return; const t = S.tab; Object.assign(S, S.undo.pop()); S.mus = S.cat = null; render(); show(t); $('toast').classList.remove('on'); },
-  clear: () => { remember(snap()); S.text = ''; S.empty = []; S.cyc = 7; render(); show('program', true); toast('Program silindi.'); },
+  clear: () => { remember(snap()); S.text = ''; S.empty = []; S.cyc = 7; S.start = null; render(); show('program', true); toast('Program silindi.'); },
+  mine: () => { const m = S.guest?.mine; S.guest = null; S.undo = []; S.mus = S.cat = null;
+    if (m) { Object.assign(S, m); render(); show('puan', true); } else { Object.assign(S, { text: '', empty: [], cyc: 7, start: null, ...PLAIN() }); render(); show('program', true); openDialog(0, 'own'); } },
+  take: () => { if (S.guest?.mine) remember({ ...S.guest.mine }); S.guest = null; render(); show('program', true); toast('Bu program artık senin.'); },
   add: () => { const p = work(), name = `Antrenman ${p.sessions.length + 1}`;
     S.empty = [...S.empty, { name, days: [freeDay(p.sessions.flatMap(s => s.days), p.cycle)], items: [] }]; render();
     openDialog(work().sessions.findIndex(s => !s.items.length && s.name === name)); },
@@ -559,6 +567,7 @@ async function encodeShare() {
   if (S.rest !== 120) obj.rs = S.rest;
   if (S.focus.length) obj.f = S.focus;
   if (S.keep.length) obj.k = S.keep;
+  if (rose()) obj.b = S.start;
   const raw = new TextEncoder().encode(JSON.stringify(obj));
   try { const z = await packBytes(raw, 'in'); if (z && z.length < raw.length) return 'z.' + toB64(z); } catch {}
   return 'u.' + toB64(raw);
@@ -613,10 +622,16 @@ async function buildScoreCard() {
   // Büyük puan + değerlendirme
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#f2f3f4'; ctx.font = `700 216px ${DISP}`;
-  const scoreStr = String(r.total), sw = ctx.measureText(scoreStr).width;
-  ctx.fillText(scoreStr, 70, 360);
+  const from = rose(), scoreStr = String(r.total); let x0 = 70;
+  if (from != null) { // önceki puan küçük ve soluk, ok, yeni puan
+    ctx.fillStyle = '#8a919b'; ctx.font = `700 130px ${DISP}`; ctx.fillText(String(from), x0, 360); x0 += ctx.measureText(String(from)).width + 34;
+    ctx.strokeStyle = '#8a919b'; ctx.lineWidth = 12; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(x0, 316); ctx.lineTo(x0 + 84, 316); ctx.moveTo(x0 + 54, 286); ctx.lineTo(x0 + 84, 316); ctx.lineTo(x0 + 54, 346); ctx.stroke(); x0 += 122;
+    ctx.fillStyle = '#f2f3f4'; ctx.font = `700 216px ${DISP}`;
+  }
+  const sw = ctx.measureText(scoreStr).width;
+  ctx.fillText(scoreStr, x0, 360);
   ctx.fillStyle = '#6b727c'; ctx.font = `700 66px ${DISP}`;
-  ctx.fillText('/100', 70 + sw + 10, 360);
+  ctx.fillText('/100', x0 + sw + 10, 360);
 
   let vSize = 54; ctx.font = `700 ${vSize}px ${DISP}`;
   while (ctx.measureText(vText).width > W - 144 && vSize > 34) { vSize -= 2; ctx.font = `700 ${vSize}px ${DISP}`; }
@@ -693,30 +708,32 @@ async function buildScoreCard() {
   }
 
   // Alt bilgi
-  ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#6b727c'; ctx.font = `500 25px ${BODY}`;
-  ctx.textAlign = 'left'; ctx.fillText('mustafacetinkaya38.github.io/optraining', 72, H - 64);
-  ctx.textAlign = 'right'; ctx.font = `600 25px ${BODY}`; ctx.fillText(`v${VERSION}`, W - 72, H - 64);
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillStyle = '#f2f3f4'; ctx.font = `700 38px ${DISP}`; ctx.fillText('Seninki kaç?', 72, H - 62);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#b6bcc4'; ctx.font = `500 25px ${BODY}`; ctx.fillText('mustafacetinkaya38.github.io/optraining', W - 72, H - 64);
 
   return new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/png'));
 }
+const shareUrl = async () => `${location.href.split(/[?#]/)[0]}?p=${await encodeShare()}#puan`;
+const boast = () => `Antrenman programım 100 üzerinden ${rose() != null ? `${rose()} → ` : ''}${S.res.total} puan aldı. Seninki kaç?`;
+const touchy = () => matchMedia('(pointer:coarse)').matches;
 $('share').addEventListener('click', async e => {
-  const b = e.target; if (!S.text.trim()) return;
+  const b = e.target; if (!S.res?.sets) return;
   try {
-    const code = await encodeShare(), url = `${location.href.split(/[?#]/)[0]}?p=${code}#puan`;
-    if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(url); b.textContent = 'Bağlantı kopyalandı'; }
-    else if (navigator.share) { await navigator.share({ title: `Optraining puanım: ${S.res.total}/100`, url }); b.textContent = 'Paylaşıldı'; }
+    const url = await shareUrl();
+    if (touchy() && navigator.share) { try { await navigator.share({ text: boast(), url }); } catch (err) { if (err?.name !== 'AbortError') throw err; } }
+    else if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(`${boast()} ${url}`); b.textContent = 'Bağlantı kopyalandı'; }
     else prompt('Paylaşım bağlantısı:', url);
-  } catch { b.textContent = 'Kopyalanamadı'; }
-  setTimeout(() => { b.textContent = 'Bağlantıyı kopyala'; }, 1800);
+  } catch { b.textContent = 'Paylaşılamadı'; }
+  setTimeout(() => { b.textContent = 'Puanımı paylaş'; }, 1800);
 });
 $('card').addEventListener('click', async e => {
   const b = e.target; if (!S.res?.sets) return;
   b.disabled = true; b.textContent = 'Hazırlanıyor...';
   try {
-    const blob = await buildScoreCard(), name = `optraining-puan-${S.res.total}.png`;
+    const url = await shareUrl(), blob = await buildScoreCard(), name = `optraining-puan-${S.res.total}.png`;
     const file = new File([blob], name, { type: 'image/png' });
-    if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: `Optraining puanım: ${S.res.total}/100` }); b.textContent = 'Paylaşıldı'; }
+    if (touchy() && navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file], text: `${boast()} ${url}` }); b.textContent = 'Paylaşıldı'; }
       catch (err) { if (err?.name !== 'AbortError') saveBlob(blob, name); b.textContent = 'Puan kartı indir'; }
     } else {
       saveBlob(blob, name); b.textContent = 'İndirildi';
@@ -742,7 +759,7 @@ $('drec').addEventListener('change', e => {
   toast(`${S.res.total === was ? 'Puan aynı.' : `Puan ${was} yerine ${S.res.total}.`} ${t.length ? `${n[0].toLocaleUpperCase('tr') + n.slice(1)} bu setlerle toparlanamıyor, sana göre set sayısı Puan sekmesinde.` : 'Bütün kasların bu setlerle toparlanıyor.'}`, null);
 });
 
-const apply = (p, ok) => { const was = S.res.total; S.mus = S.cat = null; S.empty = []; setText(serialize(p)); toast(`${ok} Puan ${was} yerine ${S.res.total}.`); };
+const apply = (p, ok) => { const was = S.res.total; S.mus = S.cat = null; S.empty = []; const t = serialize(p); if (t !== S.text) { remember(snap()); began(was); S.text = t; render(); } toast(`${ok} Puan ${was} yerine ${S.res.total}.`); };
 document.addEventListener('click', e => {
   const t = e.target.closest('button,.m'); if (!t || $('dlg').contains(t)) return;
   const d = t.dataset;
@@ -761,7 +778,7 @@ document.addEventListener('click', e => {
   else if (d.open) openDialog(+d.open, work().sessions[+d.open].items.length ? 'list' : 'pick');
   else if ('sysdays' in d) { pickDays(d.sysdays); systems(); $(t.id).focus({ preventScroll: true }); }
   else if (d.sys) openDialog(0, 'one', null, d.sys);
-  else if (d.preset) { S.empty = []; setText(PRESETS.find(p => p.id === d.preset).text); show('puan', true); toast('Örnek yüklendi.'); }
+  else if (d.preset) { S.empty = []; setText(PRESETS.find(p => p.id === d.preset).text); S.start = null; show('puan', true); toast('Örnek yüklendi.'); }
   else if (d.more) openDialog(Math.max(0, work().sessions.findIndex(s => nameMuscles(s).includes(d.more))), 'pick', d.more);
 });
 
@@ -812,8 +829,9 @@ if (shared) {
   render();
   decodeShare(shared).then(obj => {
     if (!obj) return;
-    const had = Boolean(S.text.trim());
-    if (had) remember({ ...snap(), reps: S.reps, rir: S.rir, rest: S.rest, recovery: S.recovery, focus: [...S.focus], keep: [...S.keep] });
+    const own = S.guest ? S.guest.mine : S.text.trim() || S.empty.length ? { ...snap(), reps: S.reps, rir: S.rir, rest: S.rest, recovery: S.recovery, focus: [...S.focus], keep: [...S.keep] } : null;
+    if (!S.guest && obj.t === S.text) { S.tab = 'puan'; history.replaceState(history.state, '', location.pathname + '#puan'); return render(); } // kendi bağlantısı
+    S.guest = { mine: own, from: Number.isFinite(obj.b) && obj.b > 0 && obj.b < 100 ? Math.round(obj.b) : null }; S.start = null; // kendi programı kaydedilir, sayfa yenilense de kaybolmaz
     S.text = obj.t; S.empty = []; S.cyc = 7;
     S.recovery = typeof obj.rc === 'number' && [0.8, 1, 1.5].includes(obj.rc) ? obj.rc : 1;
     S.reps = Array.isArray(obj.rp) && obj.rp.length === 2 && obj.rp.every(x => typeof x === 'number' && x > 0 && x <= 100) ? obj.rp : [8, 12];
@@ -823,7 +841,6 @@ if (shared) {
     S.mus = S.cat = null; S.tab = 'puan';
     history.replaceState(history.state, '', location.pathname + '#puan');
     render();
-    toast(had ? 'Paylaşılan program açıldı. Kendi programın için geri al.' : 'Paylaşılan program açıldı.', had ? 'undo' : null);
   }).catch(() => {});
 } else {
   if (location.hash) S.tab = location.hash.slice(1);
