@@ -1,5 +1,11 @@
 # Optraining: modelin notları ve kaynakları
 
+## v5.5.3: "Öne al" metninin önceliği ve iki squat payı (19.12.2026)
+- **"Öne al" metni:** hareket hem seansın sonlarında hem aynı kasın başka bir hareketinden sonra geliyorsa artık yumuşak metin çıkar. 4 hareketli bir bacak gününde squat'tan sonra gelen leg extension hâlâ eski metni alıyordu.
+- **Reverse hack squat ve pistol squat** kalçaya 1 yerine 0,5 yazar, diğer squat'larla tutarlı olsun diye. İkisini de ölçen büyüme çalışması bulunmadı, tasarım tahmini.
+- **Bulgarian split squat, lunge, step up** kalçaya 1 yazmaya devam eder. Squat'tan daha çok büyüttüğünü gösteren çalışma bilinmiyor, tasarım tahmini.
+- **Açık konu, squat'ların kalça payı:** [Plotkin ve ark. 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10593473/) antrenmansız 34 kişide 9 haftada squat ile hip thrust'ın kalçayı benzer büyüttüğünü buldu. Tahminler hip thrust'tan yana ama belirsizlik büyük (özetten okundu). Uygulama squat'a 0,5, hip thrust'a 1 yazıyor, yani squat'ın payı düşük kalmış olabilir. Değişirse bütün programların puanı oynar, karar kullanıcının.
+
 ## v5.5.2: İkinci görüşün son düzeltmeleri (18.12.2026)
 - **"Öne al" metni ikiye ayrıldı.** Hareket seansın sonlarındaysa eski metin kalır. Yalnızca aynı kasın başka bir hareketinden sonra geldiği için yakalandıysa (squat'tan sonra leg extension gibi) "sorun bu harekette" denmez, yorgunluktan olabileceği ve arkaya geçen hareketin ağırlığının biraz düşebileceği yazar. "Değiştir" önerilmez: yerine gelen hareket de aynı yorgunlukla yapılır.
 - **"Hiç çalışmıyor" altındaki kasın kutusu** artık siyah yanmaz. Yalnızca bölgesel pay alan kasın (2 set russian twist'in karna yazdığı 1 set gibi) sayısı boş kutuda görünür.

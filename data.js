@@ -267,7 +267,7 @@ revsquat|Cable reverse squat|hipflex:1|7.5|1|cable reverse squat|
 seatlift|Seated leg lift|hipflex:1|6|1|psoas march,standing knee raise,oturarak bacak kaldirma|
 
 slegext|Single leg extension|quads:1|10|1|tek bacak leg extension,unilateral leg extension|
-revhack|Reverse hack squat|quads:1,glutes:1,adds:.5|8.5|1.25|ters hack squat|
+revhack|Reverse hack squat|quads:1,glutes:.5,adds:.5|8.5|1.25|ters hack squat|
 vlegpress|Vertical leg press|quads:1,glutes:.5,adds:.5|8|1.2|dikey leg press|
 smithsplit|Smith machine split squat|quads:1,glutes:1,adds:.5|8|1.2|smith split squat,smith bulgarian split squat,smith machine bulgarian split squat,smith lunge,smith machine lunge|
 rlunge|Reverse lunge|quads:1,glutes:1,adds:.5|6|1.3|geri lunge,geriye adimlama,deficit reverse lunge|Denge, hedef kasın aktivasyonunu sınırlar|legpress
@@ -278,7 +278,7 @@ boxsq|Box squat|quads:1,glutes:.5,adds:.5,erector:.5|5.5|1.5|kutuya squat|Çok y
 zercher|Zercher squat|quads:1,glutes:.5,adds:.5,erector:.5|5|1.5|zercher|Tutuş ve sırt, bacaktan önce yorulabilir|hack
 sumosq|Sumo squat|quads:1,glutes:.5,adds:1|6.5|1.3|plie squat,wide stance squat,dumbbell sumo squat||legpress
 spanish|Spanish squat|quads:1,glutes:.5|6.5|1.05|ispanyol squat|
-pistol|Pistol squat|quads:1,glutes:1,adds:.5|5|1.2|single leg squat,tek bacak squat|Denge sınırlayıcı olabilir|legpress
+pistol|Pistol squat|quads:1,glutes:.5,adds:.5|5|1.2|single leg squat,tek bacak squat|Denge sınırlayıcı olabilir|legpress
 wallsit|Wall sit|quads:1|4|1|duvarda oturma,duvar squat|Eklem hareketi yok, yüklenmesi zor|legext
 
 sslcurl|Single leg curl|hams:1|9.5|1|tek bacak leg curl,single leg seated leg curl,single leg lying leg curl|
