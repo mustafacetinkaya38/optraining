@@ -51,7 +51,7 @@ flapf|Frontal flap|lats:1|10|1|frontal flap,flap,lat flap,cuff pull down,lateral
 flaps|Sagittal flap|lats:1,rdelt:1|10|1|sagittal flap,on flap,front flap,cuff pull over|
 pullup|Pull up|lats:1,biceps:.5,uback:.5|8|1.1|pull up,pull ups,barfiks,weighted pull up,agirlikli barfiks,muscle up|
 apullup|Destekli barfiks|lats:1,biceps:.5,uback:.5|8|1|assisted pull up,machine assisted pull up,assisted pull up machine,destekli barfiks,yardimli barfiks,makinede barfiks|
-chinup|Chin up|lats:1,biceps:1,uback:.5|7.5|1.1|chin up,chin ups,ters barfiks,weighted chin up|
+chinup|Chin up|lats:1,biceps:1,uback:.5,rdelt:.5|7.5|1.1|chin up,chin ups,ters barfiks,weighted chin up|
 pullover|Cable pullover|lats:1,rdelt:.5|6.5|1|pull over,cable pull over,straight arm pull down,lat prayer,duz kol cekis,rope pull over|Ayakta yapılınca yüklenebilirlik düşer, baş üstünde kanadın kaldıracı zayıf|flaps
 spullover|Seated pullover|lats:1,rdelt:.5|9|1|seated pull over,seated cable pull over,machine pull over,makine pull over,top half pull over,incline bench pull over|
 csrow|Chest supported row (geniş tutuş)|uback:1,lats:.5,rdelt:1,biceps:.5|9.5|1|chest supported row,bench supported row,chest supported t bar row,gogus destekli row,machine row,makine row,seated machine row,chest supported machine row,hammer row,iso row,seal row,wide grip machine row,wide grip chest supported row,wide grip row,genis tutus row,genis tutus machine row|
@@ -404,7 +404,7 @@ Calf raise 4x15` },
 ];
 
 /* Kanat hareketlerinin düzlemi: frontal (omuz adduksiyonu) ve sagittal (omuz ekstansiyonu). İkisi birlikte farklı lifleri hedefler.
-   Ekranda alt kanat (frontal) ve üst kanat (sagittal) diye görünür; toparlanma ve puan için tek kastır */
+   Ekranda Kanat (frontal) ve Kanat (sagittal) diye görünür; toparlanma ve puan için tek kastır */
 const LAT_PLANE = Object.fromEntries([
   ...['pulldown', 'mpulldown', 'flapf', 'pullup', 'apullup'].map(id => [id, 'frontal']),
   ...['cgpulldown', 'sapulldown', 'flaps', 'chinup', 'pullover', 'spullover', 'csrown', 'sarow', 'cablerow', 'tbarn', 'meadows', 'bbrown', 'dbrow', 'highrow'].map(id => [id, 'sagittal']),

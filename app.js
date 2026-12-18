@@ -9,9 +9,9 @@ const low = s => s.toLocaleLowerCase(LOC);
 const SHORT = [$t`Pt`, $t`Sa`, $t`Ça`, $t`Pe`, $t`Cu`, $t`Ct`, $t`Pz`];
 const dayShort = (i, L) => L === 7 ? SHORT[i] : `${i + 1}`;
 const STATE = { over: $t`Sınırını aşan`, low: $t`Yetersiz`, none: $t`Hiç çalışmıyor`, good: $t`İyi durumda`, kept: $t`Korumada`, aux: $t`Puana katılmayanlar` };
-const PLANE = { frontal: $t`Alt kanat (frontal)`, sagittal: $t`Üst kanat (sagittal)` }; // haritada iki parça, listede ve puanda tek Kanat
+const PLANE = { frontal: $t`Kanat (frontal)`, sagittal: $t`Kanat (sagittal)` }; // haritada iki düzlemi gösteren iki parça, listede ve puanda tek Kanat
 const KEY = 'optraining';
-const VERSION = '5.3'; // her yayında artır
+const VERSION = '5.3.1'; // her yayında artır
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -93,7 +93,7 @@ function muscles() {
   $('week').style.setProperty('--n', cells.length); $('week').classList.toggle('tight', cells.length > 8);
   $('week').innerHTML = `<div class="wk head"><span></span>${cells.map(i => `<span class="${i && i % L === 0 ? 'turn' : ''}">${dayShort(i % L, L)}</span>`).join('')}</div>` + GROUPS.map(([g, note]) => { const ks = all.filter(k => group(k) === g);
     return ks.length ? `<h2 class="grp ${g}">${STATE[g]} <span>${ks.length}</span></h2>${note ? `<p class="sub">${note}</p>` : ''}${ks.map(k => { const m = r.mus[k];
-      return `<button class="wk" id="w-${k}" data-m="${k}" aria-expanded="${k === sel}"><span>${MUSCLES[k].name}${S.focus.includes(k) ? $t`<small>öncelikli</small>` : ''}${k === 'lats' && g !== 'kept' && latMissing(m) ? $t`<small class="one">tek düzlem</small>` : ''}</span>${cells.map(i => { const d = m.days[i % L];
+      return `<button class="wk" id="w-${k}" data-m="${k}" aria-expanded="${k === sel}"><span>${MUSCLES[k].name}${S.focus.includes(k) ? $t`<small>öncelikli</small>` : ''}${k === 'lats' && g !== 'kept' && latMissing(m) ? $t`<small class="one">tek düzlem</small>` : k === 'lats' && g !== 'kept' && latAided(m) ? $t`<small class="one">yalnız yardımcı</small>` : ''}</span>${cells.map(i => { const d = m.days[i % L];
         return `<i class="${d.sets >= (k === 'fdelt' ? .5 : 1) ? 'hit' : m.cover[i % L] ? 'on' : ''}">${d.sets ? num(d.sets) : ''}</i>`; }).join('')}</button>${k === sel ? detail(k) : ''}`; }).join('')}` : ''; }).join('');
 }
 function detail(k) { // seçili kasın hemen altında açılır
@@ -101,7 +101,7 @@ function detail(k) { // seçili kasın hemen altında açılır
   const from = Object.entries(m.from).sort((a, b) => b[1] - a[1]).map(([e, s]) => `${EX[e].name} (${num(s)})`).join(', ');
   S.tips = {}; const tips = S.focus.includes(k) ? S.tips[k] = focusCheck(S.prog, { ...fb(), gear: place() }, k) : [];
   const kept = !S.keep.includes(k) ? '' : !m.freq ? $t`Puanını etkilemiyor. Ama hiç çalıştırmazsan zamanla küçülür, korumak için haftada 3 set yeter.` : m.held ? $t`Haftada ${num(m.weekly)} setle korunuyor.${m.weekly > 6 ? $t` Bu kadarı gerekmez, azaltıp payı öncelikli kasına ayırabilirsin.` : ''}` : m.weekly < 3 ? $t`Haftada ${num(m.weekly)} set korumaya tam yetmeyebilir. Puanını etkilemez ama küçülsün istemiyorsan 3 sete tamamla.` : $t`Puanını etkilemiyor ama korumaya tam yetmeyebilir. Boş günler uzun ya da setler tükenişten uzak: 1 set ekle ya da setleri tükenişe daha yakın bitir.`;
-  const plane = k === 'lats' && m.freq && m.planes?.length ? (m.planes.length === 2 ? $t`Kanadı hem frontal (pulldown / frontal flap) hem sagittal (dar tutuş row / sagittal flap) düzlemde çalışıyorsun.` : $t`Yalnızca ${m.planes[0]} düzlemde çalışıyorsun. Aynı toplam setle yanına ${m.planes[0] === 'frontal' ? $t`dar tutuş row ya da sagittal flap` : $t`pulldown ya da frontal flap`} eklemek kanadın farklı bölgelerini de hedefler.`) : '';
+  const plane = k === 'lats' && m.freq && m.planes?.length ? (m.planes.length === 2 ? $t`Kanadı hem frontal (pulldown / frontal flap) hem sagittal (dar tutuş row / sagittal flap) düzlemde çalışıyorsun.` : $t`Yalnızca ${m.planes[0]} düzlemde çalışıyorsun. ${planeTip(latMissing(m), place())}`) : k === 'lats' && latAided(m) ? $t`Kanat yalnızca geniş tutuş row'lardan yardımcı pay alıyor, kendi hareketi yok.` : '';
   const split = k === 'lats' && m.freq ? latSets(m) : null, part = (cls, t, n) => `<li class="${cls}"><span>${t}</span><b>${$t`${num(n)} set`}</b></li>`;
   const planes = !split ? '' : $t`<p class="small">Haftalık kanat setlerinin dağılımı:</p>` + `<ul class="planes">${['sagittal', 'frontal'].map(x => part(S.keep.includes(k) ? '' : partState(m, x), PLANE[x], split[x])).join('')}${split.rest ? part('', $t`Geniş tutuş row'lardan, düzlemi ayrılmadı`, split.rest) : ''}</ul>`;
   return `<div class="detail" id="detail"><p>${!m.freq ? (m.weekly ? $t`Yalnızca yardımcı olarak çalışıyor, seans başına 1 tam set bile almıyor.` : $t`Programda bu kası çalıştıran hareket yok.`) :

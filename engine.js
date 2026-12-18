@@ -809,6 +809,7 @@ function focusCheck(program, fallback, k) {
   }
 
   if (EX[used[0]].fit >= 8) put(true, $t`Doğrudan çalıştıran iyi bir hareketin var: ${EX[used[0]].name}.`);
+  else if (best === used[0]) put(true, $t`${EX[best].name}, çalıştığın yerde bu kas için önerebileceğim en iyi hareket.`); // hareketin yanına yine kendisi önerilmez
   else if (Object.entries(EX[used[0]].mus).some(([o, c]) => c === 1 && o !== k)) put(false, $t`${EX[used[0]].name} başka kasları da yoruyor. Yanına ${EX[best].name} gibi doğrudan bir hareket eklemek iyi olur.`, $t`${EX[best].name} ekle`, p => {
     p.sessions.forEach(s => { const i = s.items.findIndex(i => i.ex === used[0]); if (i >= 0) s.items.splice(i, 0, { ex: best, raw: '', sets: 1, reps: [5, 8], rir: null, rest: null }); });
     return analyze(p, fallback).mus[k].tired.length <= m.tired.length; });
@@ -816,7 +817,7 @@ function focusCheck(program, fallback, k) {
 
   if (k === 'lats' && m.planes) {
     if (m.planes.length === 2) put(true, $t`Kanadı hem frontal hem sagittal düzlemde çalışıyorsun.`);
-    else if (m.planes.length === 1) put(false, $t`Kanadı yalnızca ${m.planes[0]} düzlemde çalışıyorsun. Aynı toplam setle yanına ${m.planes[0] === 'frontal' ? $t`dar tutuş row ya da sagittal flap` : $t`pulldown ya da frontal flap`} eklemek farklı bölgeleri hedefler.`);
+    else if (m.planes.length === 1) put(false, $t`Kanadı yalnızca ${m.planes[0]} düzlemde çalışıyorsun. ${planeTip(otherPlane(m.planes[0]), fallback?.gear)}`);
   }
   /* sıra: öncelikli olmayan bir hareket bu kasın önüne geçmiş mi */
   const isFocus = i => focus.some(f => isMain(i.ex, f)), late = s => { const i = s.items.findIndex(i => isMain(i.ex, k)); return i > 0 && s.items.slice(0, i).some(x => EX[x.ex] && !EX[x.ex].neutral && !isFocus(x)); };
@@ -862,13 +863,15 @@ function alternate(program, opts) {
 
 /* sessions verilirse o sistemin antrenmanlarını ve günlerini olduğu gibi doldurur. Verilmezse:
    Gidilebilen günlere tüm vücut / üst / alt dağıtımlarını dener, her birini puanı en çok artıran seti ekleyerek süre dolana kadar doldurur, en iyisini verir */
-function buildPlan({ days = [0, 2, 4], cycle = 7, time = 60, gear = 'gym', focus = [], keep = [], recovery = 1, sessions = null, own = [], none = [], quick = false } = {}) { // quick: öneri kartı için, ince ayar aramasını atlar
+function buildPlan({ days = [0, 2, 4], cycle = 7, time = 60, gear = 'gym', focus = [], keep = [], recovery = 1, sessions = null, own = [], none = [], quick = false, mix = null } = {}) { // quick: öneri kartı için, ince ayar aramasını atlar
+  if (quick && mix === null) { const o = { days, cycle, time, gear, focus, keep, recovery, sessions, own, none, quick }, [a, b] = [false, true].map(mix => buildPlan({ ...o, mix })), raw = p => analyze(p, { focus, keep, recovery, none }).raw; return raw(b) > raw(a) ? b : a; } // arama atlandığı için kanadın iki düzlemli hâli de denenir, iyisi kalır
   if (!sessions && cycle === 7 && days.length === 7) { days = [0, 1]; cycle = 2; } // her gün antrenman: bir gün üst bir gün alt, böylece hiçbir kas üst üste çalışmaz
   const base = GEAR_PICKS[gear] || GEAR_PICKS.gym, picks = Object.fromEntries(Object.keys(base).map(k => { // own: kişinin zaten yaptığı iyi hareketler öne geçer
     const mine = own.filter(id => isMain(id, k) && EX[id].fit >= 7 && EX[id].fat <= 1.25 && canDo(id, gear)).sort((a, b) => EX[b].fit - EX[a].fit);
     return [k, sparing(mine.length ? [...new Set([...mine, ...base[k]])].slice(0, base[k].length) : base[k], none)]; }));
   const row = id => /row/i.test(EX[id].name); // üst sırt hareketi zaten row ise kanada önce yukarıdan çekiş ya da flap
   if (picks.uback.some(row) && row(picks.lats[0])) { const up = [...own, ...base.lats].find(id => isMain(id, 'lats') && EX[id].fit >= 7 && !row(id) && canDo(id, gear)); if (up) picks.lats = [...new Set([up, ...picks.lats])]; }
+  const sides = picks.lats.map(id => LAT_PLANE[id]); if (mix && sides.length > 1 && new Set(sides).size === 1) { const alt = [...own, ...base.lats, ...BEST.lats].find(id => isMain(id, 'lats') && EX[id].fit >= 7 && EX[id].fat <= 1.25 && LAT_PLANE[id] !== sides[0] && canDo(id, gear) && !none.some(k => EX[id].mus[k])); if (alt) picks.lats = [...picks.lats.slice(0, -1), alt]; } // ikinci kanat hareketi öbür düzlemden
   const cap = TIME_SETS[time] || 15, fb = { focus, keep, recovery, none };
   const rate = p => { const r = analyze(p, fb); return r.raw - 2 * r.keys.filter(k => r.mus[k].tired.length).length - r.keys.filter(k => r.mus[k].tight).length - .5 * p.sessions.length; }; // toparlanamayan kas ve gereksiz çeşit eksi yazar
   const item = (ex, sets) => ({ ex, raw: '', sets, reps: [5, 8], rir: null, rest: null });
@@ -989,14 +992,16 @@ function isoParts(session, exId, gear = 'gym') {
     if (!c) continue;
     const want = c === 1 ? Math.max(1, Math.round(it.sets)) : Math.max(1, Math.ceil(it.sets * c - .5)); // 2 set squat: 2 ön bacak, 1 kalça, 1 iç bacak
     if (c < 1 && SMALL.includes(k)) { lost.push(k); continue; }
-    const had = rest.filter(i => EX[i.ex] && isolates(i.ex, k)).sort((a, b) => EX[b.ex].fit - EX[a.ex].fit)[0]; // zaten izole hareketi varsa ona set ekle
+    const fits = k === 'lats' && LAT_PLANE[exId] === 'sagittal' ? id => id === 'flaps' : id => isolates(id, k); // sagittal kanat sagittal flap'e bölünür, düzlem kaybolmaz
+    const had = rest.filter(i => EX[i.ex] && fits(i.ex)).sort((a, b) => EX[b.ex].fit - EX[a.ex].fit)[0]; // zaten izole hareketi varsa ona set ekle
     if (had && it.sets * c <= .5) { lost.push(k); continue; } // kendi hareketi olan kasın yarım seti tam sete yuvarlanmaz
-    const spare = k === 'rdelt' && !aimsAt(e, k) ? rest.reduce((a, i) => a + i.sets * (EX[i.ex]?.mus[k] || 0), 0) : 0; // row'un arka omuz payı: seansın kalanı o kadar set veriyorsa yeni set yazılmaz, yetmiyorsa yalnızca eksiği yazılır
-    if (spare >= want) { lost.push(k); continue; }
-    const pick = had ? had.ex : EXERCISES.filter(x => isolates(x.id, k) && x.fit >= 5 && x.id !== exId && canDo(x.id, gear)).sort((a, b) => BEST[k]?.includes(b.id) - BEST[k]?.includes(a.id) || b.fit - a.fit)[0]?.id;
+    const give = a => a.reduce((n, i) => n + i.sets * (EX[i.ex]?.mus[k] || 0), 0), mine = k === 'rdelt' && !aimsAt(e, k), fresh = mine ? give(parts) : 0, spare = mine ? give(rest) + fresh : 0; // row'un arka omuz payı: seansın kalanı o kadar set veriyorsa yeni set yazılmaz, yetmiyorsa yalnızca eksiği yazılır
+    if (spare >= want) { if (fresh < it.sets * c) lost.push(k); continue; }
+    const pick = had ? had.ex : EXERCISES.filter(x => fits(x.id) && x.fit >= 5 && x.id !== exId && canDo(x.id, gear)).sort((a, b) => BEST[k]?.includes(b.id) - BEST[k]?.includes(a.id) || b.fit - a.fit)[0]?.id;
     if (pick) parts.push({ k, ex: pick, sets: Math.ceil(want - spare), add: !!had }); else lost.push(k);
   }
-  return parts.length > 1 && isMain(parts[0].ex, parts[0].k) && e.mus[parts[0].k] === 1 ? { parts, lost } : null;
+  if (lost.some(k => MUSCLES[k].w && aimsAt(e, k))) return null; // ana hedefin karşılığı yoksa bölünmez: evde row'un yerine kanatsız hareketler gelmesin
+  return parts.length > 1 && e.mus[parts[0].k] === 1 ? { parts, lost } : null;
 }
 function applyIso(session, exId, parts) {
   const at = session.items.findIndex(i => i.ex === exId), old = session.items[at], fresh = [];
@@ -1011,10 +1016,15 @@ function latSets(m) {
   const out = { frontal: 0, sagittal: 0, rest: 0 }; for (const [id, n] of Object.entries(m.from)) out[LAT_PLANE[id] || 'rest'] += n; return out;
 }
 const latMissing = m => m.freq && m.planes?.length === 1 ? otherPlane(m.planes[0]) : null; // çalışan kanadın hiç çalışmayan düzlemi
+const latAided = m => m.freq > 0 && m.planes?.length === 0; // yalnızca geniş tutuş row'ların yarım setleri var, iki düzlemde de kendi hareketi yok
+/* Eksik düzlem için yapılabilecek şey, çalışılan yere göre */
+const planeTip = (missing, gear) => missing === 'sagittal' ? gear === 'home' ? $t`Aynı toplam setle yanına dambıl row eklemek kanadın farklı bölgelerini de hedefler.` : $t`Aynı toplam setle yanına dar tutuş row ya da sagittal flap eklemek kanadın farklı bölgelerini de hedefler.`
+  : gear === 'home' ? $t`Dambıl ve sehpayla yapılacak iyi bir frontal kanat hareketi bilmiyorum. Barfiks demirin varsa geniş tutuş barfiks ekleyebilirsin.`
+  : gear === 'basic' ? $t`Aynı toplam setle yanına pulldown eklemek kanadın farklı bölgelerini de hedefler.` : $t`Aynı toplam setle yanına pulldown ya da frontal flap eklemek kanadın farklı bölgelerini de hedefler.`;
 /* Haritadaki parçanın durumu: eksik düzlem sarı, çalışan parça kasın kendi durumunda */
-const partState = (m, plane) => plane && plane === latMissing(m) ? 'low' : m.state;
+const partState = (m, plane) => plane && (plane === latMissing(m) || (latAided(m) && m.state === 'good')) ? 'low' : m.state;
 /* p programı q olunca hiç çalıştırılmaz hâle gelen düzlemler */
 const planesIn = p => new Set(p.sessions.filter(s => s.days.length).flatMap(s => s.items.map(i => LAT_PLANE[i.ex]).filter(Boolean)));
 const planesLost = (p, q) => { const left = planesIn(q); return [...planesIn(p)].filter(x => !left.has(x)); };
 
-if (typeof module !== 'undefined') module.exports = { BAR, latSets, latMissing, partState, planesLost, toLang, minutesOf, TIME_SETS, shiftDays, kindOf, systemOf, bestOfSystem, isoParts, applyIso, parse, parseSets, matchExercise, serialize, analyze, suggest, focusCheck, verdict, stimulus, ATROPHY, nearOf, topUp, swapIn, polish, refine, choices, worthOf, nearUp, easeOff, oftenOf, fasterSystems, fillSystem, buildPlan, DAYS_FOR, GEAR_PICKS, canDo, DAYS, CATS };
+if (typeof module !== 'undefined') module.exports = { BAR, latSets, latMissing, latAided, planeTip, partState, planesLost, toLang, minutesOf, TIME_SETS, shiftDays, kindOf, systemOf, bestOfSystem, isoParts, applyIso, parse, parseSets, matchExercise, serialize, analyze, suggest, focusCheck, verdict, stimulus, ATROPHY, nearOf, topUp, swapIn, polish, refine, choices, worthOf, nearUp, easeOff, oftenOf, fasterSystems, fillSystem, buildPlan, DAYS_FOR, GEAR_PICKS, canDo, DAYS, CATS };

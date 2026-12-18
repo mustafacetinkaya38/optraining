@@ -1,5 +1,15 @@
 # Optraining: modelin notları ve kaynakları
 
+## v5.3.1: İkinci inceleme düzeltmeleri (18.12.2026)
+- **Dengeli değiştirme** ana kasın karşılığı yoksa hiç önerilmez. Evde dambıl row kanatsız üç harekete, evde RDL arka bacaksız harekete bölünüyordu.
+- **Sagittal kanat** artık frontal flap'e değil sagittal flap'e bölünür. Arka omuz payı da ondan geldiği için ayrıca arka omuz hareketi eklenmez.
+- **Yalnızca geniş tutuş row** yapılıyorsa haritada iki kanat parçası da sarı, çünkü kanadın kendi hareketi yok. Listede "yalnız yardımcı" yazar. Puan değişmedi.
+- **Düzlem önerisi** çalışılan yere göre. Evde pulldown yerine, demiri olana geniş tutuş barfiks denir.
+- **Hızlı öneri kartı** kanadı tek ve iki düzlemli kurup puanı yüksek olanı gösterir. Tam aramada bu kural puanı düşürebildiği için uygulanmadı.
+- **Öncelikli kas listesi** bir hareketin yanına yine aynı hareketi önermez (evde dambıl row'da oluyordu).
+- **Chin up arka omza 0,5** yazar (tasarım tahmini): dar tutuş ve tek kol pulldown ile aynı baş üstü sagittal çekiş.
+- **Adlar "Kanat (frontal)" ve "Kanat (sagittal)" oldu.** Haritadaki iki parça anatomik üst ve alt kanat değil, iki hareket düzleminin şematik gösterimi. Önceki "alt / üst kanat" adlarının dayanağı yarımdı: "alt lifler, kolu yandan indirme" için destek var: [Ackland ve ark. 2008](https://pubmed.ncbi.nlm.nih.gov/18691376/) orta ve alt liflerin en etkili adduktörlerden olduğunu, [1995 tarihli EMG çalışması](https://pubmed.ncbi.nlm.nih.gov/7498076/) açık koldan adduksiyonda en alt liflerin öne çıktığını buldu. "Üst lifler, sagittal düzlem" için destek bulunamadı. [2014 tarihli EMG çalışması](https://pubmed.ncbi.nlm.nih.gov/24735642/) belirgin bir bölge ayrımı görmedi.
+
 ## v5.3: Sagittal kanatta arka omuz, evde bar hareketleri, alt ve üst kanat (18.12.2026)
 - **Arka omuz payları tasarım tahminidir.** Doğrudan ölçen bir çalışmaya dayanmıyor, kullanıcı kararı:
   - **Sagittal flap 1:** kol gövdenin yanına ve gerisine çekiliyor, arka omzun kaldıracı orada en yüksek. Row'lar gibi tam set yazar ama arka omuz hareketi sayılmaz (`aimsAt`).
@@ -8,7 +18,7 @@
 - **Temel ekipmanda** ilk kanat seçeneği tek kol pulldown yerine lat pulldown. Tek kol pulldown arka omza da pay yazınca program arama 3 gün 60 dakikada 91 yerine 88'de kalıyordu.
 - **Evde (dambıl ve sehpa):** pull up, chin up, dips, inverted row ve nordic curl artık önerilmiyor, çünkü bar, istasyon ya da ayak sabitleyici ister. Kişi kendisi yazarsa eskisi gibi puanlanır ve evde çalıştığı varsayımını bozmaz (`BAR`).
 - **Dengeli değiştirme:** row bölünürken seansın kalanı arka omza row kadar set veriyorsa arka omuz hareketi eklenmez, daha az veriyorsa yalnızca eksiği eklenir.
-- **Alt kanat (frontal) ve üst kanat (sagittal):** ayrı kas değil, gösterim. Toparlanma, puan ve kas listesi tek Kanat üzerinden; tek düzlemde çalışmanın eski puan kesintisi aynen duruyor. Haritada çalışmayan düzlem sarı, çalışan düzlem kanadın kendi renginde. Geniş tutuş row'un yarım seti iki düzleme de yazılmaz.
+- **Kanat (frontal) ve Kanat (sagittal)** (v5.3'te alt ve üst kanat adıyla): ayrı kas değil, gösterim. Toparlanma, puan ve kas listesi tek Kanat üzerinden; tek düzlemde çalışmanın eski puan kesintisi aynen duruyor. Haritada çalışmayan düzlem sarı, çalışan düzlem kanadın kendi renginde. Geniş tutuş row'un yarım seti iki düzleme de yazılmaz.
 - **Hareket değiştirme:** kanatta aynı düzlemdekiler üstte. Programın bütününde bir düzlem boş kalacaksa uyarı çıkar.
 
 ## v5.2: Arka omuz, öncelikli kas ve kanat düzlemleri (18.12.2026)

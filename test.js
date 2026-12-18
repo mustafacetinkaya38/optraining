@@ -544,7 +544,7 @@ test('dengeli değiştirmede kendi hareketi olan kasın yarım seti tam sete yuv
 
 test('sagittal kanat hareketleri arka omza pay yazar, sagittal flap arka omuz hareketi sayılmaz', () => {
   const share = id => D.EX[id].mus.rdelt || 0;
-  assert.deepEqual(['flaps', 'cgpulldown', 'sapulldown', 'pullover', 'spullover', 'pulldown', 'mpulldown', 'flapf'].map(share), [1, .5, .5, .5, .5, 0, 0, 0]);
+  assert.deepEqual(['flaps', 'cgpulldown', 'sapulldown', 'chinup', 'pullover', 'spullover', 'pulldown', 'mpulldown', 'flapf'].map(share), [1, .5, .5, .5, .5, .5, 0, 0, 0]);
   assert.ok(D.aimsAt(D.EX.flaps, 'lats') && !D.aimsAt(D.EX.flaps, 'rdelt'));
   for (const gear of ['gym', 'basic', 'home']) assert.ok(!E.choices({ name: 'Omuz', mus: ['sdelt', 'rdelt'] }, 'rdelt', { gear }).includes('flaps'), gear);
   assert.ok(E.choices({ name: 'Sırt', mus: ['lats', 'uback'] }, 'lats').includes('flaps'), 'arka omuz payı sagittal flap\'i sırt gününden düşürmez');
@@ -567,19 +567,19 @@ test('evde bar ve istasyon isteyen hareketler önerilmez, ama yazılınca aynen 
 test('row bölünürken arka omuz seti şişmez: kalan hareketler yetiyorsa eklenmez, yetmiyorsa eksiği eklenir', () => {
   const rear = (t, ex) => { const p = E.parse('Pazartesi: A\n' + t), x = E.isoParts(p.sessions[0], ex); return [x.parts.filter(q => q.k === 'rdelt').map(q => [q.ex, q.sets, q.add]), x.lost.includes('rdelt')]; };
   assert.deepEqual(rear('chest supported row 2x6', 'csrow'), [[['revpec', 2, false]], false]);
-  for (const ex of ['csrow', 'highrow']) { const name = D.EX[ex].name;
-    assert.deepEqual(rear(`${name} 2x6\nreverse pec deck 2x6`, ex), [[], true], ex + ' kendi hareketi var');
-    assert.deepEqual(rear(`${name} 2x6\nseated cable row 2x6`, ex), [[], true], ex + ' başka row var');
-    assert.deepEqual(rear(`${name} 2x6\nsagittal flap 2x6`, ex), [[], true], ex + ' sagittal flap var'); }
+  for (const ex of ['csrow', 'highrow']) { const name = D.EX[ex].name, less = ex === 'csrow'; // high row sagittal flap'e bölünür, arka omuz payı zaten ondan gelir: eksilen yok
+    assert.deepEqual(rear(`${name} 2x6\nreverse pec deck 2x6`, ex), [[], less], ex + ' kendi hareketi var');
+    assert.deepEqual(rear(`${name} 2x6\nseated cable row 2x6`, ex), [[], less], ex + ' başka row var');
+    assert.deepEqual(rear(`${name} 2x6\nsagittal flap 2x6`, ex), [[], less], ex + ' sagittal flap var'); }
   assert.deepEqual(rear('chest supported row 3x6\nreverse pec deck 2x6', 'csrow'), [[['revpec', 1, true]], false]);
   assert.deepEqual(rear('chest supported row 3x6\nseated pullover 2x6', 'csrow'), [[['revpec', 2, false]], false]);
   assert.deepEqual(rear('face pull 2x6\nseated cable row 2x6\nkelso shrug 2x6', 'cablerow')[0], []);
   for (const e of D.EXERCISES.filter(e => e.mus.rdelt && !D.aimsAt(e, 'rdelt'))) for (const n of [1, 2, 3]) for (const had of [0, 1, 2, 3]) { // bölündükten sonra arka omuz ne artar ne row'un verdiğinin altına iner
     const s = { items: [{ ex: e.id, sets: n }, ...(had ? [{ ex: 'revpec', sets: had }] : [])] }, sum = () => s.items.reduce((a, i) => a + i.sets * (D.EX[i.ex].mus.rdelt || 0), 0), give = n * e.mus.rdelt, before = sum(), x = E.isoParts(s, e.id); if (!x) continue;
-    E.applyIso(s, e.id, x.parts); assert.ok(sum() <= Math.ceil(before) && sum() >= Math.min(give, before) - .5, `${e.id} ${n}+${had}: ${before} > ${sum()}`); }
+    E.applyIso(s, e.id, x.parts); const flap = s.items.some(i => i.ex === 'flaps'); if (flap) assert.ok(!x.parts.some(q => q.k === 'rdelt'), e.id + ' hem sagittal flap hem arka omuz hareketi'); else assert.ok(sum() <= Math.ceil(before), `${e.id} ${n}+${had}`); assert.ok(sum() >= Math.min(give, before) - .5, `${e.id} ${n}+${had}: ${before} > ${sum()}`); }
 });
 
-test('alt ve üst kanat: yalnızca gösterim, eksik düzlem sarı, kaybolan düzlem bulunuyor', () => {
+test('kanadın iki düzlemi: yalnızca gösterim, eksik düzlem sarı, kaybolan düzlem bulunuyor', () => {
   const body = t => E.parse('RIR 1\nDinlenme 3 dk\nPazartesi, Çarşamba, Cuma: A\n' + t), lat = t => E.analyze(body(t)).mus.lats;
   const both = lat('frontal flap 1x6\nclose grip lat pulldown 1x6\nchest supported row 2x6'), up = lat('seated cable row 2x6'), low = lat('lat pulldown 2x6'), wide = lat('chest supported row 2x6'), none = lat('bench press 2x6');
   assert.deepEqual(E.latSets(both), { frontal: 3, sagittal: 3, rest: 3 }); assert.equal(Object.values(E.latSets(both)).reduce((a, b) => a + b), both.weekly);
@@ -595,4 +595,23 @@ test('alt ve üst kanat: yalnızca gösterim, eksik düzlem sarı, kaybolan düz
   const fig = new Function(require('fs').readFileSync(`${__dirname}/figure.js`, 'utf8') + '; return { FRONT, BACK, figure };')(), svg = fig.figure(fig.BACK, 'x');
   for (const x of ['frontal', 'sagittal']) assert.equal(svg.split(`data-m="lats" data-plane="${x}"`).length - 1, 2, x); assert.equal(svg.split('data-m="lats"').length - 1, 4);
   for (const [, k] of svg.matchAll(/data-m="([^"]+)"/g)) assert.ok(D.MUSCLES[k], k);
+});
+
+test('dengeli değiştirme ana kası ve kanadın düzlemini kaybettirmez', () => {
+  for (const gear of ['gym', 'basic', 'home']) for (const e of D.EXERCISES) for (const more of [[], [{ ex: 'flapf', sets: 1 }], [{ ex: 'flaps', sets: 1 }]]) { if (more.some(i => i.ex === e.id)) continue; const s = { items: [{ ex: e.id, sets: 2 }, ...more] }, x = E.isoParts(s, e.id, gear); if (!x) continue; const tag = gear + ' ' + e.id;
+    for (const k in e.mus) if (D.MUSCLES[k].w && D.aimsAt(e, k)) assert.ok(x.parts.some(q => q.k === k && D.aimsAt(D.EX[q.ex], k)), tag + ' ' + k);
+    const p = { sessions: [{ days: [0], items: [{ ex: e.id, sets: 2 }, ...more] }] }, q = { sessions: [{ days: [0], items: s.items }] }; E.applyIso(s, e.id, x.parts); assert.deepEqual(E.planesLost(p, q), [], tag); }
+  const iso = (ex, gear) => E.isoParts({ items: [{ ex, sets: 2 }] }, ex, gear);
+  for (const [ex, gear] of [['dbrow', 'home'], ['csrown', 'home'], ['rdl', 'home'], ['cablerow', 'basic'], ['chinup', 'basic'], ['flaps', 'gym'], ['spullover', 'gym']]) assert.equal(iso(ex, gear), null, gear + ' ' + ex);
+  for (const sets of [1, 2, 3]) for (const more of [[], [{ ex: 'flapf', sets: 1 }], [{ ex: 'revpec', sets: 2 }], [{ ex: 'cablerow', sets: 2 }]]) assert.equal(E.isoParts({ items: [{ ex: 'flaps', sets }, ...more] }, 'flaps', 'gym'), null, 'sagittal flap bölünmez');
+  assert.deepEqual(iso('highrow', 'gym').parts.map(x => [x.ex, x.sets]), [['flaps', 2], ['kelso', 1], ['escurl', 1]]); assert.equal(iso('pulldown', 'gym').parts[0].ex, 'flapf');
+});
+
+test('kanadın kendi hareketi yoksa harita iki düzlemi de çalışıyor göstermez, düzlem önerisi eldeki alete göre', () => {
+  const wide = E.analyze(E.parse('RIR 1\nDinlenme 3 dk\nPazartesi, Çarşamba, Cuma: A\nChest supported row 4x6')).mus.lats; assert.ok(wide.state === 'good' && E.latAided(wide));
+  assert.deepEqual(['frontal', 'sagittal', undefined].map(x => E.partState(wide, x)), ['low', 'low', 'good']); assert.equal(E.partState({ ...wide, state: 'over' }, 'frontal'), 'over', 'sınırını aşan kas kırmızı kalır');
+  assert.ok(!/pulldown|flap/.test(E.planeTip('frontal', 'home')) && !/flap/.test(E.planeTip('frontal', 'basic')) && /flap/.test(E.planeTip('frontal', 'gym')) && /dambıl/.test(E.planeTip('sagittal', 'home')));
+  const c = E.focusCheck(E.parse('Pazartesi, Perşembe: A\nDumbbell row 2x6'), { gear: 'home', focus: ['lats'] }, 'lats'); assert.ok(c.some(x => /frontal/.test(x.text)) && !c.some(x => /pulldown|flap/.test(x.text)), 'evde pulldown önerilmez');
+  for (const gear of ['gym', 'basic', 'home']) for (const k in E.GEAR_PICKS[gear]) for (const id of E.GEAR_PICKS[gear][k]) { const name = D.EX[id].name, t = E.focusCheck(E.parse(`Pazartesi, Perşembe: A\n${name} 2x6`), { gear, focus: [k] }, k); assert.ok(!t.some(x => x.btn && x.btn.startsWith(name)), `${gear} ${k}: ${name} yanına kendisi önerildi`); }
+  const both = E.analyze(E.buildPlan({ days: [0, 1, 3, 5], time: 75, quick: true })); assert.equal(both.mus.lats.planes.length, 2, 'hızlı öneride de iki düzlem');
 });
