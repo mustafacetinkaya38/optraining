@@ -1,5 +1,16 @@
 # Optraining: modelin notları ve kaynakları
 
+## v5.6: Göğüs iki ayrı kas olarak puanlanıyor (19.12.2026)
+- **`chest` artık "Orta-alt göğüs"** (sternokostal baş, ağırlık 0,8), **yeni `uchest` "Üst göğüs"** (klaviküler baş, ağırlık 0,6). İkisinin toparlanma süresi 1,2. Puanlanan kas sayısı 14'ten 15'e çıktı.
+- **Paylar:** eğimli itiş ve fly üst göğse 1, orta-alt göğse 0,5. Düz itiş ve fly orta-alt göğse 1, üst göğse 0,5. Aşağı açılı itiş, dips ve yukarıdan aşağı fly yalnızca orta-alt göğse 1. Landmine press üst göğse 0,5. Çapraz 0,5 paylar tasarım tahmini, ölçülmüş büyüme oranı değil.
+- **Ayrımın büyüme kanıtı:** [Chaves ve ark. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7449336), antrenmansız 47 erkek, haftada 1 gün, 8 hafta. Kas kalınlığı 30 kişide ölçüldü. Eğimli bench grubunda göğsün en üst ölçüm noktası (2. kaburga arası) düz bench'ten daha çok büyüdü, öbür iki noktada fark çıkmadı. Küçük ve kısa bir çalışma, özetten okundu. Ayrımı destekler, 0,5 payını kanıtlamaz.
+- **İzole sayılma:** öbür göğüs başına giden 0,5 pay bir hareketin izole sayılmasını bozmaz. Bir bileşik hareket izole parçalara ayrılırken bu 0,5 için üçüncü bir hareket eklenmez.
+- **Kurulan programlar** her göğüs başına doğrudan hareket koyar, çoğunlukla bir düz ve bir eğimli. 78 kurulumda puan ortalama 0,03 düştü: 37'si düştü, 27'si arttı. En büyük düşüşler haftada 3 günde: temel ekipman 60 dk 90,8 > 88,3 ve tam salon 75 dk 95,6 > 93,7. En büyük artış tam salon 60 dk 2 gün, 69,9 > 73,1.
+- **Eski kayıtlar:** eskiden "Göğüs" öncelikli ya da korumada seçildiyse ikisi birden seçili gelir. Listede zaten 3 kas varsa yalnızca orta-alt göğüs kalır. Eski paylaşım bağlantıları da aynı kurala uyar, yeni bağlantılar seçimin ayrı yapıldığını `h` ile belirtir.
+- **İki baş birden korumadaysa** antrenman başına birer set kalır. Yarım set korumaya yetmediği için bundan aza inilmiyor.
+- **Arama düzeltmeleri:** hiç doğrudan hareketi olmayan ya da geride kalan kas varsa ince ayar artık erken bitmez. Kanat tek düzlemde kaldıysa öbür düzlemden bir hareketle başlayan bir deneme daha yapılır.
+- **Kas haritasında** göğüs iki cinsiyette de çizimdeki lif çizgisinden ikiye ayrıldı, her parçaya ayrı dokunulur.
+
 ## v5.5.3: "Öne al" metninin önceliği ve iki squat payı (19.12.2026)
 - **"Öne al" metni:** hareket hem seansın sonlarında hem aynı kasın başka bir hareketinden sonra geliyorsa artık yumuşak metin çıkar. 4 hareketli bir bacak gününde squat'tan sonra gelen leg extension hâlâ eski metni alıyordu.
 - **Reverse hack squat ve pistol squat** kalçaya 1 yerine 0,5 yazar, diğer squat'larla tutarlı olsun diye. İkisini de ölçen büyüme çalışması bulunmadı, tasarım tahmini.

@@ -11,11 +11,14 @@ const dayShort = (i, L) => L === 7 ? SHORT[i] : `${i + 1}`;
 const STATE = { over: $t`Sınırını aşan`, low: $t`Yetersiz`, none: $t`Hiç çalışmıyor`, good: $t`İyi durumda`, kept: $t`Korumada`, aux: $t`Puana katılmayanlar` };
 const PLANE = { frontal: $t`Kanat (frontal)`, sagittal: $t`Kanat (sagittal)` }; // haritada iki düzlemi gösteren iki parça, listede ve puanda tek Kanat
 const KEY = 'optraining';
-const VERSION = '5.5.3'; // her yayında artır
+const VERSION = '5.6'; // her yayında artır
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
 const known = a => (Array.isArray(a) ? a : []).filter(k => BEST[k]).slice(0, 3);
+/* v5.6'dan önce göğüs tek kastı: o zaman seçilen göğüs iki başı birden anlatır. Yer yoksa (en çok 3 kas) olduğu gibi kalır */
+const bothHeads = a => a.includes('chest') && !a.includes('uchest') && a.length < 3 ? a.flatMap(k => k === 'chest' ? ['chest', 'uchest'] : [k]) : a;
+if (!saved.heads) for (const o of [saved, saved.guest?.mine]) if (o) { o.focus = bothHeads(known(o.focus)); o.keep = bothHeads(known(o.keep)); }
 if (saved.text && (saved.lang || 'tr') !== LANG) saved.text = toLang(saved.text);
 const S = { text: saved.text ?? '', empty: Array.isArray(saved.empty) ? saved.empty : [], cyc: saved.cyc || 7, sets: saved.sets || 2, ans: { days: [0, 2, 4], eod: false, time: 60, gear: 'gym', focus: [], sys: '', own: true, ...saved.ans }, reps: saved.reps || [8, 12], rir: saved.rir ?? 1, rest: saved.rest ?? 120, restIso: saved.restIso ?? null, recovery: saved.recovery === 1.3 ? 1.5 : saved.recovery ?? 1, recSaid: !!saved.recSaid || (saved.recovery ?? 1) !== 1, focus: known(saved.focus), keep: known(saved.keep), body: saved.body === 'kadin' ? 'kadin' : 'erkek', tab: saved.tab || 'program', sysDays: 0, undo: [], start: Number.isFinite(saved.start) ? saved.start : null, guest: saved.guest || null, cat: null, mus: null, prog: null, res: null, sug: [], fast: { list: [] }, puanDirty: true };
 /* Nerede çalıştığı söylenmediyse: bütün hareketleri evde yapılabiliyorsa ev, yoksa salon */
@@ -55,7 +58,7 @@ const ABOUT = {
   net: $t`Her antrenmanın kası büyütme etkisi toplanır, 2 günden uzun süren boşluklardaki kayıp çıkarılır. İlk set en değerlisidir, 6 set yaklaşık onun 2 katı etki verir. Frekans, set sayısı ve toparlanmayı birlikte ölçer (12 puan).`,
   rir: $t`Set tükenişe ne kadar yakın biterse kası o kadar büyütür. 1-2 tekrar kala bitirmek tam puan alır. Her seti tükenişe götürmek toparlanmayı uzatır, 5 tekrar kala bırakılan set ise aşağı yukarı yarım iş görür.`,
   fit: $t`Hareket sabit mi, hedef kası doğrudan çalıştırıyor mu, ağırlığı kolay artırılıyor mu. Sıklık ve set sayısından sonra geldiği için 8 puan.`,
-  full: $t`14 ana kas grubundan programda kaçı var ve en azından gelişecek kadar uyarı alıyor mu. Korumaya aldıkların sayılmaz.`,
+  full: $t`15 ana kas grubundan programda kaçı var ve en azından gelişecek kadar uyarı alıyor mu. Korumaya aldıkların sayılmaz.`,
   rep: $t`4-8 tekrar ve 3 dakika dinlenme tam puan (7 puan). Çok tekrar toparlanmayı uzatır, kısa dinlenme sonraki seti zayıflatır.`,
 };
 
@@ -540,7 +543,7 @@ function render() {
   if (focus) $(focus)?.focus({ preventScroll: true });
 }
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({ lang: LANG, tab: S.tab, text: S.text, empty: S.empty, cyc: S.cyc, sets: S.sets, ans: S.ans, reps: S.reps, rir: S.rir, rest: S.rest, restIso: S.restIso, recovery: S.recovery, recSaid: S.recSaid, focus: S.focus, keep: S.keep, body: S.body, start: S.start, guest: S.guest })); } catch {}
+  try { localStorage.setItem(KEY, JSON.stringify({ lang: LANG, tab: S.tab, text: S.text, empty: S.empty, cyc: S.cyc, sets: S.sets, ans: S.ans, reps: S.reps, rir: S.rir, rest: S.rest, restIso: S.restIso, recovery: S.recovery, recSaid: S.recSaid, focus: S.focus, keep: S.keep, heads: 1, body: S.body, start: S.start, guest: S.guest })); } catch {}
 }
 const snap = () => ({ text: S.text, empty: S.empty, cyc: S.cyc, start: S.start });
 /* Uygulamanın önerisiyle değişmeden önceki ilk puan: puan kartında ve bağlantıda "62 → 91" diye görünür */
@@ -606,6 +609,7 @@ async function encodeShare() {
   if (S.restIso != null) obj.r2 = S.restIso;
   if (S.focus.length) obj.f = S.focus;
   if (S.keep.length) obj.k = S.keep;
+  if ([...S.focus, ...S.keep].some(k => PAIR[k])) obj.h = 1; // göğsün başları ayrı seçildi
   if (rose()) obj.b = S.start;
   const raw = new TextEncoder().encode(JSON.stringify(obj));
   try { const z = await packBytes(raw, 'in'); if (z && z.length < raw.length) return 'z.' + toB64(z); } catch {}
@@ -895,7 +899,7 @@ if (shared) {
     S.rir = typeof obj.ri === 'number' && obj.ri >= -1 && obj.ri <= 10 ? obj.ri : 1;
     S.rest = typeof obj.rs === 'number' && obj.rs >= 15 && obj.rs <= 600 ? obj.rs : 120;
     S.restIso = typeof obj.r2 === 'number' && obj.r2 >= 15 && obj.r2 <= 600 ? obj.r2 : null; S.recSaid = S.recovery !== 1;
-    S.focus = known(obj.f); S.keep = known(obj.k).filter(k => !S.focus.includes(k));
+    const heads = obj.h ? known : a => bothHeads(known(a)); S.focus = heads(obj.f); S.keep = heads(obj.k).filter(k => !S.focus.includes(k));
     S.mus = S.cat = null; S.tab = 'puan';
     history.replaceState(history.state, '', location.pathname + '#puan');
     render();

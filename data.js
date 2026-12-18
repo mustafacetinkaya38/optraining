@@ -3,7 +3,9 @@
    rec: toparlanma süresi çarpanı (yazmıyorsa 1). İstemli aktivasyon (VA) ve Tip II lif oranı yüksek kaslar (göğüs, biceps, triceps) ile uzun boyda eksantrik yüklenen arka bacak daha fazla kalsiyum iyonu hasarı alır ve yavaş toparlanır; büyük/düşük VA'lı ön bacak ile hasara dirençli omuz, üst sırt ve baldır daha hızlı toparlanır. */
 if (typeof require !== 'undefined' && typeof LANG === 'undefined') Object.assign(globalThis, require('./en.js'), require('./dil.js'));
 const MUSCLES = {
-  chest:   { name: 'Göğüs',        w: 1, rec: 1.2 },
+  /* Göğsün iki başı ayrı kas: eğimli itiş üstü, düz itiş altı daha çok çalıştırır. İkisi birlikte tek göğüsten ağır bassın ama tek tek büyük kas sayılmasın diye w < 1 */
+  chest:   { name: 'Orta-alt göğüs', w: .8, rec: 1.2, about: 'Sternokostal baş: göğüs kemiğine ve kaburgalara bağlanır, düz ve aşağı açılı itişlerle fly hareketlerinde ana işi yapar.' },
+  uchest:  { name: 'Üst göğüs',    w: .6, rec: 1.2, about: 'Klaviküler baş: köprücük kemiğine bağlanır, eğimli itişlerde ve alttan yukarı fly hareketlerinde ana işi yapar.' },
   lats:    { name: 'Kanat',        w: 1, about: 'Teres major da kanada dahil: aynı işi yapar, kanadı çalıştıran hareketlerle birlikte çalışır.' },
   uback:   { name: 'Üst sırt',     w: 1, rec: .9 },
   sdelt:   { name: 'Yan omuz',     w: 1, rec: .9 },
@@ -31,22 +33,22 @@ const MUSCLES = {
    Uygunluk: stabilite, hedef kası ne kadar doğrudan çalıştırdığı ve yüklenebilirlik. Uzman görüşüne dayalı bir yorumdur, ölçüm değildir. */
 for (const m of Object.values(MUSCLES)) { m.name = $n(m.name); if (m.about) m.about = $n(m.about); }
 const EXERCISES = `
-pecdeck|Pec deck fly|chest:1,fdelt:.5|10|1|pec deck,peck deck,pek dek,pekdek,pektek,pec dec,butterfly,kelebek,machine fly,makine fly,chest fly machine|
-cablefly|Cable fly|chest:1,fdelt:.5|8.5|1|cable fly,cable cross,crossover,cable crossover,kablo fly,fly,chest fly,flye,cable capraz,cable acis|
-inccfly|Incline cable fly|chest:1,fdelt:.5|9.5|1|incline cable fly,incline bench cable fly,low to high cable fly,low to high fly,low to high seated fly,alt kablo fly,ust gogus cable fly|
-dbfly|Dumbbell fly|chest:1,fdelt:.5|6|1.1|dumbbell fly,dumbbell flye,dumbbell acis,gogus acis,gogus acma|Kısa kas boyunda direnç neredeyse sıfırlanır|pecdeck
-mpress|Machine chest press|chest:1,triceps:.5,fdelt:.5|9.5|1|machine chest press,chest press,makine press,hammer press,makine gogus press,gogus press,seated chest press|
-incmpress|Incline machine press|chest:1,fdelt:.5,triceps:.5|9.5|1|incline machine press,machine incline press,incline chest press,incline press,incline hammer press,incline makine press,incline gogus press,incline chest press machine|
-smithinc|Smith machine incline press|chest:1,fdelt:.5,triceps:.5|9|1.05|smith incline press,smith machine incline press,incline smith press,smith incline|
-smithbench|Smith machine bench press|chest:1,triceps:.5,fdelt:.5|8.5|1.05|smith bench press,smith machine bench press,smith bench,smith press|
-bench|Barbell bench press|chest:1,triceps:.5,fdelt:.5|7.5|1.1|barbell bench press,bench press,bench,bp,flat bench,duz bench,barbell press,gogus itis,yatis press,yatarak press|
-incbench|Incline barbell press|chest:1,fdelt:.5,triceps:.5|7.5|1.1|incline barbell press,incline bench press,incline bench,egimli bench,incline barbell bench press,incline barbell bench|
-dbbench|Dumbbell bench press|chest:1,triceps:.5,fdelt:.5|7|1.1|dumbbell bench press,dumbbell press,flat dumbbell press,dumbbell bench,dumbbell chest press,floor press,dumbbell floor press|
-incdb|Incline dumbbell press|chest:1,fdelt:.5,triceps:.5|7|1.1|incline dumbbell press,ust gogus dumbbell press,ust gogus dumbbell,incline dumbbell bench press,egimli dumbbell press,incline dumbbell bench|
+pecdeck|Pec deck fly|chest:1,uchest:.5,fdelt:.5|10|1|pec deck,peck deck,pek dek,pekdek,pektek,pec dec,butterfly,kelebek,machine fly,makine fly,chest fly machine|
+cablefly|Cable fly|chest:1,uchest:.5,fdelt:.5|8.5|1|cable fly,cable cross,crossover,cable crossover,kablo fly,fly,chest fly,flye,cable capraz,cable acis|
+inccfly|Incline cable fly|uchest:1,chest:.5,fdelt:.5|9.5|1|incline cable fly,incline bench cable fly,low to high cable fly,low to high fly,low to high seated fly,alt kablo fly,ust gogus cable fly|
+dbfly|Dumbbell fly|chest:1,uchest:.5,fdelt:.5|6|1.1|dumbbell fly,dumbbell flye,dumbbell acis,gogus acis,gogus acma|Kısa kas boyunda direnç neredeyse sıfırlanır|pecdeck
+mpress|Machine chest press|chest:1,uchest:.5,triceps:.5,fdelt:.5|9.5|1|machine chest press,chest press,makine press,hammer press,makine gogus press,gogus press,seated chest press|
+incmpress|Incline machine press|uchest:1,chest:.5,fdelt:.5,triceps:.5|9.5|1|incline machine press,machine incline press,incline chest press,incline press,incline hammer press,incline makine press,incline gogus press,incline chest press machine|
+smithinc|Smith machine incline press|uchest:1,chest:.5,fdelt:.5,triceps:.5|9|1.05|smith incline press,smith machine incline press,incline smith press,smith incline|
+smithbench|Smith machine bench press|chest:1,uchest:.5,triceps:.5,fdelt:.5|8.5|1.05|smith bench press,smith machine bench press,smith bench,smith press|
+bench|Barbell bench press|chest:1,uchest:.5,triceps:.5,fdelt:.5|7.5|1.1|barbell bench press,bench press,bench,bp,flat bench,duz bench,barbell press,gogus itis,yatis press,yatarak press|
+incbench|Incline barbell press|uchest:1,chest:.5,fdelt:.5,triceps:.5|7.5|1.1|incline barbell press,incline bench press,incline bench,egimli bench,incline barbell bench press,incline barbell bench|
+dbbench|Dumbbell bench press|chest:1,uchest:.5,triceps:.5,fdelt:.5|7|1.1|dumbbell bench press,dumbbell press,flat dumbbell press,dumbbell bench,dumbbell chest press,floor press,dumbbell floor press|
+incdb|Incline dumbbell press|uchest:1,chest:.5,fdelt:.5,triceps:.5|7|1.1|incline dumbbell press,ust gogus dumbbell press,ust gogus dumbbell,incline dumbbell bench press,egimli dumbbell press,incline dumbbell bench|
 decbench|Decline press|chest:1,triceps:.5|7|1.1|decline press,decline bench press,decline bench|
 mdecpress|Machine decline press|chest:1,triceps:.5|9|1|machine decline press,decline machine press,decline chest press machine,makine decline press|
 dips|Dips|chest:1,triceps:1,fdelt:.5|7|1.2|dips,dip,triceps dips,tricep dips,paralel,weighted dips,paralel bar|
-pushup|Push up|chest:1,triceps:.5,fdelt:.5|5|1|push up,push ups,sinav,snav|Yük artırmak zor, tükeniş yüksek tekrara kayar|mpress
+pushup|Push up|chest:1,uchest:.5,triceps:.5,fdelt:.5|5|1|push up,push ups,sinav,snav|Yük artırmak zor, tükeniş yüksek tekrara kayar|mpress
 
 pulldown|Lat pulldown|lats:1,biceps:.5,uback:.5|8.5|1|lat pull down,lat pulley,wide grip lat pull down,wide grip pull down,pull down,lat cekis,kanat cekis,lat machine,one cekis,onde cekis,enseye cekis,yukaridan cekis,asagi cekis|
 cgpulldown|Close grip lat pulldown|lats:1,biceps:.5,rdelt:.5|9|1|close grip lat pull down,close grip pull down,neutral grip lat pull down,neutral grip pull down,dar tutus lat pull down,dar tutus pull down,v bar pull down|
@@ -87,7 +89,7 @@ mohp|Machine shoulder press|fdelt:1,sdelt:.5,triceps:.5|8.5|1|machine shoulder p
 smithohp|Smith machine shoulder press|fdelt:1,sdelt:.5,triceps:.5|8.5|1|smith machine shoulder press,smith shoulder press,smith overhead press,smith machine overhead press,high incline smith press,high incline smith machine overhead press|
 dbohp|Dumbbell shoulder press|fdelt:1,sdelt:.5,triceps:.5|7|1.1|dumbbell shoulder press,shoulder press,omuz press,seated dumbbell press,dumbbell omuz press,dumbbell overhead press|
 ohp|Overhead press|fdelt:1,sdelt:.5,triceps:.5|6|1.2|overhead press,ohp,military press,barbell shoulder press,standing press,push press,barbell overhead press,askeri press,z press,clean and press|Ayakta denge sınırlayıcı olur|mohp
-landpress|Landmine press|fdelt:1,chest:.5,triceps:.5|7|1.1|landmine press,single arm landmine press,half kneeling landmine press|
+landpress|Landmine press|fdelt:1,uchest:.5,triceps:.5|7|1.1|landmine press,single arm landmine press,half kneeling landmine press|
 pike|Pike push up|fdelt:1,triceps:.5,sdelt:.5|5|1|pike push up,handstand push up,amuda sinav,wall hand stand push up|Yükü ayarlamak zor, denge omuzdan önce biter|mohp
 arnold|Arnold press|fdelt:1,sdelt:.5,triceps:.5|5|1.1|arnold press,arnold|Döndürme hareketi ekstra uyarı getirmez|mohp
 cfraise|Cable front raise|fdelt:1|7.5|1|cable front raise,kablo front raise,kablo on acis|
@@ -178,14 +180,14 @@ oly|Olimpik kaldırış|quads:.5,glutes:.5,uback:.5,fdelt:.5|4|1.5|clean and jer
 mob|Denge ve esneme|abs:0|5|1|dead hang,turkish get up,bird dog,esneme,stretching,mobilite,mobility,foam roller,yoga,pilates,scapular push up,band pull apart|
 cardio|Kardiyo|abs:0|5|1|kardiyo,cardio,kosu,yuruyus,box jump,battle rope,treadmill,bisiklet,eliptik,burpee,ip atlama,jump rope,jumping jack,mountain climber,farmer walk,farmers walk,farmer carry,hiit,yuzme,kosu bandi,eliptik bisiklet,kurek ergometresi|
 # Geniş havuz: aranır, seçilir ve puanlanır ama uygulama kendiliğinden önermez, önerilen programlar yukarıdaki listeden kurulur
-cablepress|Cable chest press|chest:1,triceps:.5,fdelt:.5|7.5|1|cable press,standing cable press,standing cable chest press,kablo press,kablo gogus press|
+cablepress|Cable chest press|chest:1,uchest:.5,triceps:.5,fdelt:.5|7.5|1|cable press,standing cable press,standing cable chest press,kablo press,kablo gogus press|
 hilofly|High to low cable fly|chest:1|8.5|1|high to low fly,decline cable fly,high cable fly,alt gogus cable fly|
-incdbfly|Incline dumbbell fly|chest:1,fdelt:.5|6.5|1.1|incline dumbbell flye,egimli dumbbell fly|Kısa kas boyunda direnç neredeyse sıfırlanır|inccfly
-larsen|Larsen press|chest:1,triceps:.5,fdelt:.5|7|1.1|larsen bench press|
-sqpress|Dumbbell squeeze press|chest:1,triceps:.5,fdelt:.5|5.5|1|squeeze press,hex press,crush press||mpress
-svend|Svend press|chest:1,fdelt:.5|4|1|plate squeeze press|Yük artırmak zor, kası yeterince zorlamaz|cablefly
-wpushup|Weighted push up|chest:1,triceps:.5,fdelt:.5|6|1|deficit push up,agirlikli sinav,yelekli sinav|
-dpushup|Diamond push up|triceps:1,chest:1,fdelt:.5|5.5|1|elmas sinav,close grip push up,dar sinav||mdip
+incdbfly|Incline dumbbell fly|uchest:1,chest:.5,fdelt:.5|6.5|1.1|incline dumbbell flye,egimli dumbbell fly|Kısa kas boyunda direnç neredeyse sıfırlanır|inccfly
+larsen|Larsen press|chest:1,uchest:.5,triceps:.5,fdelt:.5|7|1.1|larsen bench press|
+sqpress|Dumbbell squeeze press|chest:1,uchest:.5,triceps:.5,fdelt:.5|5.5|1|squeeze press,hex press,crush press||mpress
+svend|Svend press|chest:1,uchest:.5,fdelt:.5|4|1|plate squeeze press|Yük artırmak zor, kası yeterince zorlamaz|cablefly
+wpushup|Weighted push up|chest:1,uchest:.5,triceps:.5,fdelt:.5|6|1|deficit push up,agirlikli sinav,yelekli sinav|
+dpushup|Diamond push up|triceps:1,chest:1,uchest:.5,fdelt:.5|5.5|1|elmas sinav,close grip push up,dar sinav||mdip
 
 npullup|Neutral grip pull up|lats:1,biceps:.5,uback:.5,rdelt:.5|7.5|1.1|hammer grip pull up,notr tutus barfiks,paralel tutus barfiks|
 ugpulldown|Underhand lat pulldown|lats:1,biceps:1,rdelt:.5|8.5|1|reverse grip lat pull down,reverse grip pull down,underhand pull down,supinated lat pull down,ters tutus lat pull down,ters tutus pull down|
@@ -313,22 +315,22 @@ EXERCISES.forEach(e => { e.neutral = Object.values(e.mus).every(v => !v); });
 /* Bir antrenmanda hangi kaslar var. plan: program kurarken doldurulacak kaslar, ex: kıyas örneğindeki hareketler */
 const LEGS_EX = ['squat', 'legext', 'rdl', 'llcurl', 'scalf', 'crunch'], LEGS_MUS = ['quads', 'hams', 'glutes', 'adds', 'calves', 'abs'];
 const PARTS = {
-  full:   { short: 'Full', plan: ['chest', 'lats', 'uback', 'quads', 'hams', 'glutes', 'adds', 'sdelt', 'rdelt', 'triceps', 'biceps', 'calves', 'abs'], ex: ['squat', 'bench', 'pulldown', 'rdl', 'incdb', 'cablerow', 'legext', 'llcurl', 'dblateral', 'bbcurl', 'pushdown', 'scalf', 'crunch'] },
-  upper:  { short: 'Upper', plan: ['chest', 'lats', 'uback', 'sdelt', 'rdelt', 'triceps', 'biceps'], ex: ['bench', 'incdb', 'pulldown', 'cablerow', 'dblateral', 'bbcurl', 'pushdown'] },
+  full:   { short: 'Full', plan: ['chest', 'uchest', 'lats', 'uback', 'quads', 'hams', 'glutes', 'adds', 'sdelt', 'rdelt', 'triceps', 'biceps', 'calves', 'abs'], ex: ['squat', 'bench', 'pulldown', 'rdl', 'incdb', 'cablerow', 'legext', 'llcurl', 'dblateral', 'bbcurl', 'pushdown', 'scalf', 'crunch'] },
+  upper:  { short: 'Upper', plan: ['chest', 'uchest', 'lats', 'uback', 'sdelt', 'rdelt', 'triceps', 'biceps'], ex: ['bench', 'incdb', 'pulldown', 'cablerow', 'dblateral', 'bbcurl', 'pushdown'] },
   lower:  { short: 'Lower', plan: LEGS_MUS, ex: LEGS_EX },
-  push:   { short: 'Push', plan: ['chest', 'sdelt', 'triceps'], ex: ['bench', 'incdb', 'dblateral', 'pushdown'] },
+  push:   { short: 'Push', plan: ['chest', 'uchest', 'sdelt', 'triceps'], ex: ['bench', 'incdb', 'dblateral', 'pushdown'] },
   pull:   { short: 'Pull', plan: ['lats', 'uback', 'rdelt', 'biceps'], ex: ['pulldown', 'cablerow', 'bbcurl'] },
   legs:   { short: 'Legs', plan: LEGS_MUS, ex: LEGS_EX },
-  torso:  { short: 'Torso', plan: ['chest', 'lats', 'uback', 'sdelt', 'rdelt'], ex: ['bench', 'incdb', 'pulldown', 'cablerow', 'dblateral'] },
+  torso:  { short: 'Torso', plan: ['chest', 'uchest', 'lats', 'uback', 'sdelt', 'rdelt'], ex: ['bench', 'incdb', 'pulldown', 'cablerow', 'dblateral'] },
   limbs:  { short: 'Limbs', plan: ['quads', 'hams', 'glutes', 'adds', 'triceps', 'biceps', 'calves', 'abs'], ex: ['squat', 'legext', 'rdl', 'llcurl', 'bbcurl', 'pushdown', 'scalf', 'crunch'] },
-  front:  { short: 'Ön', plan: ['chest', 'quads', 'adds', 'sdelt', 'triceps', 'abs'], ex: ['bench', 'incdb', 'squat', 'legext', 'dblateral', 'pushdown', 'crunch'] },
+  front:  { short: 'Ön', plan: ['chest', 'uchest', 'quads', 'adds', 'sdelt', 'triceps', 'abs'], ex: ['bench', 'incdb', 'squat', 'legext', 'dblateral', 'pushdown', 'crunch'] },
   rear:   { short: 'Arka', plan: ['lats', 'uback', 'hams', 'glutes', 'rdelt', 'biceps', 'calves'], ex: ['pulldown', 'cablerow', 'rdl', 'llcurl', 'bbcurl', 'scalf'] },
-  chestback: { short: 'Göğüs sırt', plan: ['chest', 'lats', 'uback'], ex: ['bench', 'incdb', 'pulldown', 'cablerow'] },
+  chestback: { short: 'Göğüs sırt', plan: ['chest', 'uchest', 'lats', 'uback'], ex: ['bench', 'incdb', 'pulldown', 'cablerow'] },
   deltarm:   { short: 'Omuz kol', plan: ['sdelt', 'rdelt', 'triceps', 'biceps'], ex: ['dblateral', 'bbcurl', 'pushdown'] },
-  chesttri:  { short: 'Göğüs triceps', plan: ['chest', 'triceps'], ex: ['bench', 'incdb', 'pushdown'] },
+  chesttri:  { short: 'Göğüs triceps', plan: ['chest', 'uchest', 'triceps'], ex: ['bench', 'incdb', 'pushdown'] },
   backbi:    { short: 'Sırt biceps', plan: ['lats', 'uback', 'biceps'], ex: ['pulldown', 'cablerow', 'bbcurl'] },
   legdelt:   { short: 'Bacak omuz', plan: ['quads', 'hams', 'glutes', 'adds', 'sdelt', 'rdelt', 'calves', 'abs'], ex: ['squat', 'legext', 'rdl', 'llcurl', 'dblateral', 'scalf', 'crunch'] },
-  chest:  { short: 'Göğüs', plan: ['chest'], ex: ['bench', 'incdb'] },
+  chest:  { short: 'Göğüs', plan: ['chest', 'uchest'], ex: ['bench', 'incdb'] },
   back:   { short: 'Sırt', plan: ['lats', 'uback'], ex: ['pulldown', 'cablerow'] },
   delts:  { short: 'Omuz', plan: ['sdelt', 'rdelt', 'abs'], ex: ['dblateral', 'crunch'] },
   arms:   { short: 'Kol', plan: ['triceps', 'biceps'], ex: ['bbcurl', 'pushdown'] },
@@ -388,10 +390,10 @@ function systemText(sys) {
 
 /* Antrenman adına göre önce gösterilecek kaslar */
 const FOR_NAME = [
-  [/push|itis/, ['chest', 'fdelt', 'sdelt', 'triceps']], [/pull|cekis/, ['lats', 'uback', 'rdelt', 'biceps', 'forearm']],
-  [/upper|ust vucut|torso/, ['chest', 'lats', 'uback', 'sdelt', 'rdelt', 'biceps', 'triceps']], [/limb/, ['quads', 'hams', 'glutes', 'biceps', 'triceps', 'calves', 'abs']], [/anterior/, ['chest', 'quads', 'sdelt', 'fdelt', 'triceps', 'abs']], [/posterior/, ['lats', 'uback', 'hams', 'glutes', 'rdelt', 'biceps', 'calves']],
+  [/push|itis/, ['chest', 'uchest', 'fdelt', 'sdelt', 'triceps']], [/pull|cekis/, ['lats', 'uback', 'rdelt', 'biceps', 'forearm']],
+  [/upper|ust vucut|torso/, ['chest', 'uchest', 'lats', 'uback', 'sdelt', 'rdelt', 'biceps', 'triceps']], [/limb/, ['quads', 'hams', 'glutes', 'biceps', 'triceps', 'calves', 'abs']], [/anterior/, ['chest', 'uchest', 'quads', 'sdelt', 'fdelt', 'triceps', 'abs']], [/posterior/, ['lats', 'uback', 'hams', 'glutes', 'rdelt', 'biceps', 'calves']],
   [/leg|lower|bacak|alt vucut/, ['quads', 'hams', 'glutes', 'calves', 'adds', 'abs', 'hipflex']],
-  [/gogus|chest/, ['chest', 'triceps']], [/sirt|back/, ['lats', 'uback', 'rdelt', 'biceps']], [/omuz|shoulder/, ['sdelt', 'fdelt', 'rdelt', 'uback', 'cuff']], [/\bkol\b|\barms?\b/, ['biceps', 'triceps', 'forearm', 'wrist']],
+  [/gogus|chest/, ['chest', 'uchest', 'triceps']], [/sirt|back/, ['lats', 'uback', 'rdelt', 'biceps']], [/omuz|shoulder/, ['sdelt', 'fdelt', 'rdelt', 'uback', 'cuff']], [/\bkol\b|\barms?\b/, ['biceps', 'triceps', 'forearm', 'wrist']],
 ];
 
 /* Elle yazılmış örnekler. Set sayıları bilerek farklı: düşük hacimliler yaklaşımın hedefi, yüksek hacimliler yaygın hata */
