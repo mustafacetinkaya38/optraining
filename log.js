@@ -62,31 +62,44 @@ function stuckMuscles(list, program) {
 const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 /* Kayıttan toparlanma hızı (ayardaki çarpan): .8 hızlı, 1 normal, 1.5 yavaş, null karar için erken.
    Her harekette bu antrenmanın en iyi seti bir öncekiyle, aynı kasın son çalıştığı günden beri geçen süreye göre kıyaslanır. Tek kötü gün değil, son 8 haftanın ortancası konuşur.
+   Yalnızca kasın önceki antrenmanda 2-3 set aldığı günler sayılır, ayardaki soru gibi: 1 set her hızda toparlanır, 5 set kimsede 2 günde toparlanmaz.
+   Hareketin kendi önceki kaydı 14 günden eskiyse o süre toparlanma değil, uzun ara demektir.
    Eşikler tercih: bir aralıkta en az 6 kıyas ve 3 hareket, en az 3 haftalık kayıt */
 function recoveryOf(list, now = Date.now()) {
   const near = list.filter(x => x.id > now - 56 * DAY_MS && x.id <= now).sort((a, b) => a.id - b.id); if (near.length < 6 || near[near.length - 1].id - near[0].id < WATCH * DAY_MS) return null;
-  const last = {}, best = {}, got = { one: [], two: [], long: [] };
+  const load = (x, k) => x.items.reduce((a, i) => a + (EX[i.ex]?.mus[k] || 0) * i.sets.length, 0);
+  const last = {}, vol = {}, best = {}, got = { one: [], two: [], long: [] };
   for (const x of near) {
     const hit = new Set();
     for (const i of x.items) { const e = EX[i.ex]; if (!e || e.neutral || !i.sets.length) continue;
       const ks = Object.keys(MUSCLES).filter(k => aimsAt(e, k)), seen = ks.map(k => last[k]).filter(Boolean), body = HELP.includes(i.ex) ? -1 : list.some(y => y.items.some(z => z.ex === i.ex && z.sets.some(s => !s.w))) ? 1 : 0, top = Math.max(...i.sets.map(s => oneRM(s, body)));
-      if (seen.length && best[i.ex]) { const gap = (x.id - Math.max(...seen)) / DAY_MS, to = gap < 1.6 ? 'one' : gap < 2.6 ? 'two' : gap < 5 ? 'long' : null; if (to) got[to].push({ ex: i.ex, d: top / best[i.ex] - 1 }); }
-      best[i.ex] = top; ks.forEach(k => hit.add(k)); }
-    hit.forEach(k => { last[k] = x.id; });
+      if (seen.length && best[i.ex] && x.id - best[i.ex].t <= 14 * DAY_MS) { const at = Math.max(...seen), gap = !ks.every(k => last[k] !== at || vol[k] >= 2 && vol[k] <= 3.5) ? Infinity : (x.id - at) / DAY_MS, to = gap < 1.6 ? 'one' : gap < 2.6 ? 'two' : gap < 5 ? 'long' : null; if (to) got[to].push({ ex: i.ex, d: top / best[i.ex].top - 1 }); }
+      best[i.ex] = { top, t: x.id }; ks.forEach(k => hit.add(k)); }
+    hit.forEach(k => { last[k] = x.id; vol[k] = load(x, k); });
   }
   const mid = a => a.length >= 6 && new Set(a.map(x => x.ex)).size >= 3 ? median(a.map(x => x.d)) : null, one = mid(got.one), two = mid(got.two), long = mid(got.long);
   if (two != null && two < -.015 && long != null && long > .005) return 1.5; // 2 günde düşüyor, 3 günde geri geliyor
   if (one != null && one >= 0 && (two == null || two >= 0)) return .8; // ertesi gün bile düşmüyor
   return two != null && two >= 0 ? 1 : null;
 }
-/* Kası ilerlerken kendisi 3 haftadır ilerlemeyen hareketler. late: seansın ikinci yarısında yapılıyor, öne almak yeter; değilse başka hareket denenir.
+/* Kası ilerlerken kendisi 3 haftadır ilerlemeyen hareketler. late: seansın ikinci yarısında ya da aynı kasın başka bir hareketinden sonra yapılıyor, öne almak yeter; değilse başka hareket denenir.
    Önce yapılan harekette güç daha çok artar (Nunes ve ark. 2021) */
-function stuckMoves(list, program) {
+const sameMuscle = (a, b) => Object.keys(MUSCLES).some(k => MUSCLES[k].w && aimsAt(EX[a], k) && aimsAt(EX[b], k));
+/* Öne alınınca gireceği yer: kendisi öncelikli bir kası çalıştırmıyorsa baştaki öncelikli hareketlerin arkası */
+function frontAt(items, ex, focus = []) {
+  const first = id => !!EX[id] && focus.some(k => aimsAt(EX[id], k)); if (first(ex)) return 0;
+  let n = 0; while (n < items.length && items[n].ex !== ex && first(items[n].ex)) n++; return n;
+}
+function lateIn(items, ex, focus) {
+  const all = items.filter(i => EX[i.ex] && !EX[i.ex].neutral), at = all.findIndex(i => i.ex === ex);
+  return at > frontAt(all, ex, focus) && (all.length >= 4 && at >= all.length / 2 || all.slice(0, at).some(i => sameMuscle(i.ex, ex)));
+}
+function stuckMoves(list, program, focus = []) {
   const bad = new Set(stuckMuscles(list, program).flatMap(x => x.ex)), out = [], used = [...new Set(program.sessions.flatMap(s => s.items.map(i => i.ex)))].filter(id => EX[id]);
-  const fine = id => used.some(o => o !== id && Object.keys(MUSCLES).some(k => MUSCLES[k].w && aimsAt(EX[id], k) && aimsAt(EX[o], k)) && progressOf(list, o).status === 'up'); // aynı kasın başka bir hareketi ilerliyor
-  const moved = id => list.filter(w => w.items.some(i => i.ex === id)).slice(-5).some(w => w.items.length >= 4 && w.items.findIndex(i => i.ex === id) >= w.items.length / 2); // yeni başa alındı: 5 antrenman bekle
+  const fine = id => used.some(o => o !== id && sameMuscle(id, o) && progressOf(list, o).status === 'up'); // aynı kasın başka bir hareketi ilerliyor
+  const moved = id => list.filter(w => w.items.some(i => i.ex === id)).slice(-5).some(w => lateIn(w.items, id, focus)); // yeni başa alındı: 5 antrenman bekle
   program.sessions.forEach((s, si) => { const all = s.items.filter(i => EX[i.ex] && !EX[i.ex].neutral);
-    all.forEach((it, at) => { const late = all.length >= 4 && at >= all.length / 2; if (bad.has(it.ex) || out.some(x => x.ex === it.ex) || !fine(it.ex) || !late && moved(it.ex)) return; const p = progressOf(list, it.ex); if (p.status === 'stall' || p.status === 'down') out.push({ ex: it.ex, si, i: s.items.indexOf(it), down: p.status === 'down', late }); }); });
+    all.forEach(it => { const late = lateIn(s.items, it.ex, focus); if (bad.has(it.ex) || out.some(x => x.ex === it.ex) || !fine(it.ex) || !late && moved(it.ex)) return; const p = progressOf(list, it.ex); if (p.status === 'stall' || p.status === 'down') out.push({ ex: it.ex, si, i: s.items.indexOf(it), down: p.status === 'down', late }); }); });
   return out;
 }
 /* Yedekten gelen ya da saklanan veri: yalnızca tanınan hareketler ve makul sayılar kalır */
@@ -100,4 +113,4 @@ function cleanLog(raw) {
 /* "82,5" ve "82.5" aynı. Okunamayan ya da boş değer null */
 const readNum = t => { const s = String(t ?? '').trim().replace(',', '.'); return /^\d+(\.\d+)?$/.test(s) ? +s : null; };
 
-if (typeof module !== 'undefined') module.exports = { oneRM, historyOf, progressOf, goalOf, nextUp, summaryOf, stuckMuscles, stuckMoves, recoveryOf, cleanLog, HELP, readNum, stepOf };
+if (typeof module !== 'undefined') module.exports = { oneRM, historyOf, progressOf, goalOf, nextUp, summaryOf, stuckMuscles, stuckMoves, frontAt, recoveryOf, cleanLog, HELP, readNum, stepOf };

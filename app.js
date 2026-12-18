@@ -11,7 +11,7 @@ const dayShort = (i, L) => L === 7 ? SHORT[i] : `${i + 1}`;
 const STATE = { over: $t`Sınırını aşan`, low: $t`Yetersiz`, none: $t`Hiç çalışmıyor`, good: $t`İyi durumda`, kept: $t`Korumada`, aux: $t`Puana katılmayanlar` };
 const PLANE = { frontal: $t`Kanat (frontal)`, sagittal: $t`Kanat (sagittal)` }; // haritada iki düzlemi gösteren iki parça, listede ve puanda tek Kanat
 const KEY = 'optraining';
-const VERSION = '5.5'; // her yayında artır
+const VERSION = '5.5.1'; // her yayında artır
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -99,7 +99,7 @@ function body() { // yalnızca seçili çizimin iki resmi yüklenir, bir kez aç
   document.querySelectorAll('[data-body]').forEach(b => b.setAttribute('aria-pressed', b.dataset.body === S.body));
 }
 function muscles() {
-  const r = S.res, all = Object.keys(MUSCLES).filter(k => MUSCLES[k].w || MUSCLES[k].side || r.mus[k].weekly), group = k => S.keep.includes(k) ? 'kept' : MUSCLES[k].w ? r.mus[k].state : 'aux', sel = S.mus;
+  const r = S.res, all = Object.keys(MUSCLES), group = k => S.keep.includes(k) ? 'kept' : MUSCLES[k].w ? r.mus[k].state : 'aux', sel = S.mus;
   document.querySelectorAll('.m').forEach(p => { const k = p.dataset.m; p.setAttribute('class', `m ${MUSCLES[k].w && !S.keep.includes(k) ? partState(r.mus[k], p.dataset.plane) : ''} ${k === (SAME[sel] || sel) ? 'sel' : ''}`); });
   document.querySelectorAll('#figs svg').forEach(v => outline(v, sel)); $('figs').classList.toggle('picked', !!document.querySelector('.m.sel'));
   const L = r.cycle, cells = Array.from({ length: L * Math.ceil(6 / L) }, (_, i) => i); // kısa döngüler tekrar edilerek gösterilir
@@ -528,7 +528,8 @@ function render() {
   $('total').textContent = S.res.total; $('verdict').textContent = verdict(S.res.total, S.res.scored.filter(k => S.res.mus[k].worn).length);
   $('empty').hidden = S.res.sets > 0; $('scored').hidden = !S.res.sets;
   $('drec').value = S.recovery === 1 && !S.recSaid ? '' : S.recovery; recHint(); $('dgear').value = place(); $('undo').hidden = !S.undo.length;
-  for (const k in HABITS) { const h = habit(k), el = $(HABITS[k]), v = h.full ? h.same : S[k], mix = h.full && v == null, val = mix ? 'mix' : v == null ? '' : k === 'reps' ? fmtReps(v) : String(v);
+  for (const k in HABITS) { const h = habit(k), el = $(HABITS[k]), v0 = h.full ? h.same : S[k], mix = h.full && v0 == null, v = k === 'restIso' && h.full && v0 != null && v0 === habit('rest').same ? null : v0, // programda iki süre de aynı yazıyor
+       val = mix ? 'mix' : v == null ? '' : k === 'reps' ? fmtReps(v) : String(v);
     el.querySelector('.own')?.remove(); if (![...el.options].some(o => o.value === val)) el.insertAdjacentHTML('afterbegin', `<option class="own" value="${val}">${mix ? $t`Karışık` : k === 'reps' ? val : k === 'rir' ? (v < 0 ? $t`Tükeniş ötesi` : $t`${num(v)} tekrar kala`) : fmtRest(v)}</option>`);
     el.value = val; $(`${HABITS[k]}-n`).textContent = h.full ? (h.same == null ? $t`Hareketlerinde farklı yazıyor. Değiştirirsen hepsi aynı olur.` : '') : h.said ? $t`${h.said} harekette ayrıca yazıyor, onlar değişmez.` : ''; }
   const bad = S.prog.sessions.flatMap(s => s.items).filter(i => !i.ex).length, notes = [...S.prog.notes, ...(bad ? [$t`${bad} hareketi tanımadım. Program sekmesinde üstüne dokunup hangisi olduğunu seç.`] : [])];
@@ -787,9 +788,9 @@ $('copy').addEventListener('click', async e => {
 });
 /* Programın her hareketinde yazıyorsa ayar programın kendisini değiştirir, yazmıyorsa yalnızca boş olanlara uygulanır */
 for (const k in HABITS) $(HABITS[k]).addEventListener('change', e => {
-  const v = k === 'reps' ? e.target.value.split('-').map(Number) : k === 'restIso' && !e.target.value ? null : +e.target.value, full = habit(k).full, was = S.res.total, other = habit('rest'); if (e.target.value === 'mix') return; S[k] = v;
-  if (full && /^rest/.test(k)) change(p => { // öbür grubun süresi olduğu gibi kalır; hepsi aynı olursa tek satıra iner
-    const all = p.sessions.flatMap(s => s.items).filter(i => i.ex), base = p.def.rest, to = v ?? (other.full && other.same != null ? other.same : S.rest); all.forEach(i => { i.rest = bigEx(i) === (k === 'rest') ? to : i.rest ?? base ?? null; });
+  const v = k === 'reps' ? e.target.value.split('-').map(Number) : k === 'restIso' && !e.target.value ? null : +e.target.value, full = habit(k).full, was = S.res.total, other = habit('rest'), both = k === 'rest' && other.same != null && habit('restIso').same === other.same; if (e.target.value === 'mix') return; S[k] = v;
+  if (full && /^rest/.test(k)) change(p => { // öbür grubun süresi olduğu gibi kalır, izole "Aynı süre" ise o da değişir; hepsi aynı olursa tek satıra iner
+    const all = p.sessions.flatMap(s => s.items).filter(i => i.ex), base = p.def.rest, to = v ?? (other.full && other.same != null ? other.same : S.rest); all.forEach(i => { i.rest = both || bigEx(i) === (k === 'rest') ? to : i.rest ?? base ?? null; });
     delete p.def.rest; if (new Set(all.map(i => i.rest)).size === 1 && to != null) { p.def.rest = to; all.forEach(i => { i.rest = null; }); } });
   else if (full) change(p => { p.def[k] = v; p.sessions.forEach(s => s.items.forEach(i => { i[k] = null; })); }); else render();
   if (S.res.sets) toast(S.res.total === was ? $t`Değişti, puan aynı.` : $t`Puan ${was} yerine ${S.res.total}.`, full ? 'undo' : null);

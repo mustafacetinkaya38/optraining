@@ -21,7 +21,7 @@ const MUSCLES = {
   erector: { name: 'Bel',          w: 0 },
   /* side: yalnızca gösterilir. Hareketin bu kaslara payı e.side'da durur, puan motoru ve program kurucu onları hiç görmez */
   obliques: { name: 'Oblikler',      w: 0, side: true, about: 'Gövdeyi yana büker ve döndürür.' },
-  cuff:     { name: 'Rotator cuff',  w: 0, side: true, about: 'Infraspinatus ve teres minor da burada. Kolu dışa döndürür, omzu yerinde tutar.' },
+  cuff:     { name: 'Rotator cuff',  w: 0, side: true, about: 'Infraspinatus, teres minor ve subscapularis burada. Kolu dışa ve içe döndürür, omzu yerinde tutar.' },
   neck:     { name: 'Boyun',         w: 0, side: true, about: 'Başı öne, arkaya ve yana eğer.' },
   wrist:    { name: 'Bilek',         w: 0, side: true, about: 'Bileği büken ve açan ön kol kasları.' },
   hipflex:  { name: 'Kalça bükücü',  w: 0, side: true, about: 'Hip flexor. Dizini karnına çeker.' },
@@ -207,7 +207,7 @@ cableohp|Cable shoulder press|fdelt:1,sdelt:.5,triceps:.5|7.5|1|kablo omuz press
 kbpress|Kettlebell shoulder press|fdelt:1,sdelt:.5,triceps:.5|6|1.1|kettlebell press,kettlebell overhead press,bottoms up press||mohp
 csrear|Chest supported rear delt raise|rdelt:1,cuff:.5|8.5|1|chest supported reverse fly,chest supported rear delt fly,incline rear delt fly,incline rear delt raise,prone rear delt raise,yuzustu ters fly|
 slrear|Side lying rear delt raise|rdelt:1,cuff:.5|7.5|1|side lying rear delt fly,yan yatarak arka omuz|
-sfacepull|Seated face pull|rdelt:1,uback:.5,cuff:1|7.5|1|oturarak face pull,seated cable face pull|
+sfacepull|Seated face pull|rdelt:1,uback:.5,cuff:.5|7.5|1|oturarak face pull,seated cable face pull|
 
 lyingcurl|Lying cable curl|biceps:1|8.5|1|yatarak kablo curl,supine cable curl|
 highcurl|High cable curl|biceps:1|7.5|1|overhead cable curl,double biceps cable curl,crucifix curl|
@@ -246,8 +246,8 @@ cserot|Chest supported external rotation|cuff:1|8|1|gogus destekli dis rotasyon,
 irot|Internal rotation|cuff:1|7.5|1|cable internal rotation,ic rotasyon,kablo ic rotasyon|
 cuban|Cuban press|cuff:1|5|1|cuban rotation,kuba press|
 
-rtwist|Russian twist|abs:1,obliques:1|6.5|1|weighted russian twist,rus twist,rus donusu||crunch
-splank|Side plank|abs:1,obliques:1|4|1|yan plank|Eklem hareketi yok, yüklenmesi zor|crunch
+rtwist|Russian twist|abs:.5,obliques:1|6.5|1|weighted russian twist,rus twist,rus donusu|Yan karını çalıştırır, ana karın hareketinin yerini tutmaz|
+splank|Side plank|abs:.5,obliques:1|4|1|yan plank|Eklem hareketi yok, yüklenmesi zor|
 sidebend|Dumbbell side bend|abs:.5,obliques:1|7|1|side bend,yana bukulme,yan bukme|Yan karını çalıştırır, ana karın hareketinin yerini tutmaz|
 csidebend|Cable side bend|abs:.5,obliques:1|8.5|1|kablo side bend,kablo yana bukulme|Yan karını çalıştırır, ana karın hareketinin yerini tutmaz|
 rcsidebend|45° side bend|abs:.5,obliques:1|8.5|1|roman chair side bend,side hyperextension,side hyper|Yan karını çalıştırır, ana karın hareketinin yerini tutmaz|

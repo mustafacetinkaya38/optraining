@@ -1,5 +1,13 @@
 # Optraining: modelin notları ve kaynakları
 
+## v5.5.1: İkinci görüşün düzeltmeleri (18.12.2026)
+- **Kayıttan toparlanma hızı** yalnızca kasın önceki antrenmanda 2-3 set (yardımcılarla en çok 3,5) aldığı günlerden hesaplanır. Önceden seti azaltan yavaş biri "normal", çok set yapan normal biri "yavaş" çıkabiliyordu. Hareketin önceki kaydı 14 günden eskiyse o kıyas da sayılmaz.
+- **Gün aşırı bütün vücut** yapanda 3 günlük ara olmadığı için "yavaş" kararı çıkmaz, bilerek böyle: 2 günde düşüşün nedeni diyet ya da hastalık da olabilir, kıyaslayacak uzun ara yok. Ağırlıkları gerileyen kas için "set azalt" kartı yine çıkar.
+- **"Öne al"** artık aynı kasın başka bir hareketinden sonra gelen hareketi de yakalar ve öncelikli kasın hareketlerinin önüne geçmez.
+- **Paylar:** russian twist ve side plank karına 1 yerine 0,5 yazar, cable twist ve side bend ile aynı. Oturarak face pull'un rotator cuff payı ayaktakiyle eşit (0,5). Hepsi tasarım tahmini.
+- **Preacher hammer curl** evde önerilen ve seçilebilen hareketlerden çıktı.
+- **Ön kol ve bel** hiç set almasa da listede görünür, bilek gibi.
+
 ## v5.5: Yeni kaslar, geniş hareket havuzu, yıldızlı sistemler ve kayıttan öneriler (18.12.2026)
 - **Yeni kaslar:** oblikler, rotator cuff, boyun, bilek, kalça bükücü. Payları ayrı alanda (`side`) durur, bu yüzden puana, seans uzunluğuna ve önerilere katılmaz (kullanıcı kararı). Paylar tasarım tahmini.
 - **Teres major kanada, teres minor rotator cuff'a dahil.** Teres major kanatla aynı işi yapar: kolu gövdeye ve geriye çeker, içe döndürür ([Ackland ve ark. 2008](https://pubmed.ncbi.nlm.nih.gov/18691376/), [StatPearls](https://www.ncbi.nlm.nih.gov/books/NBK580487/)). Teres minor ise infraspinatus ile birlikte kolu dışa döndürür. Aynı gruplama [sırt rehberi videosunda](https://www.youtube.com/watch?v=9k-S4iN7B5A) da var (1:00 ve 2:40). İki makale özetten okundu.

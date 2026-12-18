@@ -1,5 +1,6 @@
 /* İngilizce sözlük: Türkçe metin → karşılığı. Kuralları dil.js'te */
 const EN = {
+  "Öne al": "Move it up",
   "Smith machine row (geniş tutuş)": "Smith machine row (wide grip)",
   "Puanını etkilemezler. Çoğu başka hareketlerde yardımcı çalışır, istersen kendi hareketini de ekleyebilirsin.": "These don't affect your score. Most of them get indirect work from other exercises, and you can add a direct exercise if you like.",
   "hızlı": "fast",
@@ -9,7 +10,7 @@ const EN = {
   "Araya 2 gün girince ağırlıkların düşüyor, 3 gün girince geri geliyor.": "Your lifts drop after 2 days of rest and come back after 3.",
   "Ertesi gün bile aynı ağırlıkları yapabiliyorsun.": "You can repeat the same lifts even the next day.",
   "Araya 2 gün girince ağırlıkların düşmüyor.": "Your lifts don't drop after 2 days of rest.",
-  "Antrenmanın sonlarında, yorgunken yapıyorsun. Başa alıp 2-3 hafta izle, önce yapılan harekette güç daha çok artar.": "You do it late in the workout, when you're tired. Move it first and watch it for 2-3 weeks: strength grows more on exercises done early.",
+  "Sonlarda ya da aynı kasın başka bir hareketinden sonra, yorgunken yapıyorsun. Öne alıp 2-3 hafta izle, önce yapılan harekette güç daha çok artar.": "You do it late or after another exercise for the same muscle, when you're tired. Move it up and watch it for 2-3 weeks: strength grows more on exercises done early.",
   "Tekniğini kontrol et. Düzelmezse aynı kası çalıştıran başka bir hareketle değiştir.": "Check your technique. If that doesn't fix it, swap it for another exercise for the same muscle.",
   "Tükeniş: bir tekrar daha çıkmıyor": "Failure: you can't do one more rep",
   "Tükeniş ötesi (drop set, rest-pause)": "Beyond failure (drop sets, rest-pause)",
@@ -42,7 +43,7 @@ const EN = {
   "Oblikler": "Obliques",
   "Gövdeyi yana büker ve döndürür.": "Bends and rotates your torso.",
   "Rotator cuff": "Rotator cuff",
-  "Infraspinatus ve teres minor da burada. Kolu dışa döndürür, omzu yerinde tutar.": "Includes the infraspinatus and teres minor. Rotates the arm outward and keeps the shoulder in place.",
+  "Infraspinatus, teres minor ve subscapularis burada. Kolu dışa ve içe döndürür, omzu yerinde tutar.": "Includes the infraspinatus, teres minor and subscapularis. Rotates the arm outward and inward and keeps the shoulder in place.",
   "Boyun": "Neck",
   "Başı öne, arkaya ve yana eğer.": "Tilts your head forward, back and sideways.",
   "Bilek": "Wrist",

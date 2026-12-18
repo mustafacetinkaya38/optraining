@@ -637,6 +637,7 @@ test('geniş havuz seçilir ve puanlanır ama kendiliğinden önerilmez', () => 
   assert.ok(D.EXERCISES.length >= 240 && D.POOL.length < D.EXERCISES.length && D.POOL.every(e => !e.wide)); assert.equal(new Set(D.EXERCISES.map(e => e.id)).size, D.EXERCISES.length);
   for (const gear of ['gym', 'basic', 'home']) for (const s of E.buildPlan({ days: [0, 2, 4], time: 60, gear }).sessions) for (const i of s.items) assert.ok(!D.EX[i.ex].wide, i.ex);
   for (const [l, id] of [['High to low cable fly 2x10', 'hilofly'], ['Low to high cable fly 2x10', 'inccfly'], ['Reverse lunge 3x8', 'rlunge'], ['Ters tutuş lat pulldown 3x8', 'ugpulldown'], ['Barbell squat 3x5', 'squat'], ['Reverse squat 3x5', 'squat'], ['Boyun yana 2x15', 'neckside'], ['Tek bacak leg extension 2x10', 'slegext']]) assert.equal(one(l)[0], id, l);
+  assert.ok(['preacher', 'prehammer', 'prevcurl'].every(x => !E.canDo(x, 'home') && E.canDo(x, 'gym')));
   const own = E.buildPlan({ days: [0, 2, 4], time: 75, own: ['bbcl'] }); assert.ok(own.sessions.some(s => s.items.some(i => i.ex === 'bbcl')), 'kişinin kendi hareketi yine korunur');
 });
 
@@ -651,12 +652,18 @@ test('dinlenme: izole hareketin ayrı süresi olur, programda yazan süre ayarda
 
 test('kayıttan toparlanma hızı ve ilerlemeyen hareket', () => {
   const K = require('./log.js'), DAY = 864e5, t0 = Date.UTC(2026, 8, 7, 17), now = t0 + 50 * DAY, ex = ['bench', 'legext', 'mlateral'];
-  const log = (days, w) => Array.from({ length: 7 }, (_, k) => days.map((d, j) => ({ id: t0 + (k * 7 + d) * DAY, items: ex.map(e => ({ ex: e, sets: [{ w: w(k, j), r: 8 }] })) }))).flat();
+  const log = (days, w, n = 2) => Array.from({ length: 7 }, (_, k) => days.map((d, j) => ({ id: t0 + (k * 7 + d) * DAY, items: ex.map(e => ({ ex: e, sets: Array.from({ length: n }, () => ({ w: w(k, j), r: 8 })) })) }))).flat();
   assert.equal(K.recoveryOf(log([0, 2, 4], (k, j) => (60 + k) * [1, .97, .95][j]), now), 1.5); assert.equal(K.recoveryOf(log([0, 2, 4], (k, j) => 60 + k * 3 + j), now), 1);
   assert.equal(K.recoveryOf(log([0, 1, 3, 4], (k, j) => 60 + k * 4 + j), now), .8); assert.equal(K.recoveryOf(log([0, 2, 4], (k, j) => 60 + k).slice(0, 5), now), null); assert.equal(K.recoveryOf([], now), null);
   assert.equal(K.recoveryOf(log([0, 2, 4], (k, j) => (60 + k) * [1, .97, .95][j]), now + 90 * DAY), null, 'eski kayıttan karar çıkmaz');
   assert.equal(K.recoveryOf(log([0, 3], (k, j) => 60 + k), now), null, 'kısa arayı hiç denemeyen için karar verilmez');
+  for (const n of [1, 5]) { assert.equal(K.recoveryOf(log([0, 2, 4], (k, j) => (60 + k) * [1, .97, .95][j], n), now), null, n + ' setle karar çıkmaz'); assert.equal(K.recoveryOf(log([0, 1, 3, 4], (k, j) => 60 + k * 4 + j, n), now), null, n + ' set'); }
+  const of = k => D.EXERCISES.filter(e => !e.neutral && e.mus[k] === 1 && Object.values(e.mus).filter(c => c === 1).length === 1).map(e => e.id), rot = n => Array.from({ length: 25 }, (_, i) => ({ id: t0 + i * 2 * DAY, items: ['chest', 'quads', 'biceps'].map(k => ({ ex: of(k)[i % n], sets: [{ w: 60 + i, r: 8 }, { w: 60 + i, r: 8 }] })) }));
+  assert.equal(K.recoveryOf(rot(4), now), 1, '8 gün önceki kayıtla kıyaslanır'); assert.equal(K.recoveryOf(rot(8), now), null, '16 gün önceki kayıt toparlanmayı göstermez');
   const p = E.parse('Pazartesi, Perşembe: A\nPec deck fly 2x8\nFrontal flap 2x8\nLeg extension 2x8\nMachine chest press 2x8'), list = Array.from({ length: 12 }, (_, i) => ({ id: t0 + i * 3.5 * DAY, items: [['pecdeck', 50 + i], ['flapf', 40 + i], ['legext', 60 + i], ['mpress', 70]].map(([e, w]) => ({ ex: e, sets: [{ w, r: 8 }] })) }));
   assert.deepEqual(K.stuckMoves(list, p), [{ ex: 'mpress', si: 0, i: 3, down: false, late: true }]); assert.deepEqual(K.stuckMuscles(list, p), []);
+  const two = { sessions: [{ days: [0], items: ['pecdeck', 'mpress', 'flapf', 'legext', 'dbcurl', 'scalf'].map(ex => ({ ex, sets: 2 })) }] };
+  assert.equal(K.stuckMoves(list, two)[0].late, true, 'ilk yarıda ama aynı kasın başka hareketinden sonra');
+  const at = (ids, ex, f) => K.frontAt(ids.map(x => ({ ex: x })), ex, f); assert.deepEqual([at(['flapf', 'pecdeck', 'mpress'], 'mpress', ['lats']), at(['flapf', 'pecdeck', 'mpress'], 'mpress', []), at(['flapf', 'pecdeck', 'mpress'], 'mpress', ['chest']), at(['pecdeck', 'flapf', 'mpress'], 'mpress', ['lats'])], [1, 0, 0, 0], 'öncelikli kasın önüne geçmez');
   p.sessions[0].items.reverse(); assert.deepEqual(K.stuckMoves(list, p), [], 'başa yeni alındı, biraz bekle'); for (const w of list.slice(-5)) w.items.reverse(); assert.equal(K.stuckMoves(list, p)[0].late, false); p.sessions[0].items = p.sessions[0].items.filter(i => i.ex !== 'pecdeck'); assert.deepEqual(K.stuckMoves(list, p), [], 'kasın tek hareketi ise kas uyarısı çıkar');
 });
