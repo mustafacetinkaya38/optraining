@@ -1,5 +1,11 @@
 # Optraining: modelin notları ve kaynakları
 
+## v5.4.1: Telefonda denenen haritanın düzeltmeleri (18.12.2026)
+- **Seçim:** kas sınırları yumuşatıldı. Seçilen kas parlak kalır, diğerleri solar, çizgi inceldi. Kanat seçilince ortasından çizgi geçmez, iki düzlemin rengi yine ayrı görünür.
+- **İnce şeritler:** biceps'in arkadan, kadında triceps'in önden görünen dar kenarı artık renklenmiyor. Dokunulamayacak kadar inceydiler.
+- **Erkek / Kadın geçişi:** bir kez açılan çizim sayfada hazır bekler, geçiş anında olur. İlk açılışta resimler inene kadar eski çizim durur. İnmiş resim için internete sorulmaz, bu yüzden çizim değişirse dosya adı da değişmeli.
+- **Sürüm yazısına dokununca** bulunduğun sekmede kalırsın. Önceden yarım kalmış antrenman varsa her yenileme Antrenman sekmesini açıyordu. Uygulama baştan açılınca yine o sekme gelir.
+
 ## v5.4: Yeni kas haritası, erkek ve kadın (18.12.2026)
 - **Çizim:** eski şematik figürün yerine önden ve arkadan 3/4 açılı, atletik erkek ve kadın çizimi. Kaslar sekmesindeki Erkek / Kadın seçimi cihazda saklanır. Puanlamayı etkilemez, paylaşım bağlantısına ve yedeğe girmez.
 - **Yapı:** altta kasların SVG yolları (`figure.js`, `DRAWN`), üstte `vucut/` klasöründeki saydam mürekkep resmi. Renk yolda, gölge ve çizgi resimde olduğu için iki temada da aynı çalışır. Seçili kasın çizgisi resmin üstünde ayrıca çizilir.

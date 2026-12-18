@@ -1,5 +1,5 @@
 /* Önce internet, olmazsa kayıtlı kopya: güncellemeler hemen gelir, salonda çekmese de açılır. */
-const CACHE = 'optraining-26';
+const CACHE = 'optraining-27';
 const FILES = ['./', 'style.css', 'en.js', 'dil.js', 'data.js', 'engine.js', 'figure.js', 'log.js', 'kayit.js', 'app.js', 'logo.svg', 'manifest.webmanifest', 'icons/icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 /* Vücut resimleri FILES'ta yok, yalnızca bakılan çizim iner. Sürüm değişince inmiş olanlar yeni kopyaya taşınır */
@@ -15,6 +15,10 @@ self.addEventListener('activate', e => e.waitUntil(tidy().catch(() => {}).then((
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || !(u.origin === location.origin || /^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname))) return;
+  if (u.pathname.includes('/vucut/')) return e.respondWith(caches.match(e.request).then(async hit => { // resimler değişmez, inmişse internete sorulmaz. Yeni çizim yeni adla konur
+    if (hit) return hit;
+    const r = await fetch(e.request); if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copy))); } return r;
+  }));
   // no-cache: tarayıcının 10 dakikalık kopyası yerine sunucudaki son hâli sorar
   e.respondWith(fetch(u.origin === location.origin ? new Request(e.request, { cache: 'no-cache' }) : e.request).then(r => {
     if (r.ok || r.type === 'opaque') { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copy))); }

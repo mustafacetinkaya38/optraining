@@ -11,7 +11,7 @@ const dayShort = (i, L) => L === 7 ? SHORT[i] : `${i + 1}`;
 const STATE = { over: $t`Sınırını aşan`, low: $t`Yetersiz`, none: $t`Hiç çalışmıyor`, good: $t`İyi durumda`, kept: $t`Korumada`, aux: $t`Puana katılmayanlar` };
 const PLANE = { frontal: $t`Kanat (frontal)`, sagittal: $t`Kanat (sagittal)` }; // haritada iki düzlemi gösteren iki parça, listede ve puanda tek Kanat
 const KEY = 'optraining';
-const VERSION = '5.4'; // her yayında artır
+const VERSION = '5.4.1'; // her yayında artır
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -85,14 +85,23 @@ function plates() {
   $('catwhy').innerHTML = `<h2>${c.name} <span>${pts[c.id]}/${c.max}</span></h2><p class="q">${ASKS[c.id]}</p><p>${esc(why(sel))}${['rir', 'fit', 'rep'].includes(sel) && c.max * c.own * (1 - S.res.good) >= 1 ? $t` Setlerin kendisi ${num(c.max * c.own)} puanlık, ama ${S.res.scored.some(k => S.res.mus[k].worn) ? $t`toparlanamayan kaslar` : $t`çalışmayan kaslar`} yüzünden bir kısmı sayılmıyor.` : ''}</p>${['freq', 'net'].includes(sel) && S.fast.list.length ? $t`<button id="faster" data-faster>Frekansı artır</button>` : ''}`;
 }
 const GROUPS = [['over', $t`Sonraki antrenmana kadar dinlenemiyor ya da bir antrenmana çok set yığılıyor. Seans başına seti azalt.`], ['low', $t`Gelişmesi için az. Daha sık çalıştır ya da set ekle.`], ['none', $t`Programda bu kası doğrudan çalıştıran hareket yok.`], ['good', ''], ['kept', $t`Puanını etkilemiyorlar.`], ['aux', $t`Başka hareketlerde zaten çalışıyorlar.`]];
-function body() { // yalnızca seçili çizimin iki resmi yüklenir
-  $('figs').innerHTML = figure(`${S.body}-on`, $t`Vücudun önü`) + figure(`${S.body}-arka`, $t`Vücudun arkası`);
+const pair = () => $('figs').querySelector(`[data-who=${S.body}]`);
+const turn = () => { document.querySelectorAll('.pair').forEach(p => p.classList.toggle('on', p === pair())); $('figs').classList.remove('wait'); };
+function body() { // yalnızca seçili çizimin iki resmi yüklenir, bir kez açılan çizim sayfada kalır
+  if (!pair()) {
+    const p = document.createElement('div'); p.className = 'pair'; p.dataset.who = S.body; p.left = 2;
+    p.innerHTML = figure(`${S.body}-on`, $t`Vücudun önü`) + figure(`${S.body}-arka`, $t`Vücudun arkası`);
+    const came = e => { if (e.type === 'error') e.target.closest('svg').classList.add('plain'); if (!--p.left && p === pair()) turn(); }; // resim gelmezse kaslar düz çizgiyle ayrılır
+    p.querySelectorAll('image').forEach(i => { i.addEventListener('load', came); i.addEventListener('error', came); }); $('figs').append(p);
+  }
+  if (!pair().left || !document.querySelector('.pair.on')) turn(); // resimler inene kadar eski çizim durur
+  else { const p = pair(); $('figs').classList.add('wait'); setTimeout(() => { if (p === pair()) turn(); }, 5000); }
   document.querySelectorAll('[data-body]').forEach(b => b.setAttribute('aria-pressed', b.dataset.body === S.body));
 }
 function muscles() {
   const r = S.res, all = Object.keys(MUSCLES).filter(k => MUSCLES[k].w || r.mus[k].weekly), group = k => S.keep.includes(k) ? 'kept' : MUSCLES[k].w ? r.mus[k].state : 'aux', sel = S.mus;
   document.querySelectorAll('.m').forEach(p => { const k = p.dataset.m; p.setAttribute('class', `m ${MUSCLES[k].w && !S.keep.includes(k) ? partState(r.mus[k], p.dataset.plane) : ''} ${k === sel ? 'sel' : ''}`); });
-  document.querySelectorAll('#figs svg').forEach(outline);
+  document.querySelectorAll('#figs svg').forEach(v => outline(v, sel)); $('figs').classList.toggle('picked', !!sel);
   const L = r.cycle, cells = Array.from({ length: L * Math.ceil(6 / L) }, (_, i) => i); // kısa döngüler tekrar edilerek gösterilir
   $('weekh').textContent = L === 7 ? $t`Kasların bu hafta` : $t`Kasların bu döngüde`;
   $('week').style.setProperty('--n', cells.length); $('week').classList.toggle('tight', cells.length > 8);
@@ -551,8 +560,7 @@ function change(fn) { const p = work(), was = snap(); fn(p); const t = commit(p)
 
 /* ---------- olaylar ---------- */
 body();
-$('figs').addEventListener('error', e => e.target.closest('svg')?.classList.add('plain'), true); // resim gelmezse kaslar düz çizgiyle ayrılır
-addEventListener('online', () => { if (document.querySelector('#figs .plain')) { body(); muscles(); } });
+addEventListener('online', () => { const bad = [...document.querySelectorAll('.pair')].filter(p => p.querySelector('.plain')); if (bad.length) { bad.forEach(p => p.remove()); body(); muscles(); } });
 $('demo').innerHTML = sysStrip(SYSTEMS.find(s => s.id === 'ulppl'));
 $('dreps').innerHTML = REPS.map(r => `<option>${r}</option>`).join('');
 $('cats').innerHTML = CATS.map(c => `<div class="cat"><b>${c.max}</b><strong>${c.name}</strong><span>${ABOUT[c.id]}</span></div>`).join('');
@@ -874,8 +882,8 @@ if (shared) {
     render();
   }).catch(() => {});
 } else {
-  if (location.hash) S.tab = location.hash.slice(1);
-  if (LOG.active()) S.tab = 'kayit'; // yarım kalan antrenman önce gelir
+  const at = location.hash.slice(1); // sayfa yenilenince aynı sekmede kalır
+  if (TABS.includes(at)) S.tab = at; else if (LOG.active()) S.tab = 'kayit'; // uygulama baştan açılınca yarım kalan antrenman önce gelir
   render();
 }
 }
