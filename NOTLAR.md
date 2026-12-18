@@ -1,5 +1,13 @@
 # Optraining: modelin notları ve kaynakları
 
+## v5.1: Puanlama kararları (18.12.2026)
+- **Tükenişe uzaklık:** eğri yumuşadı. Aynı full body 1-2 RIR'da 89, 3'te 84, 4'te 66, 5'te 49 alıyor (önce 77, 43, 14). [Robinson ve ark. 2024](https://sportrxiv.org/index.php/server/preprint/view/295) büyümenin tükenişten uzaklaştıkça azaldığını ama birden kesilmediğini buldu. Kesin katsayıya ulaşamadım, ara değerler benim tercihim.
+- **Çok set:** toparlanamayan kasın taban puanı (`WORN` 0,12 → 0,28), toparlanma eğrisinin kuyruğu ve uzun antrenman kesintisi yumuşadı. Seans başına set arttıkça büyüme azalarak artıyor, düşmüyor ([Remmert ve ark., ön baskı](https://sportrxiv.org/index.php/server/preprint/view/537)); [Nunes ve ark. 2021](https://pubmed.ncbi.nlm.nih.gov/32077380/) sona kalan hareketin daha az büyüdüğünü göstermedi. Yüksek hacimli PPL 52 → 60. İyi programlar aynı kaldı (90 civarı). Model hâlâ toparlanmayı esas alır: antrenman başına 65 set 55'in altında kalır.
+- **Ön ve arka bacağın bölümleri:** yalnızca press / squat yapan ön bacak, yalnızca kalça hareketi yapan arka bacak hafif kesinti alır (frekans ×0,92, net uyarı ×0,8, kapsam ×0,75). Leg extension rectus femoris'i %13,2, leg press %1,1 büyüttü ([MR çalışması](https://www.strengthlog.com/leg-press-vs-leg-extension/)). Biceps femoris kısa başı kalçayı geçmez, kalça hareketi onu çalıştırmaz (anatomi, doğrudan büyüme ölçümü bulamadım). Evde bu hareketler yapılamadığı için ev programı en çok ~1-2 puan geride kalır.
+- **Aynı günlerde daha iyi bölünme:** kasların yarıdan fazlası haftada 1 kez çalışıyorsa aynı günlere full body ya da upper / lower kurulur ve ayrı kart olarak gösterilir. 3 günlük bro split 49, kendi en iyi hâli 58, aynı günlerde full body 92. Kart hızlı kurulumla hesaplanır, uygulanınca "en iyi hâli" ayrıca önerilir.
+- **Ekipman:** Puan sekmesinde ve ayarlarda "Nerede çalışıyorsun?" sorulur. Sorulmadıysa bütün hareketleri evde yapılabilen program ev sayılır. Öneriler, zayıf hareket değişimi ve öncelikli kas kontrolü bu yere göre hareket seçer.
+- **Yapılmadı:** A / B'yi haftalara dönüşümlü yazmak (ABA / BAB) ölçüldü, puanı ±1 oynatıyor ve baldır ile karın yine yetersiz kalıyor. Belgedeki hareket sırası cezası, 16 set sınırı ve 35/25/20/20 dağılımı alınmadı.
+
 ## v5.0: Antrenman kaydı ve siyah zemin (17.12.2026)
 - **Neden:** puan bir tahmin, toparlanmanın asıl ölçüsü ağırlıkların artması. Kayıt bu ölçüyü uygulamaya getirir.
 - **Dosyalar:** mantık `log.js`, ekran `kayit.js`. Kayıtlar `optraining-log` anahtarında, programdan ayrı durur. Program silinse de kalır.

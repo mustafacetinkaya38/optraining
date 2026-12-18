@@ -330,16 +330,16 @@ const NET_TARGET = 3.6; // haftada 3 x ~2 set ya da FBEOD ~1.5 set civarı
 /* Toparlanma süresi (1 RIR, normal kas): 1-3 set 48 saatte (3×'te 1-3 set, 2×'te 3-5 set), 6-8 set tükenişe 4-6 gün sürer. Tek set bile 24 saatte tam toparlanmaz */
 const RECOVERYDAYS_P = [[0, 0], [1, 1.1], [2, 1.6], [3, 2], [4, 2.45], [6, 3.55], [9, 4.8], [14, 6.5], [20, 7.5]], recoveryDays = s => lerp(RECOVERYDAYS_P, s);
 /* Uyarıcı tekrarlar ve RIR: yüksek eşikli lifler yalnızca tükenişe son ~5 tekrarda uyarılır.
-   0 RIR ≈ 5, 1 RIR ≈ 4, 2 RIR ≈ 3 uyarıcı tekrar; 5+ RIR neredeyse uyarı vermez. Tükeniş ötesi (-1: drop set, rest-pause, zorlama) yüksek CNS yorgunluğu, hasar ve ödem üretir */
-const EFFORT_P = [[0, 1], [1, 1], [2, .94], [3, .78], [4, .48], [5, .18], [6, 0]], effort = rir => lerp(EFFORT_P, rir);
-const EFFORTSCORE_P = [[-1, .50], [0, .92], [.5, 1], [2, 1], [3, .80], [4, .45], [5, .15], [6, 0]], effortScore = rir => lerp(EFFORTSCORE_P, rir);
+   Ölçümlerde büyüme tükenişten uzaklaştıkça azalıyor ama birden kesilmiyor (Robinson ve ark. 2024), bu yüzden eğri yumuşak iner. Tükeniş ötesi (-1: drop set, rest-pause, zorlama) yüksek CNS yorgunluğu, hasar ve ödem üretir */
+const EFFORT_P = [[0, 1], [1, 1], [2, .95], [3, .85], [4, .71], [5, .56], [6, .42], [8, .22], [10, .1]], effort = rir => lerp(EFFORT_P, rir);
+const EFFORTSCORE_P = [[-1, .50], [0, .92], [.5, 1], [2, 1], [3, .85], [4, .65], [5, .45], [6, .3], [8, .12], [10, .05]], effortScore = rir => lerp(EFFORTSCORE_P, rir);
 /* Bir setin uyarısı tekrar, dinlenme ve harekete bağlı. 4-8 tekrar tatlı nokta: 5RM'de 1. tekrardan tam katılım, yüksek tekrarda kalsiyum iyonu (Ca²⁺) ve CNS yorgunluğu artar.
    Kısa dinlenmede supraspinal CNS yorgunluğu geçmez, sonraki setlerin motor ünite katılımı düşer; ilk set etkilenmez */
 const REPSTIM_P = [[1, .35], [2, .55], [3, .75], [4, .94], [5, 1], [20, 1], [30, .85], [50, .6], [100, .2]], repStim = r => lerp(REPSTIM_P, r);
 const RESTSTIM_P = [[30, .15], [60, .62], [90, .82], [120, .94], [150, 1]], restStim = s => lerp(RESTSTIM_P, s);
 const FITSTIM_P = [[4, .5], [5.5, .85], [7, 1]], fitStim = f => lerp(FITSTIM_P, f);
 const FITSCORE_P = [[3, 0], [5, .45], [7, .72], [9, .95], [10, 1]], fitScore = f => lerp(FITSCORE_P, f);
-const LONG_P = [[15, 1], [18, .98], [21, .96], [26, .925], [32, .87], [40, .74], [50, .5], [65, .36], [90, .24]], longStim = n => lerp(LONG_P, n); // uzun antrenmanda kümülatif supraspinal CNS yorgunluğu sonraki hareketlerin motor ünite katılımını düşürür
+const LONG_P = [[15, 1], [18, .98], [21, .96], [26, .93], [32, .89], [40, .83], [50, .75], [65, .64], [90, .5]], longStim = n => lerp(LONG_P, n); // uzun antrenmanda kümülatif supraspinal CNS yorgunluğu sonraki hareketlerin motor ünite katılımını düşürür
 const REPCOST_P = [[1, .6], [3, .92], [4, .95], [8, 1], [10, 1.06], [12, 1.14], [15, 1.25], [20, 1.38], [30, 1.55]], repCost = r => lerp(REPCOST_P, r); // yüksek tekrar aynı uyarıyı daha fazla Ca²⁺ hasarı ve CNS yorgunluğuyla verir
 const FAILCOST_P = [[-1, 1.7], [0, 1.25], [1, 1], [2, .92], [3, .82], [5, .60], [8, .45]], failCost = rir => lerp(FAILCOST_P, rir); // 0 RIR son tekrarı orantısız Ca²⁺ hasarı üretir; 1-2 RIR en iyi SFR
 const REPSCORE_P = [[1, .2], [3, .65], [4, .96], [5, 1], [8, 1], [10, .88], [12, .76], [15, .58], [20, .38], [30, .18]], repScore = r => lerp(REPSCORE_P, r);
@@ -350,12 +350,12 @@ const FREQ_P = [[0, 0], [1, .25], [2, .80], [3, .96], [3.5, 1], [4, .94], [5, .8
 const SETSIN_P = RECOVERYDAYS_P.map(([s, d]) => [d, s]), setsIn = days => lerp(SETSIN_P, days);
 const OVERLAP = .72; // ertesi gün aynı kasa verilen uyarının ne kadarı sayılır: kas hâlâ önceki 48 saatlik uyarı penceresinde olduğu için %20-40'ı (ort. %28) boşa gider
 /* Gereken dinlenme / eldeki dinlenme -> toparlanma çarpanı. Kalsiyum hasarı (ECCF) geçmeden girilen antrenman motor ünite katılımını ve gerilimi düşürür */
-const READY_P = [[1, 1], [1.1, .94], [1.35, .72], [1.7, .52], [2.2, .35], [3, .18], [5, .05]], readiness = x => lerp(READY_P, x);
+const READY_P = [[1, 1], [1.1, .94], [1.35, .78], [1.7, .64], [2.2, .52], [3, .4], [5, .28]], readiness = x => lerp(READY_P, x);
 /* Haftalık toplam set çok düşükse (1-3 set/hafta) sıklık tek başına açığı tam kapatmaz */
 const WEEKSETS_P = [[0, .45], [2, .55], [3, .74], [4, .92], [5.5, 1]], weekSets = s => lerp(WEEKSETS_P, s);
 const INDIRECT = .7; // doğrudan hareketi olmayan, yalnızca yardımcı çalışan kas: tek başına yeterli uyarı almaz (ön omuz hariç)
 const CLEARS = .25; // üst üste günlerin ardından uzun boşluk varsa yorgunluk hafta bitmeden bir miktar atılır, ancak 48 saat ilkesi gereği ceza belirgin kalır
-const WORN = .12; // kronik toparlanamama durumunda uyarı sıfırlanmaz ama çok düşük kalır
+const WORN = .28; // kronik toparlanamama durumunda uyarı sıfırlanmaz ama çok düşük kalır
 const USEFUL = 6; // bir antrenmanda 6 setten sonrası pratikte boşa sayılır
 const nearOf = (k, focus = []) => focus.includes(k) ? .85 : k === 'fdelt' ? .33 : k === 'sdelt' ? .55 : MUSCLES[k].w === 1 ? .67 : .5; // sınırın en az ne kadarı yapılsın; büyük kaslarda ~2/3, yan omuz ~2 set, ön omuz göğüsten pay alır
 
@@ -370,6 +370,7 @@ const CATS = [
   { id: 'rep', name: $t`Tekrar ve dinlenme`, short: $t`Tekrar`, max: 7, color: 'white' },
 ];
 
+const PART_NEED = { quads: ['legext', 'sissy'], hams: ['slcurl', 'llcurl', 'nordic'] }; // bu hareketlerden biri yoksa kasın bir bölümü az çalışır
 const MUSCLE_IDS = Object.keys(MUSCLES), SUM = (on, days, f) => { let a = 0; for (const d of on) a += days[d][f]; return a; };
 const PARTS_OF = new Map(), partsOf = ex => { let l = PARTS_OF.get(ex); if (!l) { l = Object.entries(ex.mus).map(([k, c]) => [k, c]); l.top = Math.max(...l.map(x => x[1])); PARTS_OF.set(ex, l); } return l; };
 function analyze(program, fallback = {}) {
@@ -440,6 +441,9 @@ function analyze(program, fallback = {}) {
       m.planes = [...new Set(Object.keys(m.from).map(id => LAT_PLANE[id]).filter(Boolean))];
       if (m.freq && !keep.includes(k) && m.planes.length === 1) { m.freqScore *= .85; m.netScore *= .75; m.have *= .65; }
     }
+    /* Ön bacakta rectus femoris press ve squat'ta çok az büyür, leg extension ister. Arka bacakta biceps femoris kısa başı kalçayı geçmez, leg curl ister */
+    const need = PART_NEED[k]; m.gap = !!need && m.freq > 0 && !keep.includes(k) && !Object.keys(m.from).some(id => need.includes(id));
+    if (m.gap) { m.freqScore *= .92; m.netScore *= .8; m.have *= .75; }
     if (keep.includes(k) && on.length) { // kaybı karşılayacak uyarı varsa korumadaki kas eksik sayılmaz
       const held = real / long * clamp(stim / Math.max(1e-9, ATROPHY * (L - cover.size)));
       m.held = held > .99; m.freqScore = Math.max(m.freqScore, held); m.netScore = Math.max(m.netScore, held); m.have = Math.max(m.have, held);
@@ -662,8 +666,13 @@ function tune(program, opts = {}) {
   const p = clone(program); p.def = { ...p.def, rir: 1, rest: 180 }; eachItem(p, i => { i.reps = [5, 8]; i.rir = i.rest = null; });
   return polish(easeOff(nearUp(topUp(easeOff(p, all), all).program, all).program, all), all);
 }
+/* Daha iyi karşılığı, kişinin çalıştığı yerde yapılabiliyorsa */
+function betterOf(id, gear = 'gym') {
+  const alt = EX[id]?.alt; if (!alt || canDo(alt, gear)) return alt || null;
+  const k = MUSCLE_IDS.find(m => isMain(id, m)); return (GEAR_PICKS[gear][k] || []).find(x => x !== id && EX[x].fit >= EX[id].fit + 1) || null;
+}
 function suggest(program, fallback) {
-  const base = analyze(program, fallback), out = [];
+  const base = analyze(program, fallback), out = [], gear = fallback?.gear || 'gym', picks = gear === 'gym' ? BEST : GEAR_PICKS[gear]; // salonda izole hareket: eklenen set başka kası (korumadakini de) çalıştırmasın
   const add = (title, why, fn, min = .75) => {
     const p = clone(program); const q = fn(p) || p, r = analyze(q, fallback), gain = r.raw - base.raw;
     if (gain >= min && r.total >= base.total && serialize(q) !== serialize(program)) out.push({ title, why, program: q, gain: r.total - base.total, to: r.total, raw: r.raw });
@@ -678,10 +687,11 @@ function suggest(program, fallback) {
   const thin = spread(program); // aynı antrenman üst üste günlerde: set azaltmaktan önce araya gün koymak gerekir
   if (thin) { const r = analyze(thin, fallback); if (r.total > base.total) { out.unshift({ title: $t`Araya bir gün koy`, why: $t`Aynı kasları üst üste günlerde çalıştırıyorsun. Ertesi gün çoğu kas toparlanmamış, önceki antrenmanın etkisi de geçmemiş olur. Bu yüzden ikinci antrenmanın bir kısmı boşa gider.`, program: thin, gain: r.total - base.total, to: r.total, first: true }); } }
 
-  if (thin && program.cycle !== 2) { // günlerini değiştirmek istemeyene: aynı günlerde aynı kasları üst üste getirmeyen düzen
+  const often = base.scored.filter(k => base.mus[k].freq), rare = !thin && (program.cycle || 7) === 7 && !partial(program) && often.filter(k => base.mus[k].freq < 1.6).length > often.length / 2; // kasların çoğu haftada 1 kez çalışıyor: asıl kayıp bölünmede
+  if ((thin && program.cycle !== 2) || rare) { // günlerini değiştirmek istemeyene: aynı günlerde daha iyi bir bölünme
     const days = [...new Set(program.sessions.flatMap(s => s.days))].sort((a, b) => a - b), big = program.sessions.some(s => s.items.reduce((a, i) => a + i.sets, 0) > 20);
-    const split = buildPlan({ ...fallback, time: fallback?.time || (big ? 90 : 75), cycle: program.cycle || 7, days, own: [...new Set(program.sessions.flatMap(s => s.items.map(i => i.ex)))].filter(id => EX[id]) }), r = analyze(split, fallback);
-    if (split.sessions.length > 1 && r.total >= Math.max(base.total, best ? analyze(best, fallback).total : 0) + 5) out.push({ title: $t`Günlerini koru, antrenmanı böl: ${list(split.sessions.map(s => s.name))}`, why: $t`Aynı günlerde gelirsin ama üst üste gelen günlerde farklı kaslar çalışır, hepsi toparlanır.`, program: split, gain: r.total - base.total, to: r.total, raw: r.raw, split: true });
+    const split = buildPlan({ ...fallback, quick: rare, time: fallback?.time || (big ? 90 : 75), cycle: program.cycle || 7, days, own: [...new Set(program.sessions.flatMap(s => s.items.map(i => i.ex)))].filter(id => EX[id]) }), r = analyze(split, fallback);
+    if ((rare || split.sessions.length > 1) && r.total >= Math.max(base.total, best ? analyze(best, fallback).total : 0) + 5) out.push({ title: rare ? $t`Aynı günlerde ${list(split.sessions.map(s => s.name))} yap` : $t`Günlerini koru, antrenmanı böl: ${list(split.sessions.map(s => s.name))}`, why: rare ? $t`Şimdi çoğu kas haftada bir kez çalışıyor. Antrenman günlerin aynı kalır ama her kas haftada daha sık çalışır.` : $t`Aynı günlerde gelirsin ama üst üste gelen günlerde farklı kaslar çalışır, hepsi toparlanır.`, program: split, gain: r.total - base.total, to: r.total, raw: r.raw, split: true });
   }
 
   const heavy = base.scored.filter(k => base.mus[k].tired.length || base.mus[k].perSession > 6), was = out.length;
@@ -712,8 +722,8 @@ function suggest(program, fallback) {
     const L = p.cycle || 7, days = p.sessions.filter(s => s.days.length); if (!days.length) return;
     miss.forEach(k => { const seen = new Set(), own = days.filter(s => suits(s, k));
       (own.length ? own : days).forEach(s => { if (s.days.some(d => seen.has(d) || seen.has((d + L - 1) % L) || seen.has((d + 1) % L)) || seen.size >= 3) return;
-        const sets = Math.min(2, room(s)), had = s.items.find(i => i.ex === BEST[k][0]); if (sets < 1) return;
-        s.days.forEach(d => seen.add(d)); if (had) had.sets += sets; else s.items.push({ ex: BEST[k][0], raw: '', sets, reps: [5, 8], rir: null, rest: null }); }); });
+        const sets = Math.min(2, room(s)), had = s.items.find(i => i.ex === picks[k][0]); if (sets < 1) return;
+        s.days.forEach(d => seen.add(d)); if (had) had.sets += sets; else s.items.push({ ex: picks[k][0], raw: '', sets, reps: [5, 8], rir: null, rest: null }); }); });
   });
 
   if (out.length > had) { const now = analyze(out[had].program, fallback), put = miss.filter(k => now.mus[k].freq), left = miss.length - put.length; out[had].title = left > 0 ? $t`Eksik kasların bir kısmını ekle: ${list(put.map(M))}` : `${out[had].title}: ${list(put.map(M))}`; if (left) out[had].why += $t` ${list(miss.filter(k => !put.includes(k)).map(M)).replace(/^./, c => c.toLocaleUpperCase("tr"))} için yer kalmadı.`; }
@@ -725,12 +735,12 @@ function suggest(program, fallback) {
   if (twin && analyze(more.program, fallback).raw > fill.raw) out.splice(out.indexOf(fill), 1);
   if (spare.length && (!twin || !out.includes(fill))) add($t`Toparlanma payın var: ${list(spare.map(M))}`, $t`Bu kaslarda sonraki antrenmana kadar toparlanabileceğin setin epey altındasın. Sınırı aşmadan set ekledim, olabildiğince farklı bir hareketle.`, () => more.program, spare.some(k => base.mus[k].state === 'low') ? .75 : 2);
 
-  const weak = new Set(); eachItem(program, i => { if (EX[i.ex].alt) weak.add(i.ex); });
-  if (weak.size) add($t`Zayıf hareketleri değiştir`, [...weak].slice(0, 3).map(id => $t`${EX[id].name} yerine ${EX[EX[id].alt].name}`).join('; ') + (weak.size > 3 ? $t` ve ${weak.size - 3} değişiklik daha.` : '.'),
-    p => p.sessions.forEach(s => { s.items = s.items.filter(i => { const alt = EX[i.ex]?.alt; if (!alt) return true; const had = s.items.find(x => x !== i && x.ex === alt); if (had) { had.sets = Math.max(had.sets, Math.min(3, had.sets + i.sets)); return false; } i.ex = alt; return true; }); }));
+  const weak = new Set(); eachItem(program, i => { if (betterOf(i.ex, gear)) weak.add(i.ex); });
+  if (weak.size) add($t`Zayıf hareketleri değiştir`, [...weak].slice(0, 3).map(id => $t`${EX[id].name} yerine ${EX[betterOf(id, gear)].name}`).join('; ') + (weak.size > 3 ? $t` ve ${weak.size - 3} değişiklik daha.` : '.'),
+    p => p.sessions.forEach(s => { s.items = s.items.filter(i => { const alt = betterOf(i.ex, gear); if (!alt) return true; const had = s.items.find(x => x !== i && x.ex === alt); if (had) { had.sets = Math.max(had.sets, Math.min(3, had.sets + i.sets)); return false; } i.ex = alt; return true; }); }));
   let few = 0, many = 0; eachItem(program, i => { const r = i.reps || program.def?.reps || fallback?.reps || DEFAULTS.reps; (r[0] + r[1]) / 2 < 4 ? few += i.sets : many += i.sets; }); const shortReps = few > many;
   add($t`Tekrarları 4-8 aralığına çek`, shortReps ? $t`1-3 tekrarlık setler güç içindir, kas için yeterli uyarı vermez.` : $t`Aynı etkiyi daha az yorgunlukla alırsın, ağırlık takibi de kolaylaşır.`, p => { eachItem(p, i => { if (!NO_LOAD.includes(i.ex)) i.reps = [5, 8]; }); });
-  add($t`Setleri 1-2 tekrar kala bitir`, program.def?.rir < 0 || program.sessions.some(s => s.items.some(i => i.rir < 0)) ? $t`Drop set, rest-pause, negatif ve zorlama tekrar gibi tükeniş ötesi yöntemler çok yorar ve toparlanmayı uzatır, belirgin ek büyüme getirmez.` : $t`Tükenişe 5 tekrar kala bırakılan set kası neredeyse hiç büyütmez, her seti tükenişe götürmek ise toparlanmayı uzatır.`, p => { eachItem(p, i => { i.rir = null; }); p.def.rir = 1; });
+  add($t`Setleri 1-2 tekrar kala bitir`, program.def?.rir < 0 || program.sessions.some(s => s.items.some(i => i.rir < 0)) ? $t`Drop set, rest-pause, negatif ve zorlama tekrar gibi tükeniş ötesi yöntemler çok yorar ve toparlanmayı uzatır, belirgin ek büyüme getirmez.` : $t`Set tükenişten ne kadar uzak biterse kası o kadar az büyütür. Her seti tükenişe götürmek ise toparlanmayı uzatır.`, p => { eachItem(p, i => { i.rir = null; }); p.def.rir = 1; });
   add($t`Setler arası 3 dk dinlen`, $t`Kısa dinlenmede sinir sistemi yorgunluğu bir sonraki setin uyarısını düşürür.`, p => { eachItem(p, i => { i.rest = null; }); p.def.rest = 180; });
   /* "En iyi hâli" başka hiçbir öneriden kötü olamaz: baştan kurulan program, kişinin programının ve en iyi tek düzeltmenin rötuşlanmış hâliyle yarışır */
   const own = out.find(x => x.keeps), sole = out.filter(x => !x.keeps && !x.first && !x.split).sort((a, b) => b.raw - a.raw)[0];
@@ -750,7 +760,7 @@ function focusCheck(program, fallback, k) {
   const base = analyze(program, fallback), m = base.mus[k], out = [], focus = fallback?.focus || [k];
   const mains = s => s.items.filter(i => isMain(i.ex, k)), live = program.sessions.filter(s => s.days.length);
   const used = [...new Set(live.flatMap(s => mains(s).map(i => i.ex)))].sort((a, b) => EX[b].fit - EX[a].fit);
-  const best = used[0] && EX[used[0]].fit >= 8 ? used[0] : BEST[k][0];
+  const best = used[0] && EX[used[0]].fit >= 8 ? used[0] : GEAR_PICKS[fallback?.gear || 'gym'][k][0];
   const put = (ok, text, btn, fn) => { const it = { ok, text }; if (fn) { const p = clone(program); if (fn(p) !== false) Object.assign(it, { btn, program: p, total: analyze(p, fallback).total }); } out.push(it); return it; };
   const addDays = (max = 1) => m.tired.length ? null : p => { // toparlanmayı bozmayan günlere 2'şer set ekle
     const before = m.tired.length; let added = 0;
@@ -846,7 +856,7 @@ function alternate(program, opts) {
 
 /* sessions verilirse o sistemin antrenmanlarını ve günlerini olduğu gibi doldurur. Verilmezse:
    Gidilebilen günlere tüm vücut / üst / alt dağıtımlarını dener, her birini puanı en çok artıran seti ekleyerek süre dolana kadar doldurur, en iyisini verir */
-function buildPlan({ days = [0, 2, 4], cycle = 7, time = 60, gear = 'gym', focus = [], keep = [], recovery = 1, sessions = null, own = [] } = {}) {
+function buildPlan({ days = [0, 2, 4], cycle = 7, time = 60, gear = 'gym', focus = [], keep = [], recovery = 1, sessions = null, own = [], quick = false } = {}) { // quick: öneri kartı için, ince ayar aramasını atlar
   if (!sessions && cycle === 7 && days.length === 7) { days = [0, 1]; cycle = 2; } // her gün antrenman: bir gün üst bir gün alt, böylece hiçbir kas üst üste çalışmaz
   const base = GEAR_PICKS[gear] || GEAR_PICKS.gym, picks = Object.fromEntries(Object.keys(base).map(k => { // own: kişinin zaten yaptığı iyi hareketler öne geçer
     const mine = own.filter(id => isMain(id, k) && EX[id].fit >= 7 && EX[id].fat <= 1.25 && canDo(id, gear)).sort((a, b) => EX[b].fit - EX[a].fit);
@@ -901,8 +911,8 @@ function buildPlan({ days = [0, 2, 4], cycle = 7, time = 60, gear = 'gym', focus
       s.items = COMPACT[gear in COMPACT ? gear : 'gym'].map(([k, id]) => has.includes(k) && !keep.includes(k) && item(own.filter(x => isMain(x, k) && !isolates(x, k) && EX[x].fit >= 7 && canDo(x, gear)).sort((a, b) => EX[b].fit - EX[a].fit)[0] || id, 1)).filter(Boolean).concat(s.items.filter(i => keep.some(k => isMain(i.ex, k)))); }
     if (q.sessions.every(s => s.items.length)) { const t = polish(easeOff(nearUp(topUp(q, all).program, all).program, all), all); const tr = analyze(t, fb); if (rate(t) > rate(done) + 3 && now.keys.every(k => !now.mus[k].freq || tr.mus[k].freq) && t.sessions.every(s => size(s) <= cap)) done = t; }
   }
-  done = refine(done, { ...fb, gear, cap, picks });
-  done = alternate(done, { ...fb, gear, cap, picks });
+  if (!quick) done = refine(done, { ...fb, gear, cap, picks });
+  if (!quick) done = alternate(done, { ...fb, gear, cap, picks });
   if (analyze(done, fb).keys.some(k => analyze(done, fb).mus[k].tired.length)) { const t = easeOff(done, { ...fb, gear }); if (worthOf(t, { ...fb, gear, picks }) > worthOf(done, { ...fb, gear, picks }) - 3) done = t; } // toparlanamayan kas bırakma
   const order = [...focus, ...Object.keys(PLAN_ORDER)]; for (const s of done.sessions) { const pos = i => { const n = order.findIndex(k => isMain(i.ex, k)); return n < 0 ? 99 : n; }; s.items = s.items.map((x, i) => [x, i]).sort((a, b) => pos(a[0]) - pos(b[0]) || a[1] - b[1]).map(x => x[0]); } // sonradan eklenen hareket kendi kasının yanına gelir
   for (const s of done.sessions) delete s.mus;
