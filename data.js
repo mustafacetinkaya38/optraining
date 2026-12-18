@@ -43,12 +43,12 @@ dips|Dips|chest:1,triceps:1,fdelt:.5|7|1.2|dips,dip,triceps dips,tricep dips,par
 pushup|Push up|chest:1,triceps:.5,fdelt:.5|5|1|push up,push ups,sinav,snav|Yük artırmak zor, tükeniş yüksek tekrara kayar|mpress
 
 pulldown|Lat pulldown|lats:1,biceps:.5,uback:.5|8.5|1|lat pull down,lat pulley,wide grip lat pull down,wide grip pull down,pull down,lat cekis,kanat cekis,lat machine,one cekis,onde cekis,enseye cekis,yukaridan cekis,asagi cekis|
-cgpulldown|Close grip lat pulldown|lats:1,biceps:.5|9|1|close grip lat pull down,close grip pull down,neutral grip lat pull down,neutral grip pull down,dar tutus lat pull down,dar tutus pull down,v bar pull down|
-sapulldown|Single arm pulldown|lats:1,biceps:.5|9|1|single arm pull down,single arm lat pull down,tek kol pull down,tek kol lat pull down,unilateral pull down|
+cgpulldown|Close grip lat pulldown|lats:1,biceps:.5,rdelt:.5|9|1|close grip lat pull down,close grip pull down,neutral grip lat pull down,neutral grip pull down,dar tutus lat pull down,dar tutus pull down,v bar pull down|
+sapulldown|Single arm pulldown|lats:1,biceps:.5,rdelt:.5|9|1|single arm pull down,single arm lat pull down,tek kol pull down,tek kol lat pull down,unilateral pull down|
 mpulldown|Machine pulldown (geniş tutuş)|lats:1,biceps:.5,uback:.5|9.5|1|machine pulldown,machine pull down,wide grip machine pulldown,genis tutus machine pulldown,hammer pull down,iso lateral pull down,makine pull down|
 highrow|Machine high row (dar tutuş)|lats:1,uback:.5,rdelt:1,biceps:.5|9.5|1|machine high row,high row,hammer high row,iso high row,yuksek row|
 flapf|Frontal flap|lats:1|10|1|frontal flap,flap,lat flap,cuff pull down,lateral flap,yan flap,keenan flap|
-flaps|Sagittal flap|lats:1,rdelt:.5|10|1|sagittal flap,on flap,front flap,cuff pull over|
+flaps|Sagittal flap|lats:1,rdelt:1|10|1|sagittal flap,on flap,front flap,cuff pull over|
 pullup|Pull up|lats:1,biceps:.5,uback:.5|8|1.1|pull up,pull ups,barfiks,weighted pull up,agirlikli barfiks,muscle up|
 apullup|Destekli barfiks|lats:1,biceps:.5,uback:.5|8|1|assisted pull up,machine assisted pull up,assisted pull up machine,destekli barfiks,yardimli barfiks,makinede barfiks|
 chinup|Chin up|lats:1,biceps:1,uback:.5|7.5|1.1|chin up,chin ups,ters barfiks,weighted chin up|
@@ -403,12 +403,13 @@ Leg curl 4x12
 Calf raise 4x15` },
 ];
 
-/* Kanat hareketlerinin düzlemi: frontal (omuz adduksiyonu) ve sagittal (omuz ekstansiyonu). İkisi birlikte farklı lifleri hedefler. */
+/* Kanat hareketlerinin düzlemi: frontal (omuz adduksiyonu) ve sagittal (omuz ekstansiyonu). İkisi birlikte farklı lifleri hedefler.
+   Ekranda alt kanat (frontal) ve üst kanat (sagittal) diye görünür; toparlanma ve puan için tek kastır */
 const LAT_PLANE = Object.fromEntries([
   ...['pulldown', 'mpulldown', 'flapf', 'pullup', 'apullup'].map(id => [id, 'frontal']),
   ...['cgpulldown', 'sapulldown', 'flaps', 'chinup', 'pullover', 'spullover', 'csrown', 'sarow', 'cablerow', 'tbarn', 'meadows', 'bbrown', 'dbrow', 'highrow'].map(id => [id, 'sagittal']),
 ]);
-/* Hareketin ana hedefi. Row arka omza da 1 set yazar ama sırt hareketidir: arka omuz günü hareketi ya da arka omuz seçeneği sayılmaz */
+/* Hareketin ana hedefi. Row ve sagittal flap arka omza da 1 set yazar ama sırt hareketidir: arka omuz günü hareketi ya da arka omuz seçeneği sayılmaz */
 const aimsAt = (e, k) => e.mus[k] === 1 && !(k === 'rdelt' && Object.entries(e.mus).some(([m, c]) => m !== k && c === 1));
 for (const p of PRESETS) p.name = $n(p.name);
 if (typeof module !== 'undefined') module.exports = { aimsAt, PART_TR, MUSCLES, EXERCISES, EX, LAT_PLANE, PRESETS, SYSTEMS, PARTS, PART_NAME, systemSessions, systemText };

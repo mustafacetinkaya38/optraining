@@ -828,15 +828,16 @@ function focusCheck(program, fallback, k) {
 /* ---------- sorulara göre program kurma ---------- */
 const GEAR_PICKS = { // ekipmana göre kas başına en uygun hareketler
   gym: { ...BEST, lats: ['flapf', 'mpulldown'], uback: ['csrow', 'kelso'] },
-  basic: { chest: ['cablefly', 'incdb'], lats: ['sapulldown', 'pulldown'], uback: ['csrow', 'kelso'], sdelt: ['clateral'], rdelt: ['crear'], biceps: ['escurl', 'ccurl'], triceps: ['pushdown', 'ohext'],
+  basic: { chest: ['cablefly', 'incdb'], lats: ['pulldown', 'sapulldown'], uback: ['csrow', 'kelso'], sdelt: ['clateral'], rdelt: ['crear'], biceps: ['escurl', 'ccurl'], triceps: ['pushdown', 'ohext'],
     quads: ['bss', 'squat'], hams: ['hipext', 'rdl'], glutes: ['hipthrust'], calves: ['scalf'], abs: ['crunch'], adds: ['cadd'], fdelt: ['dbohp'] },
   home: { chest: ['incdb', 'dbfly'], lats: ['dbrow'], uback: ['csrow'], sdelt: ['dblateral'], rdelt: ['dbrear'], biceps: ['inccurl', 'dbcurl'], triceps: ['ohext', 'skull'],
     quads: ['bss'], hams: ['rdl'], glutes: ['hipthrust'], calves: ['scalf'], abs: ['situp'], adds: ['copen'], fdelt: ['dbohp'] },
 };
 const NEEDS = { // hangi hareket hangi ortamda yapılamaz
   basic: 'apullup pecdeck mpress incmpress mdecpress smithinc smithbench mpulldown highrow flapf flaps spullover sarow mlateral mohp smithohp revpec mdip legext hack pendulum beltsq legpress slegpress smithsq slcurl llcurl dcalf secalf abductor adductor gkick smithskull mcrunch'.split(' '),
-  home: 'cadd cfraise cablefly inccfly cuffl bench incbench decbench pulldown cgpulldown sapulldown pullover cablerow cablewrow tbar tbarn meadows bbrow bbrown facepull clateral ohp landpress crear rearpull escurl preacher ccurl bayesian ezcurl bbcurl rhammer pushdown xbodytri jmpress cgbench squat fsquat deadlift rackpull trapdl gm crunch chop pallof hipext backext'.split(' '),
+  home: 'cadd cfraise cablefly inccfly cuffl bench incbench decbench pulldown cgpulldown sapulldown pullover cablerow cablewrow tbar tbarn meadows bbrow bbrown facepull clateral ohp landpress crear rearpull escurl preacher ccurl bayesian ezcurl bbcurl rhammer pushdown xbodytri jmpress cgbench squat fsquat deadlift rackpull trapdl gm crunch chop pallof hipext backext pullup chinup dips invrow nordic'.split(' '),
 };
+const BAR = ['pullup', 'chinup', 'dips', 'invrow', 'nordic']; // evde bar, istasyon ya da ayak sabitleyici ister: önerilmez, ama yazan kişinin evde çalışmadığını da göstermez
 const COMPACT = { gym: [['chest', 'mpress'], ['lats', 'mpulldown'], ['quads', 'legpress'], ['hams', 'rdl']], basic: [['chest', 'dbbench'], ['lats', 'pulldown'], ['quads', 'squat'], ['hams', 'rdl']], home: [['chest', 'dbbench'], ['lats', 'dbrow'], ['quads', 'bss'], ['hams', 'rdl']] }; // tek sette birkaç kas
 const canDo = (id, gear) => gear === 'gym' || !(NEEDS.basic.includes(id) || (gear === 'home' && NEEDS.home.includes(id)));
 const TIME_SETS = { 45: 10, 60: 13, 75: 17, 90: 20 }; // minutesOf ile aynı hesap: hareket sayısı set sayısına yakınken bu kadar set sığar
@@ -990,8 +991,10 @@ function isoParts(session, exId, gear = 'gym') {
     if (c < 1 && SMALL.includes(k)) { lost.push(k); continue; }
     const had = rest.filter(i => EX[i.ex] && isolates(i.ex, k)).sort((a, b) => EX[b.ex].fit - EX[a.ex].fit)[0]; // zaten izole hareketi varsa ona set ekle
     if (had && it.sets * c <= .5) { lost.push(k); continue; } // kendi hareketi olan kasın yarım seti tam sete yuvarlanmaz
+    const spare = k === 'rdelt' && !aimsAt(e, k) ? rest.reduce((a, i) => a + i.sets * (EX[i.ex]?.mus[k] || 0), 0) : 0; // row'un arka omuz payı: seansın kalanı o kadar set veriyorsa yeni set yazılmaz, yetmiyorsa yalnızca eksiği yazılır
+    if (spare >= want) { lost.push(k); continue; }
     const pick = had ? had.ex : EXERCISES.filter(x => isolates(x.id, k) && x.fit >= 5 && x.id !== exId && canDo(x.id, gear)).sort((a, b) => BEST[k]?.includes(b.id) - BEST[k]?.includes(a.id) || b.fit - a.fit)[0]?.id;
-    if (pick) parts.push({ k, ex: pick, sets: want, add: !!had }); else lost.push(k);
+    if (pick) parts.push({ k, ex: pick, sets: Math.ceil(want - spare), add: !!had }); else lost.push(k);
   }
   return parts.length > 1 && isMain(parts[0].ex, parts[0].k) && e.mus[parts[0].k] === 1 ? { parts, lost } : null;
 }
@@ -1001,4 +1004,17 @@ function applyIso(session, exId, parts) {
   session.items.splice(at, 1, ...fresh);
 }
 
-if (typeof module !== 'undefined') module.exports = { toLang, minutesOf, TIME_SETS, shiftDays, kindOf, systemOf, bestOfSystem, isoParts, applyIso, parse, parseSets, matchExercise, serialize, analyze, suggest, focusCheck, verdict, stimulus, ATROPHY, nearOf, topUp, swapIn, polish, refine, choices, worthOf, nearUp, easeOff, oftenOf, fasterSystems, fillSystem, buildPlan, DAYS_FOR, GEAR_PICKS, canDo, DAYS, CATS };
+/* ---------- kanadın iki düzlemi: ekranda iki parça, toparlanmada ve puanda tek kas ---------- */
+const otherPlane = p => p === 'frontal' ? 'sagittal' : 'frontal';
+/* Haftalık kanat setlerinin düzlemlere dağılımı. rest: geniş tutuş row gibi düzlemi yazılmayanlar */
+function latSets(m) {
+  const out = { frontal: 0, sagittal: 0, rest: 0 }; for (const [id, n] of Object.entries(m.from)) out[LAT_PLANE[id] || 'rest'] += n; return out;
+}
+const latMissing = m => m.freq && m.planes?.length === 1 ? otherPlane(m.planes[0]) : null; // çalışan kanadın hiç çalışmayan düzlemi
+/* Haritadaki parçanın durumu: eksik düzlem sarı, çalışan parça kasın kendi durumunda */
+const partState = (m, plane) => plane && plane === latMissing(m) ? 'low' : m.state;
+/* p programı q olunca hiç çalıştırılmaz hâle gelen düzlemler */
+const planesIn = p => new Set(p.sessions.filter(s => s.days.length).flatMap(s => s.items.map(i => LAT_PLANE[i.ex]).filter(Boolean)));
+const planesLost = (p, q) => { const left = planesIn(q); return [...planesIn(p)].filter(x => !left.has(x)); };
+
+if (typeof module !== 'undefined') module.exports = { BAR, latSets, latMissing, partState, planesLost, toLang, minutesOf, TIME_SETS, shiftDays, kindOf, systemOf, bestOfSystem, isoParts, applyIso, parse, parseSets, matchExercise, serialize, analyze, suggest, focusCheck, verdict, stimulus, ATROPHY, nearOf, topUp, swapIn, polish, refine, choices, worthOf, nearUp, easeOff, oftenOf, fasterSystems, fillSystem, buildPlan, DAYS_FOR, GEAR_PICKS, canDo, DAYS, CATS };

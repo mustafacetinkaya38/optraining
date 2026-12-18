@@ -541,3 +541,58 @@ test('dengeli değiştirmede kendi hareketi olan kasın yarım seti tam sete yuv
   assert.deepEqual(parts('leg press 1x6\nhip thrust 2x6'), [['legext', 1], ['adductor', 1]]);
   assert.deepEqual(parts('leg press 2x6\nhip thrust 2x6'), [['legext', 2], ['hipthrust', 1], ['adductor', 1]]);
 });
+
+test('sagittal kanat hareketleri arka omza pay yazar, sagittal flap arka omuz hareketi sayılmaz', () => {
+  const share = id => D.EX[id].mus.rdelt || 0;
+  assert.deepEqual(['flaps', 'cgpulldown', 'sapulldown', 'pullover', 'spullover', 'pulldown', 'mpulldown', 'flapf'].map(share), [1, .5, .5, .5, .5, 0, 0, 0]);
+  assert.ok(D.aimsAt(D.EX.flaps, 'lats') && !D.aimsAt(D.EX.flaps, 'rdelt'));
+  for (const gear of ['gym', 'basic', 'home']) assert.ok(!E.choices({ name: 'Omuz', mus: ['sdelt', 'rdelt'] }, 'rdelt', { gear }).includes('flaps'), gear);
+  assert.ok(E.choices({ name: 'Sırt', mus: ['lats', 'uback'] }, 'lats').includes('flaps'), 'arka omuz payı sagittal flap\'i sırt gününden düşürmez');
+  const r = E.analyze(E.parse('Pazartesi: A\nsagittal flap 2x6\nsingle arm pulldown 2x6')); assert.equal(r.mus.rdelt.weekly, 3);
+  for (const e of D.EXERCISES) if (e.mus.lats === 1) assert.ok(D.LAT_PLANE[e.id], e.id + ' düzlemsiz');
+});
+
+test('evde bar ve istasyon isteyen hareketler önerilmez, ama yazılınca aynen puanlanır', () => {
+  assert.deepEqual([...E.BAR].sort(), ['chinup', 'dips', 'invrow', 'nordic', 'pullup']);
+  for (const id of E.BAR) { assert.ok(!E.canDo(id, 'home') && E.canDo(id, 'basic') && E.canDo(id, 'gym'), id); for (const k in E.GEAR_PICKS.home) assert.ok(!E.GEAR_PICKS.home[k].includes(id)); }
+  const none = (p, t) => { for (const s of p.sessions) for (const i of s.items) assert.ok(!E.BAR.includes(i.ex), `${t}: ${i.ex}`); };
+  for (const days of [[0, 3], [0, 2, 4], [0, 1, 3, 5]]) none(E.buildPlan({ gear: 'home', days, own: E.BAR }), days.length + ' gün');
+  const text = 'Pazartesi, Perşembe: Full body\nDumbbell bench press 3x10\nGoblet squat 3x12\nDumbbell curl 3x12';
+  for (const x of E.suggest(E.parse(text), { gear: 'home' })) none(x.program, x.title);
+  const own = E.parse(text + '\nPull up 3x8\nDips 3x8\nInverted row 3x8\nNordic curl 3x6'), a = E.analyze(own, { gear: 'home' }), b = E.analyze(own);
+  assert.equal(a.total, b.total); assert.ok(a.mus.lats.freq === 2 && a.mus.lats.planes.join() === 'frontal' && a.mus.hams.freq === 2 && a.mus.uback.freq === 2);
+  assert.deepEqual(E.parse(E.serialize(own)).sessions[0].items.map(i => i.ex), own.sessions[0].items.map(i => i.ex));
+});
+
+test('row bölünürken arka omuz seti şişmez: kalan hareketler yetiyorsa eklenmez, yetmiyorsa eksiği eklenir', () => {
+  const rear = (t, ex) => { const p = E.parse('Pazartesi: A\n' + t), x = E.isoParts(p.sessions[0], ex); return [x.parts.filter(q => q.k === 'rdelt').map(q => [q.ex, q.sets, q.add]), x.lost.includes('rdelt')]; };
+  assert.deepEqual(rear('chest supported row 2x6', 'csrow'), [[['revpec', 2, false]], false]);
+  for (const ex of ['csrow', 'highrow']) { const name = D.EX[ex].name;
+    assert.deepEqual(rear(`${name} 2x6\nreverse pec deck 2x6`, ex), [[], true], ex + ' kendi hareketi var');
+    assert.deepEqual(rear(`${name} 2x6\nseated cable row 2x6`, ex), [[], true], ex + ' başka row var');
+    assert.deepEqual(rear(`${name} 2x6\nsagittal flap 2x6`, ex), [[], true], ex + ' sagittal flap var'); }
+  assert.deepEqual(rear('chest supported row 3x6\nreverse pec deck 2x6', 'csrow'), [[['revpec', 1, true]], false]);
+  assert.deepEqual(rear('chest supported row 3x6\nseated pullover 2x6', 'csrow'), [[['revpec', 2, false]], false]);
+  assert.deepEqual(rear('face pull 2x6\nseated cable row 2x6\nkelso shrug 2x6', 'cablerow')[0], []);
+  for (const e of D.EXERCISES.filter(e => e.mus.rdelt && !D.aimsAt(e, 'rdelt'))) for (const n of [1, 2, 3]) for (const had of [0, 1, 2, 3]) { // bölündükten sonra arka omuz ne artar ne row'un verdiğinin altına iner
+    const s = { items: [{ ex: e.id, sets: n }, ...(had ? [{ ex: 'revpec', sets: had }] : [])] }, sum = () => s.items.reduce((a, i) => a + i.sets * (D.EX[i.ex].mus.rdelt || 0), 0), give = n * e.mus.rdelt, before = sum(), x = E.isoParts(s, e.id); if (!x) continue;
+    E.applyIso(s, e.id, x.parts); assert.ok(sum() <= Math.ceil(before) && sum() >= Math.min(give, before) - .5, `${e.id} ${n}+${had}: ${before} > ${sum()}`); }
+});
+
+test('alt ve üst kanat: yalnızca gösterim, eksik düzlem sarı, kaybolan düzlem bulunuyor', () => {
+  const body = t => E.parse('RIR 1\nDinlenme 3 dk\nPazartesi, Çarşamba, Cuma: A\n' + t), lat = t => E.analyze(body(t)).mus.lats;
+  const both = lat('frontal flap 1x6\nclose grip lat pulldown 1x6\nchest supported row 2x6'), up = lat('seated cable row 2x6'), low = lat('lat pulldown 2x6'), wide = lat('chest supported row 2x6'), none = lat('bench press 2x6');
+  assert.deepEqual(E.latSets(both), { frontal: 3, sagittal: 3, rest: 3 }); assert.equal(Object.values(E.latSets(both)).reduce((a, b) => a + b), both.weekly);
+  assert.deepEqual([both, up, low, wide, none].map(E.latMissing), [null, 'frontal', 'sagittal', null, null]);
+  assert.deepEqual(['frontal', 'sagittal'].map(x => E.partState(both, x)), [both.state, both.state]);
+  const good = { ...up, state: 'good' }; assert.deepEqual(['frontal', 'sagittal', undefined].map(x => E.partState(good, x)), ['low', 'good', 'good']);
+  assert.deepEqual(['frontal', 'sagittal'].map(x => E.partState({ ...low, state: 'over' }, x)), ['over', 'low']); assert.deepEqual(['frontal', 'sagittal'].map(x => E.partState(none, x)), ['none', 'none']);
+  const lost = (a, b) => E.planesLost(body(a), body(b));
+  assert.deepEqual(lost('lat pulldown 2x6', 'seated cable row 2x6'), ['frontal']); assert.deepEqual(lost('seated cable row 2x6', 'frontal flap 2x6'), ['sagittal']);
+  assert.deepEqual(lost('lat pulldown 2x6', 'frontal flap 2x6'), []); assert.deepEqual(lost('lat pulldown 2x6\nfrontal flap 1x6', 'seated cable row 2x6\nfrontal flap 1x6'), []);
+  const two = day => E.parse(`Pazartesi: A\nlat pulldown 2x6\n${day}: B\nfrontal flap 2x6`), q = two('Perşembe'); q.sessions[0].items[0].ex = 'cablerow'; assert.deepEqual(E.planesLost(two('Perşembe'), q), [], 'düzlem başka günde duruyor');
+  assert.deepEqual(Object.keys(D.MUSCLES).filter(k => /lat/.test(k)), ['lats'], 'kanat tek kas');
+  const fig = new Function(require('fs').readFileSync(`${__dirname}/figure.js`, 'utf8') + '; return { FRONT, BACK, figure };')(), svg = fig.figure(fig.BACK, 'x');
+  for (const x of ['frontal', 'sagittal']) assert.equal(svg.split(`data-m="lats" data-plane="${x}"`).length - 1, 2, x); assert.equal(svg.split('data-m="lats"').length - 1, 4);
+  for (const [, k] of svg.matchAll(/data-m="([^"]+)"/g)) assert.ok(D.MUSCLES[k], k);
+});

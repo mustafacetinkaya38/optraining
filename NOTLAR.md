@@ -1,5 +1,16 @@
 # Optraining: modelin notları ve kaynakları
 
+## v5.3: Sagittal kanatta arka omuz, evde bar hareketleri, alt ve üst kanat (18.12.2026)
+- **Arka omuz payları tasarım tahminidir.** Doğrudan ölçen bir çalışmaya dayanmıyor, kullanıcı kararı:
+  - **Sagittal flap 1:** kol gövdenin yanına ve gerisine çekiliyor, arka omzun kaldıracı orada en yüksek. Row'lar gibi tam set yazar ama arka omuz hareketi sayılmaz (`aimsAt`).
+  - **Dar tutuş ve tek kol pulldown 0,5:** kol baş üstünden iniyor, arka omuz yalnızca yolun bir bölümünde iyi konumda. 0 eksik, 1 fazla.
+  - **Seated ve cable pullover 0,5 kaldı.**
+- **Temel ekipmanda** ilk kanat seçeneği tek kol pulldown yerine lat pulldown. Tek kol pulldown arka omza da pay yazınca program arama 3 gün 60 dakikada 91 yerine 88'de kalıyordu.
+- **Evde (dambıl ve sehpa):** pull up, chin up, dips, inverted row ve nordic curl artık önerilmiyor, çünkü bar, istasyon ya da ayak sabitleyici ister. Kişi kendisi yazarsa eskisi gibi puanlanır ve evde çalıştığı varsayımını bozmaz (`BAR`).
+- **Dengeli değiştirme:** row bölünürken seansın kalanı arka omza row kadar set veriyorsa arka omuz hareketi eklenmez, daha az veriyorsa yalnızca eksiği eklenir.
+- **Alt kanat (frontal) ve üst kanat (sagittal):** ayrı kas değil, gösterim. Toparlanma, puan ve kas listesi tek Kanat üzerinden; tek düzlemde çalışmanın eski puan kesintisi aynen duruyor. Haritada çalışmayan düzlem sarı, çalışan düzlem kanadın kendi renginde. Geniş tutuş row'un yarım seti iki düzleme de yazılmaz.
+- **Hareket değiştirme:** kanatta aynı düzlemdekiler üstte. Programın bütününde bir düzlem boş kalacaksa uyarı çıkar.
+
 ## v5.2: Arka omuz, öncelikli kas ve kanat düzlemleri (18.12.2026)
 - **Yardımcı kas katsayıları tasarım tahminidir.** Bir setin yardımcı kasa 0,5 mi 1 mi yazılacağını doğrudan ölçen bir çalışmaya dayanmıyor. Hareketin eklem işine ve kullanıcı kararına göre seçildi.
 - **Row ve arka omuz:** row'lar arka omza 0,5 yerine 1 set yazar (tasarım tahmini). Reverse pec deck, High cable rear delt pull ve Dumbbell reverse fly üst sırta set yazmaz.

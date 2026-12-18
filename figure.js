@@ -17,7 +17,8 @@ const FRONT = {
 const BACK = {
   uback: ['M0,46L8,49L9,56C16,64 27,67 36,71C29,78 22,85 17,93C12,103 5,114 0,130Z', 'M27,87C31,91 35,96 38,102C31,102 23,101 17,102C19,96 23,91 27,87Z'],
   rdelt: ['M37,71C47,72 54,81 55,94C55,102 53,107 51,110C46,102 38,93 29,85C31,79 33,74 37,71Z'],
-  lats: ['M15,106C23,105 31,105 38,107C38,122 34,138 31,152C21,150 9,148 3,141C8,130 12,118 15,106Z'],
+  'lats.sagittal': ['M15,106C23,105 31,105 38,107C38,112.4 37.5,117.9 36.7,123.4L8.5,127.4C11,120.4 13.2,113.2 15,106Z'], // üst kanat
+  'lats.frontal': ['M36.4,125.3C35,134.5 32.8,143.6 31,152C21,150 9,148 3,141C4.7,137.3 6.3,133.4 7.8,129.5Z'],  // alt kanat
   triceps: ['M41,104C46,107 51,113 54,121C57,131 58,138 56,144C50,144 47,138 45,130C42,121 40,112 41,104Z'],
   forearm: ['M47,145C51,149 56,149 58,145C61,157 65,170 67,183L61,186C56,173 50,160 47,145Z'],
   erector: ['M1,146C9,152 19,154 29,156C28,164 29,170 30,175C20,174 9,178 1,186Z'],
@@ -25,6 +26,7 @@ const BACK = {
   hams: ['M4,222C9,225 15,226 20,226C18,242 18,258 19,274C15,276 11,275 9,271C7,254 5,238 4,222Z', 'M23,226C29,225 34,223 38,219C39,236 36,254 32,272C29,275 25,275 22,274C21,258 21,242 23,226Z'],
   calves: ['M11,284C15,279 19,279 21,283C22,300 22,318 20,334C15,336 12,328 11,318C9,306 9,294 11,284Z', 'M24,283C28,279 32,280 34,286C36,302 34,318 30,331C27,335 24,335 23,333C24,316 24,300 24,283Z'],
 };
-const half = (parts, side) => `<g ${side ? 'transform="scale(-1,1)"' : ''}>${Object.entries(parts).map(([k, ds]) =>
-  ds.map(d => `<path class="m" data-m="${k}" d="${d}"/>`).join('')).join('')}</g>`;
+/* 'kas.bölüm' adlı parça aynı kası açar, yalnızca rengi ayrı olabilir */
+const half = (parts, side) => `<g ${side ? 'transform="scale(-1,1)"' : ''}>${Object.entries(parts).map(([key, ds]) => { const [k, plane] = key.split('.');
+  return ds.map(d => `<path class="m" data-m="${k}"${plane ? ` data-plane="${plane}"` : ''} d="${d}"/>`).join(''); }).join('')}</g>`;
 const figure = (parts, label) => `<svg viewBox="-80 0 160 392" role="img" aria-label="${label}"><path class="skin" d="${SKIN}"/><path class="skin" transform="scale(-1,1)" d="${SKIN}"/>${half(parts)}${half(parts, 1)}</svg>`;
