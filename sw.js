@@ -1,9 +1,17 @@
 /* Önce internet, olmazsa kayıtlı kopya: güncellemeler hemen gelir, salonda çekmese de açılır. */
-const CACHE = 'optraining-25';
+const CACHE = 'optraining-26';
 const FILES = ['./', 'style.css', 'en.js', 'dil.js', 'data.js', 'engine.js', 'figure.js', 'log.js', 'kayit.js', 'app.js', 'logo.svg', 'manifest.webmanifest', 'icons/icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(caches.keys()
-  .then(ks => Promise.all(ks.filter(k => k.startsWith('optraining-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+/* Vücut resimleri FILES'ta yok, yalnızca bakılan çizim iner. Sürüm değişince inmiş olanlar yeni kopyaya taşınır */
+async function tidy() {
+  const now = await caches.open(CACHE);
+  for (const k of await caches.keys()) if (k.startsWith('optraining-') && k !== CACHE) {
+    const old = await caches.open(k);
+    for (const q of await old.keys()) if (q.url.includes('/vucut/') && !await now.match(q)) await now.put(q, await old.match(q));
+    await caches.delete(k);
+  }
+}
+self.addEventListener('activate', e => e.waitUntil(tidy().catch(() => {}).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || !(u.origin === location.origin || /^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname))) return;

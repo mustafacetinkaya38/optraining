@@ -1,5 +1,14 @@
 # Optraining: modelin notları ve kaynakları
 
+## v5.4: Yeni kas haritası, erkek ve kadın (18.12.2026)
+- **Çizim:** eski şematik figürün yerine önden ve arkadan 3/4 açılı, atletik erkek ve kadın çizimi. Kaslar sekmesindeki Erkek / Kadın seçimi cihazda saklanır. Puanlamayı etkilemez, paylaşım bağlantısına ve yedeğe girmez.
+- **Yapı:** altta kasların SVG yolları (`figure.js`, `DRAWN`), üstte `vucut/` klasöründeki saydam mürekkep resmi. Renk yolda, gölge ve çizgi resimde olduğu için iki temada da aynı çalışır. Seçili kasın çizgisi resmin üstünde ayrıca çizilir.
+- **Kaynak:** çizimler Gemini ile üretildi, kas sınırları çizimin kendi çizgilerine göre ayrıldı.
+- **Yükleme:** yalnızca seçili çizimin iki resmi iner (300-340 KB). `sw.js` bunları baştan indirmez, görüleni saklar ve sürüm değişince yeni önbelleğe taşır. İnternet yokken hiç açılmamış çizim seçilirse resimsiz, düz renkli hâli görünür.
+- **Kanat** yine iki parça: düzlemlerin şematik gösterimi, anatomik üst / alt değil. Ayrım düz çizgi değil, lif yönünde kavisli.
+- **Ön bacak** yalnızca önden renklenir. Arkadan görünen dış ve iç kenarları küçük ve dağınıktı, seçilince kopuk halkalar çıkıyordu.
+- **Test:** sayfadaki dosyalarda aynı adın iki kez tanımlanması artık yakalanıyor. Her dosyaya tek tek bakan test bunu görmüyordu.
+
 ## v5.3.1: İkinci inceleme düzeltmeleri (18.12.2026)
 - **Dengeli değiştirme** ana kasın karşılığı yoksa hiç önerilmez. Evde dambıl row kanatsız üç harekete, evde RDL arka bacaksız harekete bölünüyordu.
 - **Sagittal kanat** artık frontal flap'e değil sagittal flap'e bölünür. Arka omuz payı da ondan geldiği için ayrıca arka omuz hareketi eklenmez.

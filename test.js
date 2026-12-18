@@ -443,6 +443,8 @@ test('uzun full body: sona kalan setler az sayılır, A / B kurulur, omuz presi 
 test('tarayıcı dosyaları sözdizimi hatası içermiyor', () => {
   const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
   for (const f of ['en.js', 'dil.js', 'data.js', 'engine.js', 'figure.js', 'log.js', 'kayit.js', 'app.js', 'sw.js']) assert.doesNotThrow(() => new vm.Script(fs.readFileSync(path.join(__dirname, f), 'utf8')), f);
+  const page = [...fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').matchAll(/<script src="([^"]+)"/g)].map(x => x[1]); assert.ok(page.length > 5);
+  assert.doesNotThrow(() => new vm.Script(page.map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n;')), 'aynı ad iki dosyada birden tanımlı'); // sayfada hepsi aynı alanı paylaşır
 });
 
 test('aynı setle daha seyrek çalışan kas daha yorgun görünmez, ağır yorgunluk "yetersiz" diye yazılmaz', () => {
@@ -592,9 +594,14 @@ test('kanadın iki düzlemi: yalnızca gösterim, eksik düzlem sarı, kaybolan 
   assert.deepEqual(lost('lat pulldown 2x6', 'frontal flap 2x6'), []); assert.deepEqual(lost('lat pulldown 2x6\nfrontal flap 1x6', 'seated cable row 2x6\nfrontal flap 1x6'), []);
   const two = day => E.parse(`Pazartesi: A\nlat pulldown 2x6\n${day}: B\nfrontal flap 2x6`), q = two('Perşembe'); q.sessions[0].items[0].ex = 'cablerow'; assert.deepEqual(E.planesLost(two('Perşembe'), q), [], 'düzlem başka günde duruyor');
   assert.deepEqual(Object.keys(D.MUSCLES).filter(k => /lat/.test(k)), ['lats'], 'kanat tek kas');
-  const fig = new Function(require('fs').readFileSync(`${__dirname}/figure.js`, 'utf8') + '; return { FRONT, BACK, figure };')(), svg = fig.figure(fig.BACK, 'x');
-  for (const x of ['frontal', 'sagittal']) assert.equal(svg.split(`data-m="lats" data-plane="${x}"`).length - 1, 2, x); assert.equal(svg.split('data-m="lats"').length - 1, 4);
-  for (const [, k] of svg.matchAll(/data-m="([^"]+)"/g)) assert.ok(D.MUSCLES[k], k);
+  const fig = new Function(require('fs').readFileSync(`${__dirname}/figure.js`, 'utf8') + '; return { DRAWN, figure };')();
+  for (const who of ['erkek', 'kadin']) {
+    const front = fig.figure(`${who}-on`, 'x'), back = fig.figure(`${who}-arka`, 'x'), keys = s => [...s.matchAll(/data-m="([^"]+)"/g)].map(x => x[1]);
+    for (const x of ['frontal', 'sagittal']) assert.equal(back.split(`data-m="lats" data-plane="${x}"`).length - 1, 1, who + ' ' + x); assert.equal(keys(back).filter(k => k === 'lats').length, 2, who);
+    assert.deepEqual([...new Set([...keys(front), ...keys(back)])].sort(), Object.keys(D.MUSCLES).sort(), who + ': her kas çizimde var');
+    for (const [svg, n] of [[front, 'on'], [back, 'arka']]) { const img = [...svg.matchAll(/<image href="([^"]+)"/g)].map(x => x[1]); assert.deepEqual(img, [`vucut/${who}-${n}.webp`]); assert.ok(require('fs').existsSync(`${__dirname}/${img[0]}`), img[0]);
+      assert.ok(svg.indexOf('class="ring"') > svg.indexOf('<image'), 'seçim çizgisi resmin üstünde'); assert.ok(!/ d="(undefined)?"/.test(svg)); }
+  }
 });
 
 test('dengeli değiştirme ana kası ve kanadın düzlemini kaybettirmez', () => {

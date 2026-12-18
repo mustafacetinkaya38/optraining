@@ -11,13 +11,13 @@ const dayShort = (i, L) => L === 7 ? SHORT[i] : `${i + 1}`;
 const STATE = { over: $t`Sınırını aşan`, low: $t`Yetersiz`, none: $t`Hiç çalışmıyor`, good: $t`İyi durumda`, kept: $t`Korumada`, aux: $t`Puana katılmayanlar` };
 const PLANE = { frontal: $t`Kanat (frontal)`, sagittal: $t`Kanat (sagittal)` }; // haritada iki düzlemi gösteren iki parça, listede ve puanda tek Kanat
 const KEY = 'optraining';
-const VERSION = '5.3.1'; // her yayında artır
+const VERSION = '5.4'; // her yayında artır
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
 const known = a => (Array.isArray(a) ? a : []).filter(k => BEST[k]).slice(0, 3);
 if (saved.text && (saved.lang || 'tr') !== LANG) saved.text = toLang(saved.text);
-const S = { text: saved.text ?? '', empty: Array.isArray(saved.empty) ? saved.empty : [], cyc: saved.cyc || 7, sets: saved.sets || 2, ans: { days: [0, 2, 4], eod: false, time: 60, gear: 'gym', focus: [], sys: '', own: true, ...saved.ans }, reps: saved.reps || [8, 12], rir: saved.rir ?? 1, rest: saved.rest ?? 120, recovery: saved.recovery === 1.3 ? 1.5 : saved.recovery ?? 1, focus: known(saved.focus), keep: known(saved.keep), tab: saved.tab || 'program', sysDays: 0, undo: [], start: Number.isFinite(saved.start) ? saved.start : null, guest: saved.guest || null, cat: null, mus: null, prog: null, res: null, sug: [], fast: { list: [] }, puanDirty: true };
+const S = { text: saved.text ?? '', empty: Array.isArray(saved.empty) ? saved.empty : [], cyc: saved.cyc || 7, sets: saved.sets || 2, ans: { days: [0, 2, 4], eod: false, time: 60, gear: 'gym', focus: [], sys: '', own: true, ...saved.ans }, reps: saved.reps || [8, 12], rir: saved.rir ?? 1, rest: saved.rest ?? 120, recovery: saved.recovery === 1.3 ? 1.5 : saved.recovery ?? 1, focus: known(saved.focus), keep: known(saved.keep), body: saved.body === 'kadin' ? 'kadin' : 'erkek', tab: saved.tab || 'program', sysDays: 0, undo: [], start: Number.isFinite(saved.start) ? saved.start : null, guest: saved.guest || null, cat: null, mus: null, prog: null, res: null, sug: [], fast: { list: [] }, puanDirty: true };
 /* Nerede çalıştığı söylenmediyse: bütün hareketleri evde yapılabiliyorsa ev, yoksa salon */
 const place = () => { if (S.ans.placed || S.ans.asked) return S.ans.gear; const all = S.prog.sessions.flatMap(s => s.items).filter(i => EX[i.ex] && !EX[i.ex].neutral); return all.length > 3 && all.every(i => canDo(i.ex, 'home') || BAR.includes(i.ex)) ? 'home' : 'gym'; };
 const fb = () => ({ reps: S.reps, rir: S.rir, rest: S.rest, recovery: S.recovery, focus: S.focus, keep: S.keep });
@@ -85,9 +85,14 @@ function plates() {
   $('catwhy').innerHTML = `<h2>${c.name} <span>${pts[c.id]}/${c.max}</span></h2><p class="q">${ASKS[c.id]}</p><p>${esc(why(sel))}${['rir', 'fit', 'rep'].includes(sel) && c.max * c.own * (1 - S.res.good) >= 1 ? $t` Setlerin kendisi ${num(c.max * c.own)} puanlık, ama ${S.res.scored.some(k => S.res.mus[k].worn) ? $t`toparlanamayan kaslar` : $t`çalışmayan kaslar`} yüzünden bir kısmı sayılmıyor.` : ''}</p>${['freq', 'net'].includes(sel) && S.fast.list.length ? $t`<button id="faster" data-faster>Frekansı artır</button>` : ''}`;
 }
 const GROUPS = [['over', $t`Sonraki antrenmana kadar dinlenemiyor ya da bir antrenmana çok set yığılıyor. Seans başına seti azalt.`], ['low', $t`Gelişmesi için az. Daha sık çalıştır ya da set ekle.`], ['none', $t`Programda bu kası doğrudan çalıştıran hareket yok.`], ['good', ''], ['kept', $t`Puanını etkilemiyorlar.`], ['aux', $t`Başka hareketlerde zaten çalışıyorlar.`]];
+function body() { // yalnızca seçili çizimin iki resmi yüklenir
+  $('figs').innerHTML = figure(`${S.body}-on`, $t`Vücudun önü`) + figure(`${S.body}-arka`, $t`Vücudun arkası`);
+  document.querySelectorAll('[data-body]').forEach(b => b.setAttribute('aria-pressed', b.dataset.body === S.body));
+}
 function muscles() {
   const r = S.res, all = Object.keys(MUSCLES).filter(k => MUSCLES[k].w || r.mus[k].weekly), group = k => S.keep.includes(k) ? 'kept' : MUSCLES[k].w ? r.mus[k].state : 'aux', sel = S.mus;
   document.querySelectorAll('.m').forEach(p => { const k = p.dataset.m; p.setAttribute('class', `m ${MUSCLES[k].w && !S.keep.includes(k) ? partState(r.mus[k], p.dataset.plane) : ''} ${k === sel ? 'sel' : ''}`); });
+  document.querySelectorAll('#figs svg').forEach(outline);
   const L = r.cycle, cells = Array.from({ length: L * Math.ceil(6 / L) }, (_, i) => i); // kısa döngüler tekrar edilerek gösterilir
   $('weekh').textContent = L === 7 ? $t`Kasların bu hafta` : $t`Kasların bu döngüde`;
   $('week').style.setProperty('--n', cells.length); $('week').classList.toggle('tight', cells.length > 8);
@@ -518,7 +523,7 @@ function render() {
   if (focus) $(focus)?.focus({ preventScroll: true });
 }
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({ lang: LANG, tab: S.tab, text: S.text, empty: S.empty, cyc: S.cyc, sets: S.sets, ans: S.ans, reps: S.reps, rir: S.rir, rest: S.rest, recovery: S.recovery, focus: S.focus, keep: S.keep, start: S.start, guest: S.guest })); } catch {}
+  try { localStorage.setItem(KEY, JSON.stringify({ lang: LANG, tab: S.tab, text: S.text, empty: S.empty, cyc: S.cyc, sets: S.sets, ans: S.ans, reps: S.reps, rir: S.rir, rest: S.rest, recovery: S.recovery, focus: S.focus, keep: S.keep, body: S.body, start: S.start, guest: S.guest })); } catch {}
 }
 const snap = () => ({ text: S.text, empty: S.empty, cyc: S.cyc, start: S.start });
 /* Uygulamanın önerisiyle değişmeden önceki ilk puan: puan kartında ve bağlantıda "62 → 91" diye görünür */
@@ -545,7 +550,9 @@ const freeDay = (used, L) => Math.max(0, Array.from({ length: L }, (_, i) => i).
 function change(fn) { const p = work(), was = snap(); fn(p); const t = commit(p); if (t !== S.text) { remember(was); S.text = t; } render(); }
 
 /* ---------- olaylar ---------- */
-$('figs').innerHTML = figure(FRONT, $t`Vücudun önü`) + figure(BACK, $t`Vücudun arkası`);
+body();
+$('figs').addEventListener('error', e => e.target.closest('svg')?.classList.add('plain'), true); // resim gelmezse kaslar düz çizgiyle ayrılır
+addEventListener('online', () => { if (document.querySelector('#figs .plain')) { body(); muscles(); } });
 $('demo').innerHTML = sysStrip(SYSTEMS.find(s => s.id === 'ulppl'));
 $('dreps').innerHTML = REPS.map(r => `<option>${r}</option>`).join('');
 $('cats').innerHTML = CATS.map(c => `<div class="cat"><b>${c.max}</b><strong>${c.name}</strong><span>${ABOUT[c.id]}</span></div>`).join('');
@@ -785,6 +792,7 @@ document.addEventListener('click', e => {
   else if (d.do) DO[d.do]();
   else if (d.ask) setText($t`${d.ask}: Antrenman\n${S.text}`); // kendi notları metinde kalsın diye yalnızca başlık ekle
   else if (d.place) { setPlace(d.place); toast($t`Tamam, önerileri buna göre yaptım. Program sekmesinden değiştirebilirsin.`, null); }
+  else if (d.body) { if (d.body === S.body) return; S.body = d.body; body(); muscles(); save(); }
   else if (d.cat) { S.cat = d.cat; plates(); $(`p-${d.cat}`).focus(); }
   else if (d.m) { S.mus = S.mus === d.m ? null : d.m; muscles(); if (t.id) $(t.id).focus({ preventScroll: true }); else $('detail')?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
   else if ('faster' in d) openDialog(0, 'fast');
@@ -842,7 +850,9 @@ let ask = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; $('install').hidden = false; });
 addEventListener('appinstalled', () => { $('install').hidden = true; });
 $('install').addEventListener('click', async () => { if (!ask) return; ask.prompt(); await ask.userChoice; ask = null; $('install').hidden = true; });
-if (location.protocol.startsWith('http') && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (location.protocol.startsWith('http') && 'serviceWorker' in navigator) { const sw = navigator.serviceWorker;
+  if (!sw.controller) sw.addEventListener('controllerchange', () => document.querySelectorAll('#figs image').forEach(i => fetch(i.getAttribute('href')).catch(() => {})), { once: true }); // ilk açılışta resimler sw'den önce iner, çevrimdışı için bir kez daha istenir
+  sw.register('sw.js').catch(() => {}); }
 
 LOG = initLog({ $, S, esc, num, low, title, work, fb, toast, apply, show });
 const shared = new URLSearchParams(location.search).get('p');
