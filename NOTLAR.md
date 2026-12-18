@@ -1,5 +1,12 @@
 # Optraining: modelin notları ve kaynakları
 
+## v5.6.1: Göğüs ayrımının inceleme düzeltmeleri (19.12.2026)
+- **Kanat tek düzlem denemesi** artık geride kalan kas olmasa da çalışır. Erken çıkışların arkasında kaldığı için atlanıyordu. Karşılaştırılan 78 kurulumun hiçbirinde puan değişmedi.
+- **Evde orta-alt göğüs önerisi** dumbbell fly (6/10) yerine dumbbell bench press (7/10). Önce fly eklenip hemen ardından bench ile değiştirilmesi öneriliyordu. Program kurulurken arama yine izole hareketten başlar: bench'ten başlayınca evde 3 gün 60 dk 85,1'den 82,2'ye düşüyordu.
+- **Yedek dosyası** göğüs başlarının ayrı seçildiğini (`heads`) de saklar. Yalnızca orta-alt göğsü seçen biri yedeği yükleyince üst göğüs de seçili geliyordu. Eski yedeklerde iki baş birden seçilmeye devam eder.
+- **Kas ayrıntısında** set sınırı aşıldıysa "günü boş geçiyor" yerine "Setlerin toparlanma sınırının biraz üstünde" yazar.
+- **Değişmeyenler (inceleme de onayladı):** göğsün toplam ağırlığı 1,4, fly hareketlerinin üst göğse 0,5 payı (tasarım tahmini), dips ve decline'ın üst göğse yazmaması, iki baş korumadayken antrenman başına birer set.
+
 ## v5.6: Göğüs iki ayrı kas olarak puanlanıyor (19.12.2026)
 - **`chest` artık "Orta-alt göğüs"** (sternokostal baş, ağırlık 0,8), **yeni `uchest` "Üst göğüs"** (klaviküler baş, ağırlık 0,6). İkisinin toparlanma süresi 1,2. Puanlanan kas sayısı 14'ten 15'e çıktı.
 - **Paylar:** eğimli itiş ve fly üst göğse 1, orta-alt göğse 0,5. Düz itiş ve fly orta-alt göğse 1, üst göğse 0,5. Aşağı açılı itiş, dips ve yukarıdan aşağı fly yalnızca orta-alt göğse 1. Landmine press üst göğse 0,5. Çapraz 0,5 paylar tasarım tahmini, ölçülmüş büyüme oranı değil.

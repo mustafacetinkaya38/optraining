@@ -620,22 +620,22 @@ function climb(program, opts = {}, seen = new Map()) { // seen: daha önce puanl
 function refine(program, opts = {}) {
   const seen = new Map(), a = climb(program, opts, seen), cap = opts.cap || 20, fixed = [...(opts.keep || []), ...(opts.focus || [])];
   const behind = p => { const r = analyze(p, opts); return r.keys.some(k => !fixed.includes(k) && ((r.mus[k].freq >= 1.9 && (r.mus[k].state !== 'good' || r.mus[k].tired.length)) || (k !== 'fdelt' && r.mus[k].freq && !r.mus[k].direct))); };
-  if (!a.sessions.some(s => s.items.reduce((x, i) => x + i.sets, 0) >= cap) && !behind(a)) return a;
+  const onePlane = p => { const l = analyze(p, opts).mus.lats; return l.planes?.length === 1 && l.max >= 2 && !fixed.includes('lats'); };
+  if (!a.sessions.some(s => s.items.reduce((x, i) => x + i.sets, 0) >= cap) && !behind(a) && !onePlane(a)) return a;
   const b = clone(a); for (const s of b.sessions) for (const k of opts.focus?.includes('fdelt') ? ['chest', 'uchest', 'lats', 'quads', 'fdelt'] : ['chest', 'uchest', 'lats', 'quads']) { if (!suits(s, k) || fixed.includes(k)) continue;
     const big = choices(s, k, opts).find(id => Object.values(EX[id].mus).filter(Boolean).length > 1 && (k !== 'lats' || !isRow(id))), own = s.items.filter(i => isMain(i.ex, k)), n = Math.min(3, own.reduce((x, i) => x + i.sets, 0)); if (!big || !n) continue;
     const at = s.items.indexOf(own[0]); s.items = s.items.filter(i => !own.includes(i)); const had = s.items.find(i => i.ex === big); if (!had) s.items.splice(at, 0, { ex: big, raw: '', sets: n, reps: [5, 8], rir: null, rest: null }); }
   const c = climb(b, opts, seen); let best = worthOf(c, opts) > worthOf(a, opts) + .1 ? c : a;
   /* Hâlâ geride kalan kas varsa üçüncü başlangıç: sırt ve göğüs hareketleri izole olur, kol ertesi gün dinç çalışabilir (Arnold split, Torso / Limbs) */
-  if (!behind(best)) return best;
-  const d = clone(best); for (const s of d.sessions) for (const k of ['chest', 'uchest', 'lats', 'uback']) { if (!suits(s, k) || fixed.includes(k)) continue;
+  if (behind(best)) { const d = clone(best); for (const s of d.sessions) for (const k of ['chest', 'uchest', 'lats', 'uback']) { if (!suits(s, k) || fixed.includes(k)) continue;
     const own = s.items.filter(i => isMain(i.ex, k) && !isolates(i.ex, k)); let n = own.reduce((x, i) => x + i.sets, 0); s.items = s.items.filter(i => !own.includes(i));
     for (const id of choices(s, k, opts).filter(id => isolates(id, k))) { const had = s.items.find(i => i.ex === id), add = Math.min(n, 3 - (had?.sets || 0)); if (add <= 0) continue; n -= add; if (had) had.sets += add; else s.items.push({ ex: id, raw: '', sets: add, reps: [5, 8], rir: null, rest: null }); } }
   for (const s of d.sessions) for (const [k, far] of [['biceps', 'lats'], ['triceps', 'chest']]) { if (!suits(s, k) || suits(s, far) || fixed.includes(k)) continue; // kolun kendi günü: doğrudan 3 sete kadar
     const room = cap - s.items.reduce((x, i) => x + i.sets, 0), own = s.items.filter(i => isMain(i.ex, k)), add = Math.min(room, 3 - own.reduce((x, i) => x + i.sets, 0)), id = own[0]?.ex || choices(s, k, opts)[0]; if (add <= 0 || !id) continue;
     if (own[0]) own[0].sets += add; else s.items.push({ ex: id, raw: '', sets: add, reps: [5, 8], rir: null, rest: null }); }
-  if (d.sessions.every(s => s.items.length)) { const e = climb(d, opts, seen); if (worthOf(e, opts) > worthOf(best, opts) + .1) best = e; }
+  if (d.sessions.every(s => s.items.length)) { const e = climb(d, opts, seen); if (worthOf(e, opts) > worthOf(best, opts) + .1) best = e; } }
   /* Kanat tek düzlemde kaldıysa dördüncü başlangıç: öbür düzlemden bir hareket girer, row'un bir seti ona ve üst sırt hareketine bölünür. Tek tek set değiştirerek buraya ulaşılamıyor */
-  const gone = analyze(best, opts).mus.lats; if (gone.planes?.length === 1 && gone.max >= 2 && !fixed.includes('lats')) { const f = clone(best); let put = 0;
+  if (onePlane(best)) { const gone = analyze(best, opts).mus.lats, f = clone(best); let put = 0;
     for (const s of f.sessions) { if (!suits(s, 'lats')) continue; const id = choices(s, 'lats', opts).find(x => LAT_PLANE[x] && LAT_PLANE[x] !== gone.planes[0]); if (!id) continue; put++;
       const one = ex => s.items.push({ ex, raw: '', sets: 1, reps: [5, 8], rir: null, rest: null }), row = s.items.find(i => isMain(i.ex, 'uback') && isRow(i.ex) && i.sets > 1), up = row && choices(s, 'uback', opts).find(x => isolates(x, 'uback') && !s.items.some(i => i.ex === x));
       one(id); if (up) { row.sets--; one(up); }
@@ -850,7 +850,7 @@ const GEAR_PICKS = { // ekipmana göre kas başına en uygun hareketler
   gym: { ...BEST, lats: ['flapf', 'mpulldown'], uback: ['csrow', 'kelso'] },
   basic: { chest: ['cablefly', 'dbbench'], uchest: ['incdb', 'inccfly'], lats: ['pulldown', 'sapulldown'], uback: ['csrow', 'kelso'], sdelt: ['clateral'], rdelt: ['crear'], biceps: ['escurl', 'ccurl'], triceps: ['pushdown', 'ohext'],
     quads: ['bss', 'squat'], hams: ['hipext', 'rdl'], glutes: ['hipthrust'], calves: ['scalf'], abs: ['crunch'], adds: ['cadd'], fdelt: ['dbohp'] },
-  home: { chest: ['dbfly', 'dbbench'], uchest: ['incdb'], lats: ['dbrow'], uback: ['csrow'], sdelt: ['dblateral'], rdelt: ['dbrear'], biceps: ['inccurl', 'dbcurl'], triceps: ['ohext', 'skull'],
+  home: { chest: ['dbbench', 'dbfly'], uchest: ['incdb'], lats: ['dbrow'], uback: ['csrow'], sdelt: ['dblateral'], rdelt: ['dbrear'], biceps: ['inccurl', 'dbcurl'], triceps: ['ohext', 'skull'],
     quads: ['bss'], hams: ['rdl'], glutes: ['hipthrust'], calves: ['scalf'], abs: ['situp'], adds: ['copen'], fdelt: ['dbohp'] },
 };
 const NEEDS = { // hangi hareket hangi ortamda yapılamaz
@@ -888,6 +888,7 @@ function buildPlan({ days = [0, 2, 4], cycle = 7, time = 60, gear = 'gym', focus
   const base = GEAR_PICKS[gear] || GEAR_PICKS.gym, picks = Object.fromEntries(Object.keys(base).map(k => { // own: kişinin zaten yaptığı iyi hareketler öne geçer
     const mine = own.filter(id => isMain(id, k) && EX[id].fit >= 7 && EX[id].fat <= 1.25 && canDo(id, gear)).sort((a, b) => EX[b].fit - EX[a].fit);
     return [k, sparing(mine.length ? [...new Set([...mine, ...base[k]])].slice(0, base[k].length) : base[k], none)]; }));
+  if (!own.some(id => isMain(id, 'chest'))) picks.chest = [...picks.chest].sort((a, b) => isolates(b, 'chest') - isolates(a, 'chest')); // doldurma izole hareketten başlayınca arama daha iyi yere varıyor, zayıf hareket sonra değişir
   const row = id => /row/i.test(EX[id].name); // üst sırt hareketi zaten row ise kanada önce yukarıdan çekiş ya da flap
   if (picks.uback.some(row) && row(picks.lats[0])) { const up = [...own, ...base.lats].find(id => isMain(id, 'lats') && EX[id].fit >= 7 && !row(id) && canDo(id, gear)); if (up) picks.lats = [...new Set([up, ...picks.lats])]; }
   const sides = picks.lats.map(id => LAT_PLANE[id]); if (mix && sides.length > 1 && new Set(sides).size === 1) { const alt = [...own, ...base.lats, ...BEST.lats].find(id => isMain(id, 'lats') && EX[id].fit >= 7 && EX[id].fat <= 1.25 && LAT_PLANE[id] !== sides[0] && canDo(id, gear) && !none.some(k => EX[id].mus[k])); if (alt) picks.lats = [...picks.lats.slice(0, -1), alt]; } // ikinci kanat hareketi öbür düzlemden
@@ -1046,4 +1047,4 @@ const partState = (m, plane) => plane && (plane === latMissing(m) || (latAided(m
 const planesIn = p => new Set(p.sessions.filter(s => s.days.length).flatMap(s => s.items.map(i => LAT_PLANE[i.ex]).filter(Boolean)));
 const planesLost = (p, q) => { const left = planesIn(q); return [...planesIn(p)].filter(x => !left.has(x)); };
 
-if (typeof module !== 'undefined') module.exports = { isolates, sideMuscles, restOf, BAR, latSets, latMissing, latAided, planeTip, partState, planesLost, toLang, minutesOf, TIME_SETS, shiftDays, kindOf, systemOf, bestOfSystem, isoParts, applyIso, parse, parseSets, matchExercise, serialize, analyze, suggest, focusCheck, verdict, stimulus, ATROPHY, nearOf, topUp, swapIn, polish, refine, choices, worthOf, nearUp, easeOff, oftenOf, fasterSystems, fillSystem, buildPlan, DAYS_FOR, GEAR_PICKS, canDo, DAYS, CATS };
+if (typeof module !== 'undefined') module.exports = { isolates, betterOf, sideMuscles, restOf, BAR, latSets, latMissing, latAided, planeTip, partState, planesLost, toLang, minutesOf, TIME_SETS, shiftDays, kindOf, systemOf, bestOfSystem, isoParts, applyIso, parse, parseSets, matchExercise, serialize, analyze, suggest, focusCheck, verdict, stimulus, ATROPHY, nearOf, topUp, swapIn, polish, refine, choices, worthOf, nearUp, easeOff, oftenOf, fasterSystems, fillSystem, buildPlan, DAYS_FOR, GEAR_PICKS, canDo, DAYS, CATS };

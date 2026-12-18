@@ -685,3 +685,15 @@ test('kayıttan toparlanma hızı ve ilerlemeyen hareket', () => {
   const at = (ids, ex, f) => K.frontAt(ids.map(x => ({ ex: x })), ex, f); assert.deepEqual([at(['flapf', 'pecdeck', 'mpress'], 'mpress', ['lats']), at(['flapf', 'pecdeck', 'mpress'], 'mpress', []), at(['flapf', 'pecdeck', 'mpress'], 'mpress', ['chest']), at(['pecdeck', 'flapf', 'mpress'], 'mpress', ['lats'])], [1, 0, 0, 0], 'öncelikli kasın önüne geçmez');
   p.sessions[0].items.reverse(); assert.deepEqual(K.stuckMoves(list, p), [], 'başa yeni alındı, biraz bekle'); for (const w of list.slice(-5)) w.items.reverse(); assert.equal(K.stuckMoves(list, p)[0].late, false); p.sessions[0].items = p.sessions[0].items.filter(i => i.ex !== 'pecdeck'); assert.deepEqual(K.stuckMoves(list, p), [], 'kasın tek hareketi ise kas uyarısı çıkar');
 });
+
+test('set sınırı aşılınca boş gün yerine bu yazıyor', () => {
+  const src = require('node:fs').readFileSync(`${__dirname}/app.js`, 'utf8'), at = src.indexOf('Setlerin toparlanma sınırının biraz üstünde'); assert.ok(at > 0 && at < src.indexOf('günü boş geçiyor'));
+  const m = E.analyze(E.parse('RIR 0\nPazartesi, Çarşamba, Cuma: A\nLat pulldown 2x8\nChest supported row 1x8')).mus.lats; assert.ok(m.tight && !m.tired.length && m.cover.some(x => !x), m.perSession + '/' + m.max);
+});
+
+test('evde önerilen göğüs hareketi hemen ardından değiştirilmek istenmiyor', () => {
+  const p = E.parse('RIR 1\nPazartesi, Çarşamba, Cuma: Full\nDumbbell row 2x8\nIncline dumbbell press 2x8\nBulgarian split squat 2x8\nDumbbell lateral raise 2x8');
+  for (const [k, l] of Object.entries(E.GEAR_PICKS.home)) if (k.includes('chest')) assert.equal(E.betterOf(l[0], 'home'), null, l[0]);
+  const s = E.suggest(p, { gear: 'home' }).find(x => x.program.sessions.some(s => s.items.some(i => i.ex === 'dbbench'))); assert.ok(s);
+  assert.ok(!E.suggest(s.program, { gear: 'home' }).some(x => /Dumbbell (fly|bench)/.test(x.why + x.title) && /değiştir/.test(x.title)));
+});
