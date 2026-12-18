@@ -329,7 +329,7 @@ test('set sınırı: arada geçen güne, kasa ve kişiye göre değişir; kurula
 });
 
 test('row adları tutuşu söylüyor, eski adlar da okunuyor', () => {
-  for (const e of D.EXERCISES) if (/ row\b/i.test(e.name) && !/dumbbell|upright/i.test(e.name)) { assert.match(e.name, /\((geniş|dar) tutuş\)/); assert.equal(e.mus[/geniş/.test(e.name) ? 'uback' : 'lats'], 1, e.name); }
+  for (const e of D.EXERCISES) if (/ row\b/i.test(e.name) && !/dumbbell|upright|kroc/i.test(e.name)) { assert.match(e.name, /\((geniş|dar) tutuş\)/); assert.equal(e.mus[/geniş/.test(e.name) ? 'uback' : 'lats'], 1, e.name); }
   const id = t => E.parse('Pazartesi: A\n' + t + ' 3x8').sessions[0].items[0].ex;
   for (const [t, x] of [['Chest supported row', 'csrow'], ['Chest supported row dar tutuş', 'csrown'], ['close grip row', 'csrown'], ['Seated cable row', 'cablerow'], ['Seated cable row geniş tutuş', 'cablewrow'], ['T-bar row', 'tbar'], ['Barbell row', 'bbrow'], ['Single arm machine row', 'sarow'], ['row', 'cablerow']]) assert.equal(id(t), x, t);
   for (const e of D.EXERCISES) assert.equal(id(e.name), e.id, e.name);
@@ -555,7 +555,7 @@ test('sagittal kanat hareketleri arka omza pay yazar, sagittal flap arka omuz ha
 });
 
 test('evde bar ve istasyon isteyen hareketler önerilmez, ama yazılınca aynen puanlanır', () => {
-  assert.deepEqual([...E.BAR].sort(), ['chinup', 'dips', 'invrow', 'nordic', 'pullup']);
+  assert.deepEqual([...E.BAR].sort(), ['chinup', 'dips', 'hobraise', 'invrow', 'lsit', 'nordic', 'npullup', 'pullup']);
   for (const id of E.BAR) { assert.ok(!E.canDo(id, 'home') && E.canDo(id, 'basic') && E.canDo(id, 'gym'), id); for (const k in E.GEAR_PICKS.home) assert.ok(!E.GEAR_PICKS.home[k].includes(id)); }
   const none = (p, t) => { for (const s of p.sessions) for (const i of s.items) assert.ok(!E.BAR.includes(i.ex), `${t}: ${i.ex}`); };
   for (const days of [[0, 3], [0, 2, 4], [0, 1, 3, 5]]) none(E.buildPlan({ gear: 'home', days, own: E.BAR }), days.length + ' gün');
@@ -598,7 +598,7 @@ test('kanadın iki düzlemi: yalnızca gösterim, eksik düzlem sarı, kaybolan 
   for (const who of ['erkek', 'kadin']) {
     const front = fig.figure(`${who}-on`, 'x'), back = fig.figure(`${who}-arka`, 'x'), keys = s => [...s.matchAll(/data-m="([^"]+)"/g)].map(x => x[1]);
     for (const x of ['frontal', 'sagittal']) assert.equal(back.split(`data-m="lats" data-plane="${x}"`).length - 1, 1, who + ' ' + x); assert.equal(keys(back).filter(k => k === 'lats').length, 2, who);
-    assert.deepEqual([...new Set([...keys(front), ...keys(back)])].sort(), Object.keys(D.MUSCLES).sort(), who + ': her kas çizimde var');
+    assert.deepEqual([...new Set([...keys(front), ...keys(back)])].sort(), Object.keys(D.MUSCLES).filter(k => !['wrist', 'hipflex'].includes(k)).sort(), who + ': bilek (ön kolun içinde) ve kalça bükücü (derinde) dışında her kas çizimde var');
     for (const [svg, n] of [[front, 'on'], [back, 'arka']]) { const img = [...svg.matchAll(/<image href="([^"]+)"/g)].map(x => x[1]); assert.deepEqual(img, [`vucut/${who}-${n}.webp`]); assert.ok(require('fs').existsSync(`${__dirname}/${img[0]}`), img[0]);
       assert.ok(svg.indexOf('class="ring"') > svg.indexOf('<image'), 'seçim çizgisi resmin üstünde'); assert.ok(!/ d="(undefined)?"/.test(svg)); }
   }
@@ -621,4 +621,42 @@ test('kanadın kendi hareketi yoksa harita iki düzlemi de çalışıyor göster
   const c = E.focusCheck(E.parse('Pazartesi, Perşembe: A\nDumbbell row 2x6'), { gear: 'home', focus: ['lats'] }, 'lats'); assert.ok(c.some(x => /frontal/.test(x.text)) && !c.some(x => /pulldown|flap/.test(x.text)), 'evde pulldown önerilmez');
   for (const gear of ['gym', 'basic', 'home']) for (const k in E.GEAR_PICKS[gear]) for (const id of E.GEAR_PICKS[gear][k]) { const name = D.EX[id].name, t = E.focusCheck(E.parse(`Pazartesi, Perşembe: A\n${name} 2x6`), { gear, focus: [k] }, k); assert.ok(!t.some(x => x.btn && x.btn.startsWith(name)), `${gear} ${k}: ${name} yanına kendisi önerildi`); }
   const both = E.analyze(E.buildPlan({ days: [0, 1, 3, 5], time: 75, quick: true })); assert.equal(both.mus.lats.planes.length, 2, 'hızlı öneride de iki düzlem');
+});
+
+test('yeni kaslar yalnızca gösterilir: puanı, seti ve seans uzunluğunu değiştirmez', () => {
+  const side = Object.keys(D.MUSCLES).filter(k => D.MUSCLES[k].side); assert.deepEqual(side, ['obliques', 'cuff', 'neck', 'wrist', 'hipflex']);
+  for (const k of side) { assert.equal(D.MUSCLES[k].w, 0); assert.ok(D.EXERCISES.filter(e => e.side?.[k] === 1).length >= 4, k); }
+  for (const e of D.EXERCISES) assert.ok(Object.keys(e.mus).every(k => !D.MUSCLES[k].side) && Object.keys(e.side || {}).every(k => D.MUSCLES[k].side), e.id);
+  const base = E.parse(D.PRESETS[0].text), more = JSON.parse(JSON.stringify(base)); for (const ex of ['erot', 'cerot', 'neck', 'neckext', 'chipflex']) more.sessions[0].items.push({ ex, raw: '', sets: 4, reps: null, rir: null, rest: null });
+  const a = E.analyze(base), b = E.analyze(more); assert.deepEqual([b.raw, b.sets, b.longest], [a.raw, a.sets, a.longest]); for (const k of side) assert.ok(!(k in a.mus));
+  const m = E.sideMuscles(E.parse('Pazartesi, Perşembe: A\nCable external rotation 3x12\nChest supported row 2x8\nRussian twist 2x12\nWrist curl 2x12'), {}); assert.deepEqual([m.cuff.freq, m.cuff.weekly, m.obliques.weekly, m.wrist.weekly, m.neck.weekly], [2, 8, 4, 4, 0]);
+  const fig = require('fs').readFileSync(`${__dirname}/figure.js`, 'utf8'); for (const k of ['obliques', 'cuff', 'neck']) assert.ok(fig.includes(`'${k}': 'M`), k);
+});
+
+test('geniş havuz seçilir ve puanlanır ama kendiliğinden önerilmez', () => {
+  assert.ok(D.EXERCISES.length >= 240 && D.POOL.length < D.EXERCISES.length && D.POOL.every(e => !e.wide)); assert.equal(new Set(D.EXERCISES.map(e => e.id)).size, D.EXERCISES.length);
+  for (const gear of ['gym', 'basic', 'home']) for (const s of E.buildPlan({ days: [0, 2, 4], time: 60, gear }).sessions) for (const i of s.items) assert.ok(!D.EX[i.ex].wide, i.ex);
+  for (const [l, id] of [['High to low cable fly 2x10', 'hilofly'], ['Low to high cable fly 2x10', 'inccfly'], ['Reverse lunge 3x8', 'rlunge'], ['Ters tutuş lat pulldown 3x8', 'ugpulldown'], ['Barbell squat 3x5', 'squat'], ['Reverse squat 3x5', 'squat'], ['Boyun yana 2x15', 'neckside'], ['Tek bacak leg extension 2x10', 'slegext']]) assert.equal(one(l)[0], id, l);
+  const own = E.buildPlan({ days: [0, 2, 4], time: 75, own: ['bbcl'] }); assert.ok(own.sessions.some(s => s.items.some(i => i.ex === 'bbcl')), 'kişinin kendi hareketi yine korunur');
+});
+
+test('dinlenme: izole hareketin ayrı süresi olur, programda yazan süre ayardan önce gelir', () => {
+  const p = E.parse('Pazartesi, Perşembe: A\nLeg press 3x8\nLeg extension 3x8\nBiceps curl 3x8'), f = (rest, restIso, q = p) => E.analyze(q, { rest, restIso }).raw;
+  assert.ok(f(180) > f(120) && f(120) > f(60)); assert.equal(f(180, null), f(180)); assert.equal(f(180, 180), f(180)); assert.ok(f(180, 60) < f(180) && f(180, 60) > f(60), 'yalnızca izole kısa dinlenirse kayıp daha küçük');
+  const said = E.parse('Pazartesi, Perşembe: A\nLeg press 3x8\nLeg extension 3x8\nDinlenme 3 dk'); assert.equal(f(60, 60, said), f(180, 45, said));
+  assert.deepEqual([E.restOf({ ex: 'legext' }, {}, { rest: 180, restIso: 90 }), E.restOf({ ex: 'legpress' }, {}, { rest: 180, restIso: 90 }), E.restOf({ ex: 'legext', rest: 60 }, { rest: 120 }, { rest: 180 }), E.restOf({ ex: 'legext' }, {}, {})], [90, 180, 60, 150]);
+  const iso = E.parse('Pazartesi, Perşembe: A\nLeg extension 3x8'), big = E.parse('Pazartesi, Perşembe: A\nLeg press 3x8'), lost = q => f(180, null, q) - f(90, null, q); assert.ok(lost(iso) < lost(big), 'aynı kısa dinlenme izole harekette daha az kaybettirir');
+  for (const s of [45, 75, 90, 120, 150, 165, 180, 240]) { const q = E.parse('Pazartesi: A\nBench press 3x8'); q.def.rest = s; q.sessions[0].items[0].rest = s; const z = E.parse(E.serialize(q)); assert.deepEqual([z.def.rest, z.sessions[0].items[0].rest], [s, s]); }
+});
+
+test('kayıttan toparlanma hızı ve ilerlemeyen hareket', () => {
+  const K = require('./log.js'), DAY = 864e5, t0 = Date.UTC(2026, 8, 7, 17), now = t0 + 50 * DAY, ex = ['bench', 'legext', 'mlateral'];
+  const log = (days, w) => Array.from({ length: 7 }, (_, k) => days.map((d, j) => ({ id: t0 + (k * 7 + d) * DAY, items: ex.map(e => ({ ex: e, sets: [{ w: w(k, j), r: 8 }] })) }))).flat();
+  assert.equal(K.recoveryOf(log([0, 2, 4], (k, j) => (60 + k) * [1, .97, .95][j]), now), 1.5); assert.equal(K.recoveryOf(log([0, 2, 4], (k, j) => 60 + k * 3 + j), now), 1);
+  assert.equal(K.recoveryOf(log([0, 1, 3, 4], (k, j) => 60 + k * 4 + j), now), .8); assert.equal(K.recoveryOf(log([0, 2, 4], (k, j) => 60 + k).slice(0, 5), now), null); assert.equal(K.recoveryOf([], now), null);
+  assert.equal(K.recoveryOf(log([0, 2, 4], (k, j) => (60 + k) * [1, .97, .95][j]), now + 90 * DAY), null, 'eski kayıttan karar çıkmaz');
+  assert.equal(K.recoveryOf(log([0, 3], (k, j) => 60 + k), now), null, 'kısa arayı hiç denemeyen için karar verilmez');
+  const p = E.parse('Pazartesi, Perşembe: A\nPec deck fly 2x8\nFrontal flap 2x8\nLeg extension 2x8\nMachine chest press 2x8'), list = Array.from({ length: 12 }, (_, i) => ({ id: t0 + i * 3.5 * DAY, items: [['pecdeck', 50 + i], ['flapf', 40 + i], ['legext', 60 + i], ['mpress', 70]].map(([e, w]) => ({ ex: e, sets: [{ w, r: 8 }] })) }));
+  assert.deepEqual(K.stuckMoves(list, p), [{ ex: 'mpress', si: 0, i: 3, down: false, late: true }]); assert.deepEqual(K.stuckMuscles(list, p), []);
+  p.sessions[0].items.reverse(); assert.deepEqual(K.stuckMoves(list, p), [], 'başa yeni alındı, biraz bekle'); for (const w of list.slice(-5)) w.items.reverse(); assert.equal(K.stuckMoves(list, p)[0].late, false); p.sessions[0].items = p.sessions[0].items.filter(i => i.ex !== 'pecdeck'); assert.deepEqual(K.stuckMoves(list, p), [], 'kasın tek hareketi ise kas uyarısı çıkar');
 });

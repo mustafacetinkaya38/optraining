@@ -4,7 +4,7 @@
 if (typeof require !== 'undefined' && typeof LANG === 'undefined') Object.assign(globalThis, require('./en.js'), require('./dil.js'));
 const MUSCLES = {
   chest:   { name: 'Göğüs',        w: 1, rec: 1.2 },
-  lats:    { name: 'Kanat',        w: 1 },
+  lats:    { name: 'Kanat',        w: 1, about: 'Teres major da kanada dahil: aynı işi yapar, kanadı çalıştıran hareketlerle birlikte çalışır.' },
   uback:   { name: 'Üst sırt',     w: 1, rec: .9 },
   sdelt:   { name: 'Yan omuz',     w: 1, rec: .9 },
   rdelt:   { name: 'Arka omuz',    w: .6, rec: .9 },
@@ -19,11 +19,17 @@ const MUSCLES = {
   forearm: { name: 'Ön kol',       w: 0 },
   adds:    { name: 'İç bacak',     w: .4 },
   erector: { name: 'Bel',          w: 0 },
+  /* side: yalnızca gösterilir. Hareketin bu kaslara payı e.side'da durur, puan motoru ve program kurucu onları hiç görmez */
+  obliques: { name: 'Oblikler',      w: 0, side: true, about: 'Gövdeyi yana büker ve döndürür.' },
+  cuff:     { name: 'Rotator cuff',  w: 0, side: true, about: 'Infraspinatus ve teres minor da burada. Kolu dışa döndürür, omzu yerinde tutar.' },
+  neck:     { name: 'Boyun',         w: 0, side: true, about: 'Başı öne, arkaya ve yana eğer.' },
+  wrist:    { name: 'Bilek',         w: 0, side: true, about: 'Bileği büken ve açan ön kol kasları.' },
+  hipflex:  { name: 'Kalça bükücü',  w: 0, side: true, about: 'Hip flexor. Dizini karnına çeker.' },
 };
 
 /* id | ad | kaslar (1 = ana hedef, .5 = yardımcı) | uygunluk 0-10 | yorgunluk çarpanı | takma adlar | not | daha iyi alternatif
    Uygunluk: stabilite, hedef kası ne kadar doğrudan çalıştırdığı ve yüklenebilirlik. Uzman görüşüne dayalı bir yorumdur, ölçüm değildir. */
-for (const m of Object.values(MUSCLES)) m.name = $n(m.name);
+for (const m of Object.values(MUSCLES)) { m.name = $n(m.name); if (m.about) m.about = $n(m.about); }
 const EXERCISES = `
 pecdeck|Pec deck fly|chest:1,fdelt:.5|10|1|pec deck,peck deck,pek dek,pekdek,pektek,pec dec,butterfly,kelebek,machine fly,makine fly,chest fly machine|
 cablefly|Cable fly|chest:1,fdelt:.5|8.5|1|cable fly,cable cross,crossover,cable crossover,kablo fly,fly,chest fly,flye,cable capraz,cable acis|
@@ -54,22 +60,22 @@ apullup|Destekli barfiks|lats:1,biceps:.5,uback:.5|8|1|assisted pull up,machine 
 chinup|Chin up|lats:1,biceps:1,uback:.5,rdelt:.5|7.5|1.1|chin up,chin ups,ters barfiks,weighted chin up|
 pullover|Cable pullover|lats:1,rdelt:.5|6.5|1|pull over,cable pull over,straight arm pull down,lat prayer,duz kol cekis,rope pull over|Ayakta yapılınca yüklenebilirlik düşer, baş üstünde kanadın kaldıracı zayıf|flaps
 spullover|Seated pullover|lats:1,rdelt:.5|9|1|seated pull over,seated cable pull over,machine pull over,makine pull over,top half pull over,incline bench pull over|
-csrow|Chest supported row (geniş tutuş)|uback:1,lats:.5,rdelt:1,biceps:.5|9.5|1|chest supported row,bench supported row,chest supported t bar row,gogus destekli row,machine row,makine row,seated machine row,chest supported machine row,hammer row,iso row,seal row,wide grip machine row,wide grip chest supported row,wide grip row,genis tutus row,genis tutus machine row|
+csrow|Chest supported row (geniş tutuş)|uback:1,lats:.5,rdelt:1,biceps:.5,cuff:.5|9.5|1|chest supported row,bench supported row,chest supported t bar row,gogus destekli row,machine row,makine row,seated machine row,chest supported machine row,hammer row,iso row,seal row,wide grip machine row,wide grip chest supported row,wide grip row,genis tutus row,genis tutus machine row|
 csrown|Chest supported row (dar tutuş)|lats:1,uback:.5,rdelt:1,biceps:.5|9.5|1|narrow grip chest supported row,close grip chest supported row,neutral grip chest supported row,narrow grip machine row,close grip machine row,dar tutus machine row,narrow grip row,close grip row,dar tutus row,dar tutus gogus destekli row,dar tutus chest supported row,dar tutus bench supported row,dar tutus makine row|
 sarow|Single arm machine row (dar tutuş)|lats:1,uback:.5,rdelt:1,biceps:.5|9.5|1|single arm machine row,single arm row,unilateral machine row,tek kol row,tek kol makine row,single arm cable row,one arm cable row,one arm machine row,tek kol cable row|
 cablerow|Seated cable row (dar tutuş)|lats:1,uback:.5,rdelt:1,biceps:.5|8|1.05|seated cable row,cable row,seated row,low row,oturarak row,kurek,kurek cekis,row,narrow grip cable row,close grip cable row,dar tutus cable row,dar tutus seated row,narrow grip seated row,close grip seated row,dar tutus oturarak row|
-cablewrow|Seated cable row (geniş tutuş)|uback:1,lats:.5,rdelt:1,biceps:.5|8|1.05|wide grip cable row,wide grip seated cable row,wide grip seated row,genis tutus cable row,genis tutus seated row,genis tutus oturarak row|
-tbar|T-bar row (geniş tutuş)|uback:1,lats:.5,biceps:.5,rdelt:1,erector:.5|7|1.2|t bar row,tbar row,t bar,wide grip t bar row,genis tutus t bar row|
-bbrow|Barbell row (geniş tutuş)|uback:1,lats:.5,biceps:.5,rdelt:1,erector:.5|5|1.4|barbell row,bent over row,pendlay row,bent over barbell row,yates row,wide grip barbell row,genis tutus barbell row,wide grip bent over row,genis tutus bent over row,one egilerek row,egilerek row,egik row|Bel ve denge, sırttan önce yorulur|csrow
+cablewrow|Seated cable row (geniş tutuş)|uback:1,lats:.5,rdelt:1,biceps:.5,cuff:.5|8|1.05|wide grip cable row,wide grip seated cable row,wide grip seated row,genis tutus cable row,genis tutus seated row,genis tutus oturarak row|
+tbar|T-bar row (geniş tutuş)|uback:1,lats:.5,biceps:.5,rdelt:1,erector:.5,cuff:.5|7|1.2|t bar row,tbar row,t bar,wide grip t bar row,genis tutus t bar row|
+bbrow|Barbell row (geniş tutuş)|uback:1,lats:.5,biceps:.5,rdelt:1,erector:.5,cuff:.5|5|1.4|barbell row,bent over row,pendlay row,bent over barbell row,yates row,wide grip barbell row,genis tutus barbell row,wide grip bent over row,genis tutus bent over row,one egilerek row,egilerek row,egik row|Bel ve denge, sırttan önce yorulur|csrow
 tbarn|T-bar row (dar tutuş)|lats:1,uback:.5,biceps:.5,rdelt:1,erector:.5|7|1.2|narrow grip t bar row,close grip t bar row,dar tutus t bar row,v bar t bar row|
 meadows|Meadows row (dar tutuş)|lats:1,uback:.5,rdelt:1,biceps:.5|7.5|1.15|meadows row,landmine row,single arm landmine row|
 bbrown|Barbell row (dar tutuş)|lats:1,uback:.5,biceps:.5,rdelt:1,erector:.5|5|1.4|narrow grip barbell row,close grip barbell row,dar tutus barbell row,dar tutus bent over row,dar tutus pendlay row,underhand barbell row,ters tutus barbell row|Bel ve denge, sırttan önce yorulur|csrown
 dbrow|Dumbbell row|lats:1,uback:.5,rdelt:1,biceps:.5|6|1.1|dumbbell row,single arm dumbbell row,one arm dumbbell row,tek kol dumbbell row,dumbbell kurek,one arm row,dar tutus dumbbell row,renegade row|Gövde stabil değil, ağırlık çabuk yetersiz kalır|sarow
-invrow|Inverted row (geniş tutuş)|uback:1,lats:.5,biceps:.5,rdelt:1|6|1|inverted row,australian pull up,body weight row,avustralya barfiks|Ek yük eklemek zor|csrow
+invrow|Inverted row (geniş tutuş)|uback:1,lats:.5,biceps:.5,rdelt:1,cuff:.5|6|1|inverted row,australian pull up,body weight row,avustralya barfiks|Ek yük eklemek zor|csrow
 kelso|Kelso shrug|uback:1|10|1|kelso shrug,kelso,chest supported shrug|
 shrug|Shrug|uback:.5|7|1|shrug,shrugs,dumbbell shrug,barbell shrug,trap bar shrug,omuz silkme,trapez,cable shrug,smith shrug,smith machine shrug|Üst trapezi çalıştırır, orta ve alt trapezi atlar|kelso
 yraise|Y raise|uback:.5|8|1|y raise,incline y raise,trx y raise|Yalnızca alt trapezi çalıştırır|
-facepull|Face pull|rdelt:1,uback:.5|6.5|1|face pull,face pulls,yuze cekis,yuz cekis|Yüklenmesi zor, hedef kas dağınık|revpec
+facepull|Face pull|rdelt:1,uback:.5,cuff:.5|6.5|1|face pull,face pulls,yuze cekis,yuz cekis|Yüklenmesi zor, hedef kas dağınık|revpec
 
 mlateral|Machine lateral raise|sdelt:1|10|1|machine lateral raise,lateral raise machine,makine lateral raise,seated machine lateral raise,makine yana acis|
 cuffl|Cuffed cable lateral raise|sdelt:1|10|1|cuffed cable lateral raise,cuff lateral raise,cable lateral raise cuff,cuffed lateral raise|
@@ -86,10 +92,10 @@ pike|Pike push up|fdelt:1,triceps:.5,sdelt:.5|5|1|pike push up,handstand push up
 arnold|Arnold press|fdelt:1,sdelt:.5,triceps:.5|5|1.1|arnold press,arnold|Döndürme hareketi ekstra uyarı getirmez|mohp
 cfraise|Cable front raise|fdelt:1|7.5|1|cable front raise,kablo front raise,kablo on acis|
 fraise|Front raise|fdelt:1|5|1|front raise,on acis,one acis,dumbbell front raise,plate raise,one kaldiris,onden kaldirma,one kaldirma,onden kaldiris,onden acis|Ön omuz preslerde zaten çalışıyor|mohp
-revpec|Reverse pec deck|rdelt:1|10|1|reverse pec deck,rear delt machine,reverse butterfly,ters pec deck,rear delt fly machine,reverse machine fly,ters kelebek,machine rear delt fly|
-crear|Cable rear delt fly|rdelt:1|9|1|cable rear delt fly,cable reverse fly,rear delt cable,rear delt fly,rear delt,arka omuz,arka omuz kablo,scarecrow,cable scarecrow,arka omuz acis,arka omuz fly|
-rearpull|High cable rear delt pull|rdelt:1|9|1|high cable rear delt pull,rear delt cable pull,high cable rear delt,rear delt row,cable rear delt row,arka omuz cekis|
-dbrear|Dumbbell reverse fly|rdelt:1|6|1|dumbbell reverse fly,reverse fly,bent over lateral raise,dumbbell rear delt fly,egilerek yana acis,ters acis,ters fly|Serbest eğilme pozisyonu stabil değil|revpec
+revpec|Reverse pec deck|rdelt:1,cuff:.5|10|1|reverse pec deck,rear delt machine,reverse butterfly,ters pec deck,rear delt fly machine,reverse machine fly,ters kelebek,machine rear delt fly|
+crear|Cable rear delt fly|rdelt:1,cuff:.5|9|1|cable rear delt fly,cable reverse fly,rear delt cable,rear delt fly,rear delt,arka omuz,arka omuz kablo,scarecrow,cable scarecrow,arka omuz acis,arka omuz fly|
+rearpull|High cable rear delt pull|rdelt:1,cuff:.5|9|1|high cable rear delt pull,rear delt cable pull,high cable rear delt,rear delt row,cable rear delt row,arka omuz cekis|
+dbrear|Dumbbell reverse fly|rdelt:1,cuff:.5|6|1|dumbbell reverse fly,reverse fly,bent over lateral raise,dumbbell rear delt fly,egilerek yana acis,ters acis,ters fly|Serbest eğilme pozisyonu stabil değil|revpec
 
 escurl|Dirsek destekli curl|biceps:1|10|1|dirsek destekli curl,elbow supported curl,seated cable curl,oturarak kablo curl,supported cable curl,kol govde yaninda curl|
 ccurl|Cable curl|biceps:1|9|1|cable curl,kablo curl,single arm cable curl|
@@ -116,8 +122,8 @@ kickback|Triceps kickback|triceps:1|5|1|triceps kickback,kickback,kick back,tric
 benchdip|Bench dips|triceps:1,fdelt:.5|5|1|bench dips,bench dip,sehpa dips,triceps dips bench|Yük artırmak zor, omuz sınırlayıcı olabilir|pushdown
 revcurl|Reverse curl|forearm:1,biceps:.5|8|1|reverse curl,ters curl,reverse barbell curl,ez bar reverse curl|
 zottman|Zottman curl|forearm:1,biceps:.5|7.5|1|zottman curl,zottman|
-wristf|Wrist curl|forearm:1|9|1|wrist curl,wrist flexion,bilek curl,wrist curls,forearm curl,on kol|
-wriste|Wrist extension|forearm:1|9|1|wrist extension,reverse wrist curl,supination,wrist rotation,bilek dondurme|
+wristf|Wrist curl|forearm:1,wrist:1|9|1|wrist curl,wrist flexion,bilek curl,wrist curls,forearm curl,on kol|
+wriste|Wrist extension|forearm:1,wrist:1|9|1|wrist extension,reverse wrist curl,supination,wrist rotation,bilek dondurme|
 
 legext|Leg extension|quads:1|10|1|leg extension,leg extensions,bacak acma,diz ekstansiyon,quad extension,bacak uzatma,leg ext,on bacak,on bacak acma,diz acma,bacak extension,bacak uzatis|
 hack|Hack squat|quads:1,glutes:.5,adds:.5|9|1.25|hack squat,hack,machine squat,v squat|
@@ -151,7 +157,7 @@ gkick|Glute kickback|glutes:1|8|1|glute kickback,cable glute kickback,cable kick
 abductor|Hip abductor|glutes:.5|8|1|hip abductor,abductor,hip abduction,abduction,dis bacak,abductor machine|Kalçanın üst-yan kısmı; ana kalça hareketinin yerini tutmaz
 adductor|Hip adductor|adds:1|10|1|hip adductor,adductor,hip adduction,adduction,ic bacak,adductor machine|
 cadd|Cable hip adduction|adds:1|8|1|cable hip adduction,cable adduction,cable adductor,cable hip adductor|
-copen|Copenhagen plank|adds:1|6.5|1|copenhagen plank,copenhagen,copenhagen adduction|
+copen|Copenhagen plank|adds:1,obliques:.5|6.5|1|copenhagen plank,copenhagen,copenhagen adduction|
 scalf|Standing calf raise|calves:1|9.5|1|standing calf raise,calf raise,calf raises,calf,calves,leg press calf raise,baldir,calf press,smith calf raise,machine calf raise|
 dcalf|Donkey calf raise|calves:1|9.5|1|donkey calf raise,donkey calf|
 secalf|Seated calf raise|calves:1|6|1|seated calf raise,oturarak calf raise,oturarak baldir|Diz bükülüyken baldırın büyük kısmı az çalışır|scalf
@@ -159,27 +165,148 @@ tib|Tibialis raise|calves:0|7|1|tibialis raise,tibialis,tib raise|
 crunch|Cable crunch|abs:1|9.5|1|cable crunch,rope crunch,kablo crunch,weighted crunch,kablo mekik|
 mcrunch|Machine crunch|abs:1|9.5|1|machine crunch,ab crunch machine,ab machine,makine crunch,makine mekik|
 deccrunch|Decline crunch|abs:1|8.5|1|decline crunch,weighted decline crunch,decline sit up,egik sehpa mekik|
-legraise|Hanging leg raise|abs:1|7|1|hanging leg raise,leg raise,leg raises,knee raise,hanging knee raise,dragon flag,bacak kaldirma,captains chair,toes to bar,hollow hold|Pelvisi bükmezsen yükü kalça bükücüler alır|crunch
-situp|Crunch|abs:1|6.5|1|crunch,sit up,mekik,ters mekik,reverse crunch,crunches,abs,karin,russian twist,side bend,pec deck rotation|Ek yük olmadan progresif yüklenme zor|crunch
-abwheel|Ab wheel rollout|abs:1|8|1|ab wheel,karin tekerlegi,karin tekeri,ab roller,ab rollout,ab wheel rollout,barbell rollout,rollout|
-chop|Cable chop|abs:.5|8|1|cable chop,wood chop,woodchopper,half kneeling chop,windshield wipers,cable woodchop,oblique|Yan karını çalıştırır, ana karın hareketinin yerini tutmaz|
-pallof|Pallof press|abs:.5|7.5|1|pallof press,cable pallof press,anti rotation press|Yan karın ve gövde dengesi içindir, ana karın hareketinin yerini tutmaz|
-plank|Plank|abs:1|4|1|plank,side plank,dead bug|Eklem hareketi yok, yüklenmesi zor|crunch
-erot|External rotation|rdelt:0|8|1|external rotation,internal rotation,rotator cuff,dis rotasyon,ic rotasyon|
-neck|Neck flexion|uback:0|8|1|neck flexion,neck extension,neck curl,boyun|
+legraise|Hanging leg raise|abs:1,obliques:.5,hipflex:.5|7|1|hanging leg raise,leg raise,leg raises,knee raise,hanging knee raise,dragon flag,bacak kaldirma,captains chair,toes to bar,hollow hold|Pelvisi bükmezsen yükü kalça bükücüler alır|crunch
+situp|Crunch|abs:1|6.5|1|crunch,sit up,mekik,ters mekik,reverse crunch,crunches,abs,karin,pec deck rotation|Ek yük olmadan progresif yüklenme zor|crunch
+abwheel|Ab wheel rollout|abs:1,obliques:.5|8|1|ab wheel,karin tekerlegi,karin tekeri,ab roller,ab rollout,ab wheel rollout,barbell rollout,rollout|
+chop|Cable chop|abs:.5,obliques:1|8|1|cable chop,wood chop,woodchopper,half kneeling chop,windshield wipers,cable woodchop,oblique|Yan karını çalıştırır, ana karın hareketinin yerini tutmaz|
+pallof|Pallof press|abs:.5,obliques:1|7.5|1|pallof press,cable pallof press,anti rotation press|Yan karın ve gövde dengesi içindir, ana karın hareketinin yerini tutmaz|
+plank|Plank|abs:1,obliques:.5|4|1|plank,dead bug|Eklem hareketi yok, yüklenmesi zor|crunch
+erot|External rotation|rdelt:0,cuff:1|8|1|external rotation,rotator cuff,dis rotasyon|
+neck|Neck flexion|uback:0,neck:1|8|1|neck flexion,neck curl,boyun|
 thruster|Thruster|quads:1,glutes:.5,fdelt:.5,triceps:.5|5|1.4|thruster,thrusters,squat press,dumbbell thruster|Omuz ve nefes, bacaktan önce biter|legpress
 oly|Olimpik kaldırış|quads:.5,glutes:.5,uback:.5,fdelt:.5|4|1.5|clean and jerk,snatch,power clean,hang clean,power snatch,koparma|Patlayıcı bir hareket, kası uzun süre yüklemez|
 mob|Denge ve esneme|abs:0|5|1|dead hang,turkish get up,bird dog,esneme,stretching,mobilite,mobility,foam roller,yoga,pilates,scapular push up,band pull apart|
 cardio|Kardiyo|abs:0|5|1|kardiyo,cardio,kosu,yuruyus,box jump,battle rope,treadmill,bisiklet,eliptik,burpee,ip atlama,jump rope,jumping jack,mountain climber,farmer walk,farmers walk,farmer carry,hiit,yuzme,kosu bandi,eliptik bisiklet,kurek ergometresi|
-`.trim().split('\n').filter(Boolean).map(l => {
-  const [id, name, mus, fit, fat, aliases, note, alt] = l.split('|');
-  return {
+# Geniş havuz: aranır, seçilir ve puanlanır ama uygulama kendiliğinden önermez, önerilen programlar yukarıdaki listeden kurulur
+cablepress|Cable chest press|chest:1,triceps:.5,fdelt:.5|7.5|1|cable press,standing cable press,standing cable chest press,kablo press,kablo gogus press|
+hilofly|High to low cable fly|chest:1|8.5|1|high to low fly,decline cable fly,high cable fly,alt gogus cable fly|
+incdbfly|Incline dumbbell fly|chest:1,fdelt:.5|6.5|1.1|incline dumbbell flye,egimli dumbbell fly|Kısa kas boyunda direnç neredeyse sıfırlanır|inccfly
+larsen|Larsen press|chest:1,triceps:.5,fdelt:.5|7|1.1|larsen bench press|
+sqpress|Dumbbell squeeze press|chest:1,triceps:.5,fdelt:.5|5.5|1|squeeze press,hex press,crush press||mpress
+svend|Svend press|chest:1,fdelt:.5|4|1|plate squeeze press|Yük artırmak zor, kası yeterince zorlamaz|cablefly
+wpushup|Weighted push up|chest:1,triceps:.5,fdelt:.5|6|1|deficit push up,agirlikli sinav,yelekli sinav|
+dpushup|Diamond push up|triceps:1,chest:1,fdelt:.5|5.5|1|elmas sinav,close grip push up,dar sinav||mdip
+
+npullup|Neutral grip pull up|lats:1,biceps:.5,uback:.5,rdelt:.5|7.5|1.1|hammer grip pull up,notr tutus barfiks,paralel tutus barfiks|
+ugpulldown|Underhand lat pulldown|lats:1,biceps:1,rdelt:.5|8.5|1|reverse grip lat pull down,reverse grip pull down,underhand pull down,supinated lat pull down,ters tutus lat pull down,ters tutus pull down|
+incdbrow|Chest supported dumbbell row|lats:1,uback:.5,rdelt:1,biceps:.5|8|1|incline dumbbell row,incline bench dumbbell row,helms row,sehpa destekli dumbbell row,gogus destekli dumbbell row|
+kroc|Kroc row|lats:1,uback:.5,rdelt:1,biceps:.5|5.5|1.3|kroc dumbbell row|Gövde savrulur, hedef kasın aldığı yük belirsizleşir|sarow
+smithrow|Smith machine row (geniş tutuş)|uback:1,lats:.5,rdelt:1,biceps:.5,erector:.5,cuff:.5|6.5|1.25|smith machine row,smith row,smith bent over row||csrow
+dbpullover|Dumbbell pullover|lats:1,chest:.5|6|1.05|dumbbell pull over,dambil pull over|Kol yukarıdayken zorlar, aşağı indikçe direnç kaybolur|flaps
+oarmkneel|Kneeling lat pulldown|lats:1,biceps:.5,rdelt:.5|8.5|1|half kneeling lat pull down,kneeling single arm lat pull down,diz ustu lat pull down|
+
+bbcl|Behind the back cable lateral raise|sdelt:1|9.5|1|behind back lateral raise,arkadan kablo lateral raise|
+lyinglat|Lying cable lateral raise|sdelt:1|9|1|yatarak kablo lateral raise|
+leancable|Leaning cable lateral raise|sdelt:1|9|1|lean away cable lateral raise,lean away lateral raise|
+leandb|Leaning dumbbell lateral raise|sdelt:1|8.5|1|leaning lateral raise,lean away dumbbell lateral raise|
+cyraise|Cable Y raise|sdelt:1,uback:.5|8.5|1|kablo y raise,cable y lateral raise|
+luraise|Lu raise|sdelt:1,uback:.5|6.5|1|full range lateral raise||clateral
+seatedohp|Seated barbell shoulder press|fdelt:1,sdelt:.5,triceps:.5|7|1.15|seated barbell press,seated overhead press,oturarak barbell omuz press,behind the neck press,ense press|
+viking|Viking press|fdelt:1,sdelt:.5,triceps:.5|7.5|1.1|viking shoulder press|
+cableohp|Cable shoulder press|fdelt:1,sdelt:.5,triceps:.5|7.5|1|kablo omuz press|
+kbpress|Kettlebell shoulder press|fdelt:1,sdelt:.5,triceps:.5|6|1.1|kettlebell press,kettlebell overhead press,bottoms up press||mohp
+csrear|Chest supported rear delt raise|rdelt:1,cuff:.5|8.5|1|chest supported reverse fly,chest supported rear delt fly,incline rear delt fly,incline rear delt raise,prone rear delt raise,yuzustu ters fly|
+slrear|Side lying rear delt raise|rdelt:1,cuff:.5|7.5|1|side lying rear delt fly,yan yatarak arka omuz|
+sfacepull|Seated face pull|rdelt:1,uback:.5,cuff:1|7.5|1|oturarak face pull,seated cable face pull|
+
+lyingcurl|Lying cable curl|biceps:1|8.5|1|yatarak kablo curl,supine cable curl|
+highcurl|High cable curl|biceps:1|7.5|1|overhead cable curl,double biceps cable curl,crucifix curl|
+dragcurl|Drag curl|biceps:1|7|1.05|barbell drag curl,cable drag curl|
+seatcurl|Seated dumbbell curl|biceps:1|8|1|oturarak dumbbell curl,seated curl|
+waiter|Waiter curl|biceps:1|6|1|garson curl||dbcurl
+xhammer|Cross body hammer curl|biceps:.5,forearm:1|6.5|1|crossbody hammer curl,pinwheel curl,capraz hammer curl|
+inchammer|Incline hammer curl|biceps:.5,forearm:1|7|1|incline dumbbell hammer curl|
+prehammer|Preacher hammer curl|biceps:.5,forearm:1|7.5|1|dumbbell preacher hammer curl|
+crevcurl|Cable reverse curl|forearm:1,biceps:.5|8.5|1|kablo reverse curl,kablo ters curl|
+prevcurl|Reverse preacher curl|forearm:1,biceps:.5|8|1|preacher reverse curl|
+
+saohext|Single arm overhead cable extension|triceps:1|8.5|1|single arm overhead triceps extension,tek kol overhead extension,tek kol overhead triceps extension|
+cskull|Cable skull crusher|triceps:1|8.5|1|lying cable triceps extension,kablo skull crusher|
+ckick|Cable triceps kickback|triceps:1|8|1|kablo triceps kickback|
+rgpush|Reverse grip triceps pushdown|triceps:1|8|1|reverse grip push down,ters tutus push down,ters tutus triceps push down|
+rolltri|Rolling dumbbell extension|triceps:1|7.5|1.05|rolling triceps extension,dumbbell skull crusher,rolling dumbbell triceps extension|
+tate|Tate press|triceps:1|6|1|elbows out extension||skull
+pjr|PJR pullover|triceps:1|7|1.1|pjr pull over|
+smithcg|Smith close grip bench press|triceps:1,chest:.5,fdelt:.5|8|1.05|smith close grip press,smith machine close grip bench press,smith dar tutus bench|
+bwtri|Bodyweight triceps extension|triceps:1|6.5|1|body weight skull crusher,vucut agirligi triceps extension|
+
+cwristf|Cable wrist curl|forearm:1,wrist:1|9|1|kablo wrist curl,kablo bilek curl|
+bbwrist|Behind the back wrist curl|forearm:1,wrist:1|8.5|1|arkadan wrist curl,arkadan bilek curl|
+wroller|Wrist roller|forearm:1,wrist:1|7|1|bilek rulosu,ip sarma|
+raddev|Radial deviation|forearm:1,wrist:1|7|1|ulnar deviation,bilek yana bukme|
+gripper|Hand gripper|forearm:1|7|1|gripper,grip trainer,el yayi,plate pinch|
+
+neckext|Neck extension|neck:1|8|1|neck harness,harness neck extension,boyun arkaya,boyun ekstansiyon|
+neckside|Side neck flexion|neck:1|7.5|1|lateral neck flexion,neck side bend,boyun yana|
+neckmach|Neck machine|neck:1|9|1|4 way neck machine,boyun makinesi|
+
+cerot|Cable external rotation|cuff:1|9|1|kablo dis rotasyon,standing cable external rotation|
+slerot|Side lying external rotation|cuff:1|8|1|yan yatarak dis rotasyon,side lying dumbbell external rotation|
+cserot|Chest supported external rotation|cuff:1|8|1|gogus destekli dis rotasyon,chest supported dumbbell external rotation,prone external rotation|
+irot|Internal rotation|cuff:1|7.5|1|cable internal rotation,ic rotasyon,kablo ic rotasyon|
+cuban|Cuban press|cuff:1|5|1|cuban rotation,kuba press|
+
+rtwist|Russian twist|abs:1,obliques:1|6.5|1|weighted russian twist,rus twist,rus donusu||crunch
+splank|Side plank|abs:1,obliques:1|4|1|yan plank|Eklem hareketi yok, yüklenmesi zor|crunch
+sidebend|Dumbbell side bend|abs:.5,obliques:1|7|1|side bend,yana bukulme,yan bukme|Yan karını çalıştırır, ana karın hareketinin yerini tutmaz|
+csidebend|Cable side bend|abs:.5,obliques:1|8.5|1|kablo side bend,kablo yana bukulme|Yan karını çalıştırır, ana karın hareketinin yerini tutmaz|
+rcsidebend|45° side bend|abs:.5,obliques:1|8.5|1|roman chair side bend,side hyperextension,side hyper|Yan karını çalıştırır, ana karın hareketinin yerini tutmaz|
+rotary|Torso rotation machine|abs:.5,obliques:1|8|1|rotary torso,torso rotation,torso twist machine,govde dondurme makinesi|Yan karını çalıştırır, ana karın hareketinin yerini tutmaz|
+ctwist|Cable twist|abs:.5,obliques:1|8|1|cable torso rotation,standing cable twist,cable oblique twist,kablo twist|Yan karını çalıştırır, ana karın hareketinin yerini tutmaz|
+lmtwist|Landmine twist|abs:.5,obliques:1|6.5|1|landmine rotation,landmine 180|Yan karını çalıştırır, ana karın hareketinin yerini tutmaz|
+obcrunch|Oblique crunch|abs:1,obliques:1|7|1|bicycle crunch,cross crunch,side crunch,capraz mekik,bisiklet mekik,yan mekik|
+hobraise|Hanging oblique raise|abs:1,obliques:1,hipflex:.5|7|1|hanging side knee raise,hanging oblique knee raise|
+ballcrunch|Stability ball crunch|abs:1|7.5|1|swiss ball crunch,exercise ball crunch,top uzerinde mekik|
+vup|V up|abs:1,hipflex:.5|6|1|v ups,jackknife,jackknife sit up||crunch
+lylegraise|Lying leg raise|abs:1,hipflex:.5|6.5|1|yatarak bacak kaldirma,flat bench leg raise|Pelvisi bükmezsen yükü kalça bükücüler alır|crunch
+lsit|L sit|abs:1,hipflex:1|5|1|l sit hold|Eklem hareketi yok, yüklenmesi zor|crunch
+
+chipflex|Cable hip flexion|hipflex:1|9|1|cable knee raise,standing cable knee raise,cable hip flexor,kablo diz cekme,kablo hip flexion|
+mhipflex|Machine hip flexion|hipflex:1|9|1|hip flexor machine,multi hip flexion,hip flexion,hip flexor|
+revsquat|Cable reverse squat|hipflex:1|7.5|1|cable reverse squat|
+seatlift|Seated leg lift|hipflex:1|6|1|psoas march,standing knee raise,oturarak bacak kaldirma|
+
+slegext|Single leg extension|quads:1|10|1|tek bacak leg extension,unilateral leg extension|
+revhack|Reverse hack squat|quads:1,glutes:1,adds:.5|8.5|1.25|ters hack squat|
+vlegpress|Vertical leg press|quads:1,glutes:.5,adds:.5|8|1.2|dikey leg press|
+smithsplit|Smith machine split squat|quads:1,glutes:1,adds:.5|8|1.2|smith split squat,smith bulgarian split squat,smith machine bulgarian split squat,smith lunge,smith machine lunge|
+rlunge|Reverse lunge|quads:1,glutes:1,adds:.5|6|1.3|geri lunge,geriye adimlama,deficit reverse lunge|Denge, hedef kasın aktivasyonunu sınırlar|legpress
+rnordic|Reverse nordic|quads:1|7|1.1|reverse nordic curl,ters nordic|
+cyclist|Cyclist squat|quads:1,glutes:.5,adds:.5|7|1.3|heel elevated squat,heels elevated squat,topuk yuksek squat|
+ssb|Safety bar squat|quads:1,glutes:.5,adds:.5,erector:.5|7|1.45|safety squat bar squat,ssb squat|
+boxsq|Box squat|quads:1,glutes:1,adds:.5,erector:.5|5.5|1.5|kutuya squat|Çok yorar: yüksek frekansta toparlanmayı zorlaştırır|hack
+zercher|Zercher squat|quads:1,glutes:.5,adds:.5,erector:.5|5|1.5|zercher|Tutuş ve sırt, bacaktan önce yorulabilir|hack
+sumosq|Sumo squat|quads:1,glutes:1,adds:1|6.5|1.3|plie squat,wide stance squat,dumbbell sumo squat||legpress
+spanish|Spanish squat|quads:1,glutes:.5|6.5|1.05|ispanyol squat|
+pistol|Pistol squat|quads:1,glutes:1,adds:.5|5|1.2|single leg squat,tek bacak squat|Denge sınırlayıcı olabilir|legpress
+wallsit|Wall sit|quads:1|4|1|duvarda oturma,duvar squat|Eklem hareketi yok, yüklenmesi zor|legext
+
+sslcurl|Single leg curl|hams:1|9.5|1|tek bacak leg curl,single leg seated leg curl,single leg lying leg curl|
+slrdl|Single leg Romanian deadlift|hams:1,glutes:1,erector:.5,adds:.5|6|1.25|single leg rdl,single leg deadlift,tek bacak rdl,b stance rdl|Denge, hedef kasın aktivasyonunu sınırlar|rdl
+slidecurl|Sliding leg curl|hams:1|6|1.05|slider leg curl,swiss ball leg curl,stability ball leg curl,havluyla leg curl||slcurl
+slthrust|Single leg hip thrust|glutes:1|8|1.05|tek bacak hip thrust,single leg glute bridge,b stance hip thrust|
+curtsy|Curtsy lunge|glutes:1,quads:.5,adds:.5|5.5|1.25|reverans lunge,capraz lunge|Denge sınırlayıcı olabilir|hipthrust
+cabd|Cable hip abduction|glutes:.5|8|1|cable abduction,kablo abduction,standing hip abduction|Kalçanın üst-yan kısmı; ana kalça hareketinin yerini tutmaz|
+slabd|Side lying hip abduction|glutes:.5|6|1|yan yatarak bacak acma,side lying leg raise,clamshell,midye|Kalçanın üst-yan kısmı; ana kalça hareketinin yerini tutmaz|
+bandwalk|Banded lateral walk|glutes:.5|5|1|monster walk,band walk,bantla yana yuruyus|Kalçanın üst-yan kısmı; ana kalça hareketinin yerini tutmaz|
+sladd|Side lying hip adduction|adds:1|6|1|yan yatarak ic bacak||cadd
+slcalf|Single leg calf raise|calves:1|8|1|tek ayak calf raise,tek bacak calf raise,single leg standing calf raise|
+`.trim().split('\n').filter(Boolean).map((l, i, all) => {
+  if (l[0] === '#') return null;
+  const [id, name, mus, fit, fat, aliases, note, alt] = l.split('|'), parts = mus.split(',').map(p => p.split(':')).map(([k, v]) => [k, +v]), side = parts.filter(([k]) => MUSCLES[k].side);
+  return { wide: i > all.findIndex(x => x[0] === '#'),
     id, name: LANG === 'tr' ? name : EN[name] || name, tr: name, fit: +fit, fat: +fat, note: $n(note || ''), alt: alt || '',
-    mus: Object.fromEntries(mus.split(',').map(p => p.split(':')).map(([k, v]) => [k, +v])),
+    mus: Object.fromEntries(parts.filter(([k]) => !MUSCLES[k].side)), side: side.length ? Object.fromEntries(side) : null, // side: puana katılmayan yeni kasların payı
     aliases: aliases.split(','),
   };
-});
+}).filter(Boolean);
 const EX = Object.fromEntries(EXERCISES.map(e => [e.id, e]));
+/* Çok eklemli hareketler: daha çok kas ve nefes yükü, setler arası daha uzun dinlenme ister. Kalanlar izole sayılır */
+const BIG = new Set(('mpress incmpress smithinc smithbench bench incbench dbbench incdb decbench mdecpress dips pushup cablepress larsen sqpress wpushup dpushup pulldown cgpulldown sapulldown mpulldown highrow pullup apullup chinup csrow csrown sarow cablerow cablewrow tbar bbrow tbarn meadows bbrown dbrow invrow ' +
+  'npullup ugpulldown incdbrow kroc smithrow oarmkneel upright mohp smithohp dbohp ohp landpress pike arnold seatedohp viking cableohp kbpress mdip jmpress cgbench benchdip smithcg hack pendulum beltsq legpress slegpress smithsq squat bwsquat fsquat goblet bss stepup lunge revhack vlegpress smithsplit rlunge cyclist ssb boxsq zercher sumosq spanish pistol ' +
+  'rdl hipext backext deadlift rackpull trapdl gm swing hipthrust gbridge slrdl slthrust curtsy thruster oly').split(' '));
+EXERCISES.forEach(e => { e.big = BIG.has(e.id); });
+const POOL = EXERCISES.filter(e => !e.wide); // uygulamanın kendiliğinden önerebileceği hareketler
 /* Gerçek bir kas hedefi olmayan kayıtlar (kardiyo, rotator cuff...) uygunluk puanına katılmaz */
 EXERCISES.forEach(e => { e.neutral = Object.values(e.mus).every(v => !v); });
 
@@ -263,8 +390,8 @@ function systemText(sys) {
 const FOR_NAME = [
   [/push|itis/, ['chest', 'fdelt', 'sdelt', 'triceps']], [/pull|cekis/, ['lats', 'uback', 'rdelt', 'biceps', 'forearm']],
   [/upper|ust vucut|torso/, ['chest', 'lats', 'uback', 'sdelt', 'rdelt', 'biceps', 'triceps']], [/limb/, ['quads', 'hams', 'glutes', 'biceps', 'triceps', 'calves', 'abs']], [/anterior/, ['chest', 'quads', 'sdelt', 'fdelt', 'triceps', 'abs']], [/posterior/, ['lats', 'uback', 'hams', 'glutes', 'rdelt', 'biceps', 'calves']],
-  [/leg|lower|bacak|alt vucut/, ['quads', 'hams', 'glutes', 'calves', 'adds', 'abs']],
-  [/gogus|chest/, ['chest', 'triceps']], [/sirt|back/, ['lats', 'uback', 'rdelt', 'biceps']], [/omuz|shoulder/, ['sdelt', 'fdelt', 'rdelt', 'uback']], [/\bkol\b|\barms?\b/, ['biceps', 'triceps', 'forearm']],
+  [/leg|lower|bacak|alt vucut/, ['quads', 'hams', 'glutes', 'calves', 'adds', 'abs', 'hipflex']],
+  [/gogus|chest/, ['chest', 'triceps']], [/sirt|back/, ['lats', 'uback', 'rdelt', 'biceps']], [/omuz|shoulder/, ['sdelt', 'fdelt', 'rdelt', 'uback', 'cuff']], [/\bkol\b|\barms?\b/, ['biceps', 'triceps', 'forearm', 'wrist']],
 ];
 
 /* Elle yazılmış örnekler. Set sayıları bilerek farklı: düşük hacimliler yaklaşımın hedefi, yüksek hacimliler yaygın hata */
@@ -407,9 +534,9 @@ Calf raise 4x15` },
    Ekranda Kanat (frontal) ve Kanat (sagittal) diye görünür; toparlanma ve puan için tek kastır */
 const LAT_PLANE = Object.fromEntries([
   ...['pulldown', 'mpulldown', 'flapf', 'pullup', 'apullup'].map(id => [id, 'frontal']),
-  ...['cgpulldown', 'sapulldown', 'flaps', 'chinup', 'pullover', 'spullover', 'csrown', 'sarow', 'cablerow', 'tbarn', 'meadows', 'bbrown', 'dbrow', 'highrow'].map(id => [id, 'sagittal']),
+  ...['cgpulldown', 'sapulldown', 'flaps', 'chinup', 'pullover', 'spullover', 'csrown', 'sarow', 'cablerow', 'tbarn', 'meadows', 'bbrown', 'dbrow', 'highrow', 'npullup', 'ugpulldown', 'incdbrow', 'kroc', 'dbpullover', 'oarmkneel'].map(id => [id, 'sagittal']),
 ]);
 /* Hareketin ana hedefi. Row ve sagittal flap arka omza da 1 set yazar ama sırt hareketidir: arka omuz günü hareketi ya da arka omuz seçeneği sayılmaz */
 const aimsAt = (e, k) => e.mus[k] === 1 && !(k === 'rdelt' && Object.entries(e.mus).some(([m, c]) => m !== k && c === 1));
 for (const p of PRESETS) p.name = $n(p.name);
-if (typeof module !== 'undefined') module.exports = { aimsAt, PART_TR, MUSCLES, EXERCISES, EX, LAT_PLANE, PRESETS, SYSTEMS, PARTS, PART_NAME, systemSessions, systemText };
+if (typeof module !== 'undefined') module.exports = { aimsAt, PART_TR, MUSCLES, EXERCISES, POOL, EX, LAT_PLANE, PRESETS, SYSTEMS, PARTS, PART_NAME, systemSessions, systemText };

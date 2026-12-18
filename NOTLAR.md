@@ -1,5 +1,18 @@
 # Optraining: modelin notları ve kaynakları
 
+## v5.5: Yeni kaslar, geniş hareket havuzu, yıldızlı sistemler ve kayıttan öneriler (18.12.2026)
+- **Yeni kaslar:** oblikler, rotator cuff, boyun, bilek, kalça bükücü. Payları ayrı alanda (`side`) durur, bu yüzden puana, seans uzunluğuna ve önerilere katılmaz (kullanıcı kararı). Paylar tasarım tahmini.
+- **Teres major kanada, teres minor rotator cuff'a dahil.** Teres major kanatla aynı işi yapar: kolu gövdeye ve geriye çeker, içe döndürür ([Ackland ve ark. 2008](https://pubmed.ncbi.nlm.nih.gov/18691376/), [StatPearls](https://www.ncbi.nlm.nih.gov/books/NBK580487/)). Teres minor ise infraspinatus ile birlikte kolu dışa döndürür. Aynı gruplama [sırt rehberi videosunda](https://www.youtube.com/watch?v=9k-S4iN7B5A) da var (1:00 ve 2:40). İki makale özetten okundu.
+- **Geniş havuz:** 102 yeni hareket, toplam 244. Aranır, seçilir ve puanlanır ama uygulama kendiliğinden önermez (`wide`, `POOL`). Böylece kurulan programlar değişmedi.
+- **Eski adların değişen karşılığı:** russian twist, side plank, side bend, internal rotation ve neck extension artık kendi hareketi. Side bend karına 1 yerine 0,5 set yazar, çünkü asıl kası oblik. Yalnızca bunu yazanların puanı oynayabilir.
+- **Sistemler:** puan yerine yıldız. En zayıf sistem 1, en iyi sistem 5, aradakiler orantılı ve yarım adımlı. Arkadaki ölçü aynı. Neden: sistemin puanı kişinin kendi programının puanıyla karıştırılıyordu.
+- **Tükeniş:** "Tükenişe kadar gidiyorum" ve "Tükeniş ötesi" ayrı seçenek.
+- **Dinlenme:** büyük ve izole hareketler için ayrı ayar. Dinlenme ve toparlanma araştırmalarının özeti (kullanıcının getirdiği PDF) motorun eğrileriyle uyuştu, eğriler değişmedi. Özet, 2-3 dakikanın en çok çok eklemli hareketlerde gerektiğini söylüyor. İzole harekette aynı süre 1,25 kat uzun sayılır (`ISO_REST`, **tasarım tahmini**). [Singer ve ark. 2024](https://pubmed.ncbi.nlm.nih.gov/39205815/) 60 saniyenin üstünde küçük bir fayda, 90 saniyenin üstünde belirgin olmayan bir fark buldu (özetten okundu). 2 dakika ve üstünde örnek programların puanı aynı, 45 saniyede en çok 2 puan arttı.
+- **Toparlanma sorusu somut:** "Aynı ağırlıkla aynı tekrarı en erken ne zaman yapabiliyorsun?" Ayar yine kişinin elinde.
+- **Kayıttan toparlanma hızı (`recoveryOf`):** son 8 haftada aynı hareketin 1, 2 ve 3 günlük aralardan sonraki değişimi kıyaslanır. Her ara için en az 6 kıyas ve 3 farklı hareket, toplam en az 3 hafta ister, yoksa susar. Eşikler (%1,5 düşüş, %0,5 artış) **tasarım tahmini**.
+- **İlerlemeyen hareket (`stuckMoves`):** aynı kasın başka bir hareketi ilerlerken 3 haftadır duran hareket için önce "Başa al", zaten öndeyse "Değiştir" önerilir. Başa alınan hareket için 5 antrenman beklenir. Kişi dokunmadan program değişmez.
+- **Yapılmadı:** hareket başına ayrı dinlenme ayarı. Metinde hareketin yanına yazılan süre zaten okunuyor.
+
 ## v5.4.1: Telefonda denenen haritanın düzeltmeleri (18.12.2026)
 - **Seçim:** kas sınırları yumuşatıldı. Seçilen kas parlak kalır, diğerleri solar, çizgi inceldi. Kanat seçilince ortasından çizgi geçmez, iki düzlemin rengi yine ayrı görünür.
 - **İnce şeritler:** biceps'in arkadan, kadında triceps'in önden görünen dar kenarı artık renklenmiyor. Dokunulamayacak kadar inceydiler.

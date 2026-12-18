@@ -1,5 +1,5 @@
 /* Antrenman sekmesi: sıradaki antrenman, canlı kayıt, dinlenme sayacı, gelişim ve geçmiş. Mantık log.js'te */
-function initLog({ $, S, esc, num, low, title, work, fb, toast, apply, show }) {
+function initLog({ $, S, esc, num, low, title, work, fb, toast, apply, show, SPEED }) {
   const KEY = 'optraining-log'; let raw = {}; try { raw = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
   const okNow = n => n && n.id > 0 && Array.isArray(n.items) && n.items.every(i => EX[i.ex] && Array.isArray(i.sets) && Array.isArray(i.reps)) ? n : null;
   const L = { list: cleanLog(raw.list), now: okNow(raw.now), unit: ['kg', 'lb'].includes(raw.unit) ? raw.unit : /^en-US$/i.test(navigator.language) && LANG === 'en' ? 'lb' : 'kg' }, V = { open: null, day: null, all: false, done: null, change: null, sure: null };
@@ -13,12 +13,12 @@ function initLog({ $, S, esc, num, low, title, work, fb, toast, apply, show }) {
   const setsText = sets => sets.every(s => s.w === sets[0].w) ? (sets[0].w ? `${kg(sets[0].w)} × ${sets.map(s => s.r).join(', ')}` : $t`${sets.map(s => s.r).join(', ')} tekrar`) : sets.map(setText).join(', ');
   const size = s => s.items.reduce((a, i) => a + (EX[i.ex] ? Math.max(1, Math.round(i.sets)) : 0), 0);
   const goal = it => goalOf(L.list, it.ex, it.reps, it.sets.length, L.now.id, L.unit === 'lb');
-  const free = id => NO_LOAD.includes(id) || ['pullup', 'chinup', 'dips', 'benchdip', 'nordic', 'pike', 'sissy', 'backext', 'hipext'].includes(id) || EX[id].neutral;
+  const free = id => NO_LOAD.includes(id) || ['pullup', 'chinup', 'dips', 'benchdip', 'nordic', 'pike', 'sissy', 'backext', 'hipext', 'npullup', 'rnordic', 'rcsidebend'].includes(id) || (EX[id].neutral && !EX[id].side);
 
   /* ---------- canlı antrenman ---------- */
   function start(i, day) {
     const s = work().sessions[i], def = S.prog.def; if (!s) return;
-    L.now = { id: Date.now(), at: 0, name: called(s), key: s.name, day: day ?? s.days[0], items: s.items.filter(x => EX[x.ex]).map(x => ({ ex: x.ex, reps: x.reps || def.reps || S.reps, rest: x.rest ?? def.rest ?? S.rest, sets: Array.from({ length: Math.max(1, Math.round(x.sets)) }, () => ({ w: '', r: '', done: false })) })) };
+    L.now = { id: Date.now(), at: 0, name: called(s), key: s.name, day: day ?? s.days[0], items: s.items.filter(x => EX[x.ex]).map(x => ({ ex: x.ex, reps: x.reps || def.reps || S.reps, rest: restOf(x, def, S), sets: Array.from({ length: Math.max(1, Math.round(x.sets)) }, () => ({ w: '', r: '', done: false })) })) };
     V.done = V.change = V.sure = null; save(); awake(); navigator.storage?.persist?.().catch(() => {}); draw(); scrollTo(0, 0);
   }
   const hint = (it, g, i) => { const prev = it.sets[i - 1]; return i && prev.done && (g.sets[i - 1].w == null || bare(g.sets[i - 1].w) !== prev.w) ? { w: heavy(prev.w), r: g.sets[i].r } : g.sets[i]; }; // ağırlığı bu antrenmanda değiştirdiysen sonraki set de onu önerir
@@ -30,7 +30,7 @@ function initLog({ $, S, esc, num, low, title, work, fb, toast, apply, show }) {
       <button id="t-${x}-${i}" data-log="tick,${x},${i}" aria-pressed="${s.done}" aria-label="${i + 1}. set ${s.done ? $t`yapıldı, geri al` : $t`yapıldı`}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500 10 17.500 19.500 7"/></svg></button></div>`;
   }
   function lift(it, x) {
-    const g = goal(it), reps = fmtReps(it.reps), same = k => aimsAt(EX[it.ex], k), near = EXERCISES.filter(e => e.id !== it.ex && !e.neutral && canDo(e.id, S.ans.gear) && Object.keys(e.mus).some(k => aimsAt(e, k) && same(k))).sort((a, b) => b.fit - a.fit);
+    const g = goal(it), reps = fmtReps(it.reps), same = k => aimsAt(EX[it.ex], k), only = EX[it.ex].neutral && EX[it.ex].side, near = EXERCISES.filter(e => e.id !== it.ex && canDo(e.id, S.ans.gear) && (only ? Object.keys(only).some(k => e.side?.[k] === 1) : !e.neutral && Object.keys(e.mus).some(k => aimsAt(e, k) && same(k)))).sort((a, b) => b.fit - a.fit);
     return $t`<article class="lift" id="lift-${x}"><header><h2>${EX[it.ex].name}</h2><button class="quiet" id="ch-${x}" data-log="change,${x}" aria-expanded="${V.change === x}">Değiştir</button></header>
       ${V.change === x ? $t`<div class="opts swapx"><select data-change="${x}" aria-label="Yerine yapacağın hareket"><option value="">Yerine ne yapacaksın?</option>${near.map(e => `<option value="${e.id}">${e.name}</option>`).join('')}</select><button data-log="skip,${x}">Bu antrenmanda yapma</button></div>` : ''}
       <p class="aim">${g.last ? $t`Geçen sefer ${setsText(g.last.sets)}. ${g.up ? $t`<b>Bugün ${HELP.includes(it.ex) ? $t`desteği ${kg(g.sets[0].w)}'a indir` : $t`${kg(g.sets[0].w)} dene`}</b>, hedef ${reps} tekrar.` : $t`Hedef ${reps} tekrar.${!x && g.last.sets[0].w ? $t` Bütün setlerin ${it.reps[1]} tekrara ulaşınca ${HELP.includes(it.ex) ? $t`desteği azalt` : $t`ağırlığı artır`}.` : ''}`}` : $t`İlk kayıt. Hedef ${reps} tekrar, 1-2 tekrar kala bitir.`}</p>
@@ -45,7 +45,7 @@ function initLog({ $, S, esc, num, low, title, work, fb, toast, apply, show }) {
     const n = L.now;
     return $t`<div class="lhead"><div><h1>${esc(n.name)}</h1><p><b id="lcount">${count()}</b> set <span id="ltime">${n.edit ? date(n.id) : since()}</span></p></div><div id="lbar">${bar()}</div></div>
       ${n.items.map(lift).join('')}
-      <select id="lmore" aria-label="Harekete ekle"><option value="">Başka hareket ekle</option>${[...EXERCISES].filter(e => !e.neutral && !n.items.some(i => i.ex === e.id)).sort((a, b) => a.name.localeCompare(b.name)).map(e => `<option value="${e.id}">${e.name}</option>`).join('')}</select>
+      <select id="lmore" aria-label="Harekete ekle"><option value="">Başka hareket ekle</option>${[...EXERCISES].filter(e => (!e.neutral || e.side) && !n.items.some(i => i.ex === e.id)).sort((a, b) => a.name.localeCompare(b.name)).map(e => `<option value="${e.id}">${e.name}</option>`).join('')}</select>
       <div class="ends"><button class="main" id="lend" data-log="finish">${n.edit ? $t`Değişikliği kaydet` : $t`Antrenmanı bitir`}</button><button class="quiet" id="ldrop" data-log="drop">${V.sure === 'drop' ? $t`Emin misin? Dokun, silinsin` : n.edit ? $t`Vazgeç` : $t`Kaydetmeden çık`}</button></div>`;
   }
   function tick(x, i) {
@@ -102,7 +102,9 @@ function initLog({ $, S, esc, num, low, title, work, fb, toast, apply, show }) {
   function growth() {
     const mine = [...new Set(S.prog.sessions.flatMap(s => s.items.map(i => i.ex)))].filter(id => EX[id]), ids = [...new Set([...mine, ...L.list.flatMap(x => x.items.map(i => i.ex))])].filter(id => L.list.some(x => x.items.some(i => i.ex === id))); if (!ids.length) return '';
     V.tips = S.guest ? [] : stuckMuscles(L.list, S.prog).filter(x => !S.keep.includes(x.k)).map(x => { const m = S.res.mus[x.k], few = m.state === 'low' && !m.tired.length, btns = focusCheck(S.prog, fb(), x.k).filter(t => t.btn), tip = btns.find(t => (few ? [$t`1 set ekle`, $t`Bir güne daha ekle`] : [$t`1 set azalt`, $t`Setleri azalt`]).includes(t.btn)); return { ...x, few, tip }; });
-    return `${V.tips.map((x, i) => $t`<div class="fix"><div><h3>${MUSCLES[x.k].name}: ${x.down ? $t`ağırlıkların geriliyor` : $t`3 haftadır ilerlemiyor`}</h3><p>${x.ex.map(id => EX[id].name).join(', ')} yerinde sayıyor. ${x.few ? $t`Bu kasın seti az, artırıp 2-3 hafta izle.` : $t`Toparlanamıyor olabilirsin. Önce uykuna ve yemeğine bak, düzelmezse antrenman başına 1 set azalt.`}</p></div>${x.tip ? `<button data-log="tip,${i}">${esc(x.tip.btn)}</button>` : ''}</div>`).join('')}
+    V.moves = S.guest ? [] : stuckMoves(L.list, S.prog).filter(x => !Object.keys(EX[x.ex].mus).some(m => aimsAt(EX[x.ex], m) && S.keep.includes(m))).slice(0, 3);
+    const speed = S.guest ? null : recoveryOf(L.list), at = x => { const p = work(), si = p.sessions.findIndex(s => s.items.some(i => i.ex === x.ex)); return `${si},${p.sessions[si].items.findIndex(i => i.ex === x.ex)}`; };
+    return `${speed && speed !== S.recovery ? $t`<div class="fix"><div><h3>Kayıtlarına göre ${SPEED[speed]} toparlanıyorsun</h3><p>${speed === 1.5 ? $t`Araya 2 gün girince ağırlıkların düşüyor, 3 gün girince geri geliyor.` : speed === .8 ? $t`Ertesi gün bile aynı ağırlıkları yapabiliyorsun.` : $t`Araya 2 gün girince ağırlıkların düşmüyor.`} Ayarında ${SPEED[S.recovery]} yazıyor. Değiştirirsen set sınırların ve önerilerin buna göre hesaplanır.</p></div><button data-rec="${speed}">Ayarı değiştir</button></div>` : ''}${V.tips.map((x, i) => $t`<div class="fix"><div><h3>${MUSCLES[x.k].name}: ${x.down ? $t`ağırlıkların geriliyor` : $t`3 haftadır ilerlemiyor`}</h3><p>${x.ex.map(id => EX[id].name).join(', ')} yerinde sayıyor. ${x.few ? $t`Bu kasın seti az, artırıp 2-3 hafta izle.` : $t`Toparlanamıyor olabilirsin. Önce uykuna ve yemeğine bak, düzelmezse antrenman başına 1 set azalt.`}</p></div>${x.tip ? `<button data-log="tip,${i}">${esc(x.tip.btn)}</button>` : ''}</div>`).join('')}${V.moves.map((x, i) => $t`<div class="fix"><div><h3>${EX[x.ex].name}: ${x.down ? $t`ağırlıkların geriliyor` : $t`3 haftadır ilerlemiyor`}</h3><p>Aynı kasın başka bir hareketi ilerliyor, sorun bu harekette. ${x.late ? $t`Antrenmanın sonlarında, yorgunken yapıyorsun. Başa alıp 2-3 hafta izle, önce yapılan harekette güç daha çok artar.` : $t`Tekniğini kontrol et. Düzelmezse aynı kası çalıştıran başka bir hareketle değiştir.`}</p></div>${x.late ? $t`<button data-log="front,${i}">Başa al</button>` : $t`<button data-chg="${at(x)}">Değiştir</button>`}</div>`).join('')}
       <div class="grow">${ids.map(id => { const p = progressOf(L.list, id), [c, t] = SAY[p.status], all = p.all.slice(-12), at = pts(all), open = V.open === id;
         return `<button class="gr" id="gr-${id}" data-log="open,${id}" aria-expanded="${open}"><span>${EX[id].name}<small><em class="${c}">${t}</em></small></span><span class="spark">${all.length > 1 ? line(at) + dot(at[at.length - 1], 0, 'on') : ''}</span><b>${setText(p.all[p.all.length - 1].top)}</b></button>${open ? trend(p) : ''}`; }).join('')}</div>`;
   }
@@ -128,7 +130,7 @@ function initLog({ $, S, esc, num, low, title, work, fb, toast, apply, show }) {
       <details><summary>Birim ve yedek</summary><p class="row" role="group" aria-label="Ağırlık birimi"><span>Ağırlık birimi</span>${['kg', 'lb'].map(u => `<button data-log="unit,${u}" id="u-${u}" aria-pressed="${L.unit === u}">${u}</button>`).join('')}</p><p>Kayıtların yalnızca bu cihazda durur. Telefon değiştirirsen ya da tarayıcı verisini silersen kaybolur, arada bir yedek indir.</p><div class="row">${L.list.length ? $t`<button data-log="export">Yedek indir</button>` : ''}<button data-log="import">Yedek yükle</button></div></details>`;
   }
   /* Yedek: program ve ayarlar da içinde. Yalnızca tanınan ve türü doğru alanlar geri yüklenir */
-  const SHAPE = { text: x => typeof x === 'string' && x.trim() && x.length < 2e4, cyc: Number.isInteger, rir: Number.isFinite, rest: Number.isFinite, recovery: Number.isFinite, reps: x => Array.isArray(x) && x.length === 2 && x.every(Number.isFinite), focus: Array.isArray, keep: Array.isArray };
+  const SHAPE = { text: x => typeof x === 'string' && x.trim() && x.length < 2e4, cyc: Number.isInteger, rir: Number.isFinite, rest: Number.isFinite, restIso: x => x === null || Number.isFinite(x), recovery: Number.isFinite, recSaid: x => typeof x === 'boolean', reps: x => Array.isArray(x) && x.length === 2 && x.every(Number.isFinite), focus: Array.isArray, keep: Array.isArray };
   const mine = () => Object.fromEntries(Object.keys(SHAPE).map(k => [k, S[k]])), sane = x => x && SHAPE.text(x.text) ? Object.fromEntries(Object.entries(SHAPE).filter(([k, ok]) => ok(x[k])).map(([k]) => [k, x[k]])) : null;
   const restore = p => { localStorage.setItem('optraining', JSON.stringify({ ...p, tab: 'kayit' })); location.replace(location.pathname); };
   const apple = /iP(hone|ad|od)/.test(navigator.userAgent) && !navigator.standalone;
@@ -149,6 +151,7 @@ function initLog({ $, S, esc, num, low, title, work, fb, toast, apply, show }) {
     edit: id => { const x = L.list.find(o => o.id === +id); if (!x) return; const reps = ex => S.prog.sessions.flatMap(s => s.items).find(i => i.ex === ex)?.reps || S.prog.def.reps || S.reps;
       L.now = { id: x.id, end: x.end, name: x.name, key: x.key, day: x.day, edit: true, items: x.items.map(i => ({ ex: i.ex, reps: reps(i.ex), rest: 0, sets: i.sets.map(s => ({ w: bare(s.w), r: String(s.r), done: true })) })) }; V.done = null; save(); draw(); scrollTo(0, 0); },
     del: id => { if (V.sure !== +id) { V.sure = +id; return draw(); } V.sure = V.day = null; if (V.done === +id) V.done = null; L.list = L.list.filter(x => x.id !== +id); save(); draw(); toast($t`Antrenman silindi.`, null); },
+    front: i => { const x = V.moves[+i]; if (!x) return; const p = clone(S.prog); p.sessions.forEach(s => { const n = s.items.findIndex(o => o.ex === x.ex); if (n > 0) s.items.unshift(...s.items.splice(n, 1)); }); apply(p, $t`Uygulandı.`); draw(); },
     tip: i => { const t = V.tips[+i]?.tip; if (t) { apply(t.program, $t`Uygulandı.`); draw(); } },
     export: () => { const url = URL.createObjectURL(new Blob([JSON.stringify({ v: 2, list: L.list, app: mine() })], { type: 'application/json' })), a = document.createElement('a'); a.href = url; a.download = `optraining-yedek-${new Date().toLocaleDateString('sv')}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); },
     import: () => $('lfile').click(), unit: u => { L.unit = u; save(); draw(); }, old: () => restore(V.prog), more: () => { if (L.now?.rest) { L.now.rest.until = Math.max(Date.now(), L.now.rest.until) + 3e4; L.now.rest.total = Math.max(L.now.rest.total, (L.now.rest.until - Date.now()) / 1000); L.now.rest.told = false; save(); beat(); } }, pass: () => { stopRest(); save(); },
@@ -162,7 +165,7 @@ function initLog({ $, S, esc, num, low, title, work, fb, toast, apply, show }) {
   box.addEventListener('change', async e => {
     const v = e.target.value, c = e.target.dataset.change;
     if (c && v) { const it = L.now.items[+c]; it.ex = v; it.sets.forEach(s => Object.assign(s, { w: '', r: '', done: false })); V.change = null; save(); draw(); }
-    else if (e.target.id === 'lmore' && v) { L.now.items.push({ ex: v, reps: S.prog.def.reps || S.reps, rest: S.prog.def.rest ?? S.rest, sets: [{ w: '', r: '', done: false }, { w: '', r: '', done: false }] }); save(); draw(); $(`lift-${L.now.items.length - 1}`).scrollIntoView({ block: 'center' }); }
+    else if (e.target.id === 'lmore' && v) { L.now.items.push({ ex: v, reps: S.prog.def.reps || S.reps, rest: restOf({ ex: v }, S.prog.def, S), sets: [{ w: '', r: '', done: false }, { w: '', r: '', done: false }] }); save(); draw(); $(`lift-${L.now.items.length - 1}`).scrollIntoView({ block: 'center' }); }
   });
   $('lfile').addEventListener('change', async e => {
     const file = e.target.files[0]; if (!file) return;
@@ -174,5 +177,5 @@ function initLog({ $, S, esc, num, low, title, work, fb, toast, apply, show }) {
   box.addEventListener('pointermove', near); box.addEventListener('pointerdown', near);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { awake(); beat(); } });
   if (L.now) { awake(); beat(); }
-  return { draw, active: () => !!L.now, count: () => L.list.length };
+  return { draw, recovery: () => recoveryOf(L.list), active: () => !!L.now, count: () => L.list.length };
 }
