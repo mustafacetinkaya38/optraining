@@ -82,7 +82,7 @@ function recoveryOf(list, now = Date.now()) {
   if (one != null && one >= 0 && (two == null || two >= 0)) return .8; // ertesi gün bile düşmüyor
   return two != null && two >= 0 ? 1 : null;
 }
-/* Kası ilerlerken kendisi 3 haftadır ilerlemeyen hareketler. late: seansın ikinci yarısında ya da aynı kasın başka bir hareketinden sonra yapılıyor, öne almak yeter; değilse başka hareket denenir.
+/* Kası ilerlerken kendisi 3 haftadır ilerlemeyen hareketler. late: 'end' seansın ikinci yarısında, 'same' aynı kasın başka bir hareketinden sonra yapılıyor, öne almak denenir; değilse başka hareket denenir.
    Önce yapılan harekette güç daha çok artar (Nunes ve ark. 2021) */
 const sameMuscle = (a, b) => Object.keys(MUSCLES).some(k => MUSCLES[k].w && aimsAt(EX[a], k) && aimsAt(EX[b], k));
 /* Öne alınınca gireceği yer: kendisi öncelikli bir kası çalıştırmıyorsa baştaki öncelikli hareketlerin arkası */
@@ -92,7 +92,8 @@ function frontAt(items, ex, focus = []) {
 }
 function lateIn(items, ex, focus) {
   const all = items.filter(i => EX[i.ex] && !EX[i.ex].neutral), at = all.findIndex(i => i.ex === ex);
-  return at > frontAt(all, ex, focus) && (all.length >= 4 && at >= all.length / 2 || all.slice(0, at).some(i => sameMuscle(i.ex, ex)));
+  if (at <= frontAt(all, ex, focus)) return false;
+  return all.length >= 4 && at >= all.length / 2 ? 'end' : all.slice(0, at).some(i => sameMuscle(i.ex, ex)) && 'same';
 }
 function stuckMoves(list, program, focus = []) {
   const bad = new Set(stuckMuscles(list, program).flatMap(x => x.ex)), out = [], used = [...new Set(program.sessions.flatMap(s => s.items.map(i => i.ex)))].filter(id => EX[id]);

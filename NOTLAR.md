@@ -1,5 +1,13 @@
 # Optraining: modelin notları ve kaynakları
 
+## v5.5.2: İkinci görüşün son düzeltmeleri (18.12.2026)
+- **"Öne al" metni ikiye ayrıldı.** Hareket seansın sonlarındaysa eski metin kalır. Yalnızca aynı kasın başka bir hareketinden sonra geldiği için yakalandıysa (squat'tan sonra leg extension gibi) "sorun bu harekette" denmez, yorgunluktan olabileceği ve arkaya geçen hareketin ağırlığının biraz düşebileceği yazar. "Değiştir" önerilmez: yerine gelen hareket de aynı yorgunlukla yapılır.
+- **"Hiç çalışmıyor" altındaki kasın kutusu** artık siyah yanmaz. Yalnızca bölgesel pay alan kasın (2 set russian twist'in karna yazdığı 1 set gibi) sayısı boş kutuda görünür.
+- **Box squat** kalçaya 1 yerine 0,5 yazar, klasik squat ile aynı. Üç squat türünü kıyaslayan çalışmada en büyük kalça momenti kutuda değil powerlifting squat'ta çıktı ([Swinton ve ark. 2012](https://rgu-repository.worktribe.com/output/248374/a-biomechanical-comparison-of-the-traditional-squat-powerlifting-squat-and-box-squat)). Tam squat kalçayı yarım squat'tan çok büyüttü ([Kubo ve ark. 2019](https://link.springer.com/article/10.1007/s00421-019-04181-y)). Box squat'ın daha çok büyüttüğünü gösteren çalışma bulunmadı. İkisi de özetten okundu, pay tasarım tahmini.
+- **Sumo squat** da kalçaya 1 yerine 0,5 yazar, diğer squat'larla tutarlı olsun diye (kullanıcı kararı, tasarım tahmini). İç bacak payı 1 kaldı.
+- **Diamond push up göğse 1 yazmaya devam ediyor.** Dar tutuş bench gibi 0,5 olması önerildi. Ama dar elle yapılan şınavda göğüs aktivasyonu geniş ele göre daha yüksek ölçüldü ([Cogley ve ark. 2005](https://www.proquest.com/docview/213066347), özetten okundu). Bu konuda çalışmalar tam uyuşmuyor, aktivasyon da büyümeyi doğrudan göstermez.
+- **Toparlanma tahmini** (2-3,5 set, 14 gün sınırı) değişmedi.
+
 ## v5.5.1: İkinci görüşün düzeltmeleri (18.12.2026)
 - **Kayıttan toparlanma hızı** yalnızca kasın önceki antrenmanda 2-3 set (yardımcılarla en çok 3,5) aldığı günlerden hesaplanır. Önceden seti azaltan yavaş biri "normal", çok set yapan normal biri "yavaş" çıkabiliyordu. Hareketin önceki kaydı 14 günden eskiyse o kıyas da sayılmaz.
 - **Gün aşırı bütün vücut** yapanda 3 günlük ara olmadığı için "yavaş" kararı çıkmaz, bilerek böyle: 2 günde düşüşün nedeni diyet ya da hastalık da olabilir, kıyaslayacak uzun ara yok. Ağırlıkları gerileyen kas için "set azalt" kartı yine çıkar.

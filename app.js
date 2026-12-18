@@ -11,7 +11,7 @@ const dayShort = (i, L) => L === 7 ? SHORT[i] : `${i + 1}`;
 const STATE = { over: $t`Sınırını aşan`, low: $t`Yetersiz`, none: $t`Hiç çalışmıyor`, good: $t`İyi durumda`, kept: $t`Korumada`, aux: $t`Puana katılmayanlar` };
 const PLANE = { frontal: $t`Kanat (frontal)`, sagittal: $t`Kanat (sagittal)` }; // haritada iki düzlemi gösteren iki parça, listede ve puanda tek Kanat
 const KEY = 'optraining';
-const VERSION = '5.5.1'; // her yayında artır
+const VERSION = '5.5.2'; // her yayında artır
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -108,7 +108,7 @@ function muscles() {
   $('week').innerHTML = `<div class="wk head"><span></span>${cells.map(i => `<span class="${i && i % L === 0 ? 'turn' : ''}">${dayShort(i % L, L)}</span>`).join('')}</div>` + GROUPS.map(([g, note]) => { const ks = all.filter(k => group(k) === g);
     return ks.length ? `<h2 class="grp ${g}">${STATE[g]} <span>${ks.length}</span></h2>${note ? `<p class="sub">${note}</p>` : ''}${ks.map(k => { const m = r.mus[k];
       return `<button class="wk" id="w-${k}" data-m="${k}" aria-expanded="${k === sel}"><span>${MUSCLES[k].name}${S.focus.includes(k) ? $t`<small>öncelikli</small>` : ''}${k === 'lats' && g !== 'kept' && latMissing(m) ? $t`<small class="one">tek düzlem</small>` : k === 'lats' && g !== 'kept' && latAided(m) ? $t`<small class="one">yalnız yardımcı</small>` : ''}</span>${cells.map(i => { const d = m.days[i % L];
-        return `<i class="${d.sets >= (k === 'fdelt' ? .5 : 1) ? 'hit' : m.cover[i % L] ? 'on' : ''}">${d.sets ? num(d.sets) : ''}</i>`; }).join('')}</button>${k === sel ? detail(k) : ''}`; }).join('')}` : ''; }).join('');
+        return `<i class="${m.freq && d.sets >= (k === 'fdelt' ? .5 : 1) ? 'hit' : m.cover[i % L] ? 'on' : ''}">${d.sets ? num(d.sets) : ''}</i>`; }).join('')}</button>${k === sel ? detail(k) : ''}`; }).join('')}` : ''; }).join('');
 }
 function detail(k) { // seçili kasın hemen altında açılır
   const r = S.res, L = r.cycle, m = r.mus[k], t = m.tired[0], w = MUSCLES[k].w, name = MUSCLES[k].name;

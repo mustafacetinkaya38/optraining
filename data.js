@@ -274,9 +274,9 @@ rlunge|Reverse lunge|quads:1,glutes:1,adds:.5|6|1.3|geri lunge,geriye adimlama,d
 rnordic|Reverse nordic|quads:1|7|1.1|reverse nordic curl,ters nordic|
 cyclist|Cyclist squat|quads:1,glutes:.5,adds:.5|7|1.3|heel elevated squat,heels elevated squat,topuk yuksek squat|
 ssb|Safety bar squat|quads:1,glutes:.5,adds:.5,erector:.5|7|1.45|safety squat bar squat,ssb squat|
-boxsq|Box squat|quads:1,glutes:1,adds:.5,erector:.5|5.5|1.5|kutuya squat|Çok yorar: yüksek frekansta toparlanmayı zorlaştırır|hack
+boxsq|Box squat|quads:1,glutes:.5,adds:.5,erector:.5|5.5|1.5|kutuya squat|Çok yorar: yüksek frekansta toparlanmayı zorlaştırır|hack
 zercher|Zercher squat|quads:1,glutes:.5,adds:.5,erector:.5|5|1.5|zercher|Tutuş ve sırt, bacaktan önce yorulabilir|hack
-sumosq|Sumo squat|quads:1,glutes:1,adds:1|6.5|1.3|plie squat,wide stance squat,dumbbell sumo squat||legpress
+sumosq|Sumo squat|quads:1,glutes:.5,adds:1|6.5|1.3|plie squat,wide stance squat,dumbbell sumo squat||legpress
 spanish|Spanish squat|quads:1,glutes:.5|6.5|1.05|ispanyol squat|
 pistol|Pistol squat|quads:1,glutes:1,adds:.5|5|1.2|single leg squat,tek bacak squat|Denge sınırlayıcı olabilir|legpress
 wallsit|Wall sit|quads:1|4|1|duvarda oturma,duvar squat|Eklem hareketi yok, yüklenmesi zor|legext
