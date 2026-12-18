@@ -45,8 +45,8 @@ pushup|Push up|chest:1,triceps:.5,fdelt:.5|5|1|push up,push ups,sinav,snav|Yük 
 pulldown|Lat pulldown|lats:1,biceps:.5,uback:.5|8.5|1|lat pull down,lat pulley,wide grip lat pull down,wide grip pull down,pull down,lat cekis,kanat cekis,lat machine,one cekis,onde cekis,enseye cekis,yukaridan cekis,asagi cekis|
 cgpulldown|Close grip lat pulldown|lats:1,biceps:.5|9|1|close grip lat pull down,close grip pull down,neutral grip lat pull down,neutral grip pull down,dar tutus lat pull down,dar tutus pull down,v bar pull down|
 sapulldown|Single arm pulldown|lats:1,biceps:.5|9|1|single arm pull down,single arm lat pull down,tek kol pull down,tek kol lat pull down,unilateral pull down|
-mpulldown|Machine pulldown|lats:1,biceps:.5,uback:.5|9.5|1|machine pull down,hammer pull down,iso lateral pull down,makine pull down|
-highrow|Machine high row (dar tutuş)|lats:1,uback:.5,rdelt:.5,biceps:.5|9.5|1|machine high row,high row,hammer high row,iso high row,yuksek row|
+mpulldown|Machine pulldown (geniş tutuş)|lats:1,biceps:.5,uback:.5|9.5|1|machine pulldown,machine pull down,wide grip machine pulldown,genis tutus machine pulldown,hammer pull down,iso lateral pull down,makine pull down|
+highrow|Machine high row (dar tutuş)|lats:1,uback:.5,rdelt:1,biceps:.5|9.5|1|machine high row,high row,hammer high row,iso high row,yuksek row|
 flapf|Frontal flap|lats:1|10|1|frontal flap,flap,lat flap,cuff pull down,lateral flap,yan flap,keenan flap|
 flaps|Sagittal flap|lats:1,rdelt:.5|10|1|sagittal flap,on flap,front flap,cuff pull over|
 pullup|Pull up|lats:1,biceps:.5,uback:.5|8|1.1|pull up,pull ups,barfiks,weighted pull up,agirlikli barfiks,muscle up|
@@ -54,18 +54,18 @@ apullup|Destekli barfiks|lats:1,biceps:.5,uback:.5|8|1|assisted pull up,machine 
 chinup|Chin up|lats:1,biceps:1,uback:.5|7.5|1.1|chin up,chin ups,ters barfiks,weighted chin up|
 pullover|Cable pullover|lats:1,rdelt:.5|6.5|1|pull over,cable pull over,straight arm pull down,lat prayer,duz kol cekis,rope pull over|Ayakta yapılınca yüklenebilirlik düşer, baş üstünde kanadın kaldıracı zayıf|flaps
 spullover|Seated pullover|lats:1,rdelt:.5|9|1|seated pull over,seated cable pull over,machine pull over,makine pull over,top half pull over,incline bench pull over|
-csrow|Chest supported row (geniş tutuş)|uback:1,lats:.5,rdelt:.5,biceps:.5|9.5|1|chest supported row,bench supported row,chest supported t bar row,gogus destekli row,machine row,makine row,seated machine row,chest supported machine row,hammer row,iso row,seal row,wide grip machine row,wide grip chest supported row,wide grip row,genis tutus row,genis tutus machine row|
-csrown|Chest supported row (dar tutuş)|lats:1,uback:.5,rdelt:.5,biceps:.5|9.5|1|narrow grip chest supported row,close grip chest supported row,neutral grip chest supported row,narrow grip machine row,close grip machine row,dar tutus machine row,narrow grip row,close grip row,dar tutus row,dar tutus gogus destekli row,dar tutus chest supported row,dar tutus bench supported row,dar tutus makine row|
-sarow|Single arm machine row (dar tutuş)|lats:1,uback:.5,rdelt:.5,biceps:.5|9.5|1|single arm machine row,single arm row,unilateral machine row,tek kol row,tek kol makine row,single arm cable row,one arm cable row,one arm machine row,tek kol cable row|
-cablerow|Seated cable row (dar tutuş)|lats:1,uback:.5,rdelt:.5,biceps:.5|8|1.05|seated cable row,cable row,seated row,low row,oturarak row,kurek,kurek cekis,row,narrow grip cable row,close grip cable row,dar tutus cable row,dar tutus seated row,narrow grip seated row,close grip seated row,dar tutus oturarak row|
-cablewrow|Seated cable row (geniş tutuş)|uback:1,lats:.5,rdelt:.5,biceps:.5|8|1.05|wide grip cable row,wide grip seated cable row,wide grip seated row,genis tutus cable row,genis tutus seated row,genis tutus oturarak row|
-tbar|T-bar row (geniş tutuş)|uback:1,lats:.5,biceps:.5,rdelt:.5,erector:.5|7|1.2|t bar row,tbar row,t bar,wide grip t bar row,genis tutus t bar row|
-bbrow|Barbell row (geniş tutuş)|uback:1,lats:.5,biceps:.5,rdelt:.5,erector:.5|5|1.4|barbell row,bent over row,pendlay row,bent over barbell row,yates row,wide grip barbell row,genis tutus barbell row,wide grip bent over row,genis tutus bent over row,one egilerek row,egilerek row,egik row|Bel ve denge, sırttan önce yorulur|csrow
-tbarn|T-bar row (dar tutuş)|lats:1,uback:.5,biceps:.5,rdelt:.5,erector:.5|7|1.2|narrow grip t bar row,close grip t bar row,dar tutus t bar row,v bar t bar row|
-meadows|Meadows row (dar tutuş)|lats:1,uback:.5,rdelt:.5,biceps:.5|7.5|1.15|meadows row,landmine row,single arm landmine row|
-bbrown|Barbell row (dar tutuş)|lats:1,uback:.5,biceps:.5,rdelt:.5,erector:.5|5|1.4|narrow grip barbell row,close grip barbell row,dar tutus barbell row,dar tutus bent over row,dar tutus pendlay row,underhand barbell row,ters tutus barbell row|Bel ve denge, sırttan önce yorulur|csrown
-dbrow|Dumbbell row|lats:1,uback:.5,rdelt:.5,biceps:.5|6|1.1|dumbbell row,single arm dumbbell row,one arm dumbbell row,tek kol dumbbell row,dumbbell kurek,one arm row,dar tutus dumbbell row,renegade row|Gövde stabil değil, ağırlık çabuk yetersiz kalır|sarow
-invrow|Inverted row (geniş tutuş)|uback:1,lats:.5,biceps:.5,rdelt:.5|6|1|inverted row,australian pull up,body weight row,avustralya barfiks|Ek yük eklemek zor|csrow
+csrow|Chest supported row (geniş tutuş)|uback:1,lats:.5,rdelt:1,biceps:.5|9.5|1|chest supported row,bench supported row,chest supported t bar row,gogus destekli row,machine row,makine row,seated machine row,chest supported machine row,hammer row,iso row,seal row,wide grip machine row,wide grip chest supported row,wide grip row,genis tutus row,genis tutus machine row|
+csrown|Chest supported row (dar tutuş)|lats:1,uback:.5,rdelt:1,biceps:.5|9.5|1|narrow grip chest supported row,close grip chest supported row,neutral grip chest supported row,narrow grip machine row,close grip machine row,dar tutus machine row,narrow grip row,close grip row,dar tutus row,dar tutus gogus destekli row,dar tutus chest supported row,dar tutus bench supported row,dar tutus makine row|
+sarow|Single arm machine row (dar tutuş)|lats:1,uback:.5,rdelt:1,biceps:.5|9.5|1|single arm machine row,single arm row,unilateral machine row,tek kol row,tek kol makine row,single arm cable row,one arm cable row,one arm machine row,tek kol cable row|
+cablerow|Seated cable row (dar tutuş)|lats:1,uback:.5,rdelt:1,biceps:.5|8|1.05|seated cable row,cable row,seated row,low row,oturarak row,kurek,kurek cekis,row,narrow grip cable row,close grip cable row,dar tutus cable row,dar tutus seated row,narrow grip seated row,close grip seated row,dar tutus oturarak row|
+cablewrow|Seated cable row (geniş tutuş)|uback:1,lats:.5,rdelt:1,biceps:.5|8|1.05|wide grip cable row,wide grip seated cable row,wide grip seated row,genis tutus cable row,genis tutus seated row,genis tutus oturarak row|
+tbar|T-bar row (geniş tutuş)|uback:1,lats:.5,biceps:.5,rdelt:1,erector:.5|7|1.2|t bar row,tbar row,t bar,wide grip t bar row,genis tutus t bar row|
+bbrow|Barbell row (geniş tutuş)|uback:1,lats:.5,biceps:.5,rdelt:1,erector:.5|5|1.4|barbell row,bent over row,pendlay row,bent over barbell row,yates row,wide grip barbell row,genis tutus barbell row,wide grip bent over row,genis tutus bent over row,one egilerek row,egilerek row,egik row|Bel ve denge, sırttan önce yorulur|csrow
+tbarn|T-bar row (dar tutuş)|lats:1,uback:.5,biceps:.5,rdelt:1,erector:.5|7|1.2|narrow grip t bar row,close grip t bar row,dar tutus t bar row,v bar t bar row|
+meadows|Meadows row (dar tutuş)|lats:1,uback:.5,rdelt:1,biceps:.5|7.5|1.15|meadows row,landmine row,single arm landmine row|
+bbrown|Barbell row (dar tutuş)|lats:1,uback:.5,biceps:.5,rdelt:1,erector:.5|5|1.4|narrow grip barbell row,close grip barbell row,dar tutus barbell row,dar tutus bent over row,dar tutus pendlay row,underhand barbell row,ters tutus barbell row|Bel ve denge, sırttan önce yorulur|csrown
+dbrow|Dumbbell row|lats:1,uback:.5,rdelt:1,biceps:.5|6|1.1|dumbbell row,single arm dumbbell row,one arm dumbbell row,tek kol dumbbell row,dumbbell kurek,one arm row,dar tutus dumbbell row,renegade row|Gövde stabil değil, ağırlık çabuk yetersiz kalır|sarow
+invrow|Inverted row (geniş tutuş)|uback:1,lats:.5,biceps:.5,rdelt:1|6|1|inverted row,australian pull up,body weight row,avustralya barfiks|Ek yük eklemek zor|csrow
 kelso|Kelso shrug|uback:1|10|1|kelso shrug,kelso,chest supported shrug|
 shrug|Shrug|uback:.5|7|1|shrug,shrugs,dumbbell shrug,barbell shrug,trap bar shrug,omuz silkme,trapez,cable shrug,smith shrug,smith machine shrug|Üst trapezi çalıştırır, orta ve alt trapezi atlar|kelso
 yraise|Y raise|uback:.5|8|1|y raise,incline y raise,trx y raise|Yalnızca alt trapezi çalıştırır|
@@ -86,10 +86,10 @@ pike|Pike push up|fdelt:1,triceps:.5,sdelt:.5|5|1|pike push up,handstand push up
 arnold|Arnold press|fdelt:1,sdelt:.5,triceps:.5|5|1.1|arnold press,arnold|Döndürme hareketi ekstra uyarı getirmez|mohp
 cfraise|Cable front raise|fdelt:1|7.5|1|cable front raise,kablo front raise,kablo on acis|
 fraise|Front raise|fdelt:1|5|1|front raise,on acis,one acis,dumbbell front raise,plate raise,one kaldiris,onden kaldirma,one kaldirma,onden kaldiris,onden acis|Ön omuz preslerde zaten çalışıyor|mohp
-revpec|Reverse pec deck|rdelt:1,uback:.5|10|1|reverse pec deck,rear delt machine,reverse butterfly,ters pec deck,rear delt fly machine,reverse machine fly,ters kelebek,machine rear delt fly|
+revpec|Reverse pec deck|rdelt:1|10|1|reverse pec deck,rear delt machine,reverse butterfly,ters pec deck,rear delt fly machine,reverse machine fly,ters kelebek,machine rear delt fly|
 crear|Cable rear delt fly|rdelt:1|9|1|cable rear delt fly,cable reverse fly,rear delt cable,rear delt fly,rear delt,arka omuz,arka omuz kablo,scarecrow,cable scarecrow,arka omuz acis,arka omuz fly|
-rearpull|High cable rear delt pull|rdelt:1,uback:.5|9|1|high cable rear delt pull,rear delt cable pull,high cable rear delt,rear delt row,cable rear delt row,arka omuz cekis|
-dbrear|Dumbbell reverse fly|rdelt:1,uback:.5|6|1|dumbbell reverse fly,reverse fly,bent over lateral raise,dumbbell rear delt fly,egilerek yana acis,ters acis,ters fly|Serbest eğilme pozisyonu stabil değil|revpec
+rearpull|High cable rear delt pull|rdelt:1|9|1|high cable rear delt pull,rear delt cable pull,high cable rear delt,rear delt row,cable rear delt row,arka omuz cekis|
+dbrear|Dumbbell reverse fly|rdelt:1|6|1|dumbbell reverse fly,reverse fly,bent over lateral raise,dumbbell rear delt fly,egilerek yana acis,ters acis,ters fly|Serbest eğilme pozisyonu stabil değil|revpec
 
 escurl|Dirsek destekli curl|biceps:1|10|1|dirsek destekli curl,elbow supported curl,seated cable curl,oturarak kablo curl,supported cable curl,kol govde yaninda curl|
 ccurl|Cable curl|biceps:1|9|1|cable curl,kablo curl,single arm cable curl|
@@ -408,5 +408,7 @@ const LAT_PLANE = Object.fromEntries([
   ...['pulldown', 'mpulldown', 'flapf', 'pullup', 'apullup'].map(id => [id, 'frontal']),
   ...['cgpulldown', 'sapulldown', 'flaps', 'chinup', 'pullover', 'spullover', 'csrown', 'sarow', 'cablerow', 'tbarn', 'meadows', 'bbrown', 'dbrow', 'highrow'].map(id => [id, 'sagittal']),
 ]);
+/* Hareketin ana hedefi. Row arka omza da 1 set yazar ama sırt hareketidir: arka omuz günü hareketi ya da arka omuz seçeneği sayılmaz */
+const aimsAt = (e, k) => e.mus[k] === 1 && !(k === 'rdelt' && Object.entries(e.mus).some(([m, c]) => m !== k && c === 1));
 for (const p of PRESETS) p.name = $n(p.name);
-if (typeof module !== 'undefined') module.exports = { PART_TR, MUSCLES, EXERCISES, EX, LAT_PLANE, PRESETS, SYSTEMS, PARTS, PART_NAME, systemSessions, systemText };
+if (typeof module !== 'undefined') module.exports = { aimsAt, PART_TR, MUSCLES, EXERCISES, EX, LAT_PLANE, PRESETS, SYSTEMS, PARTS, PART_NAME, systemSessions, systemText };

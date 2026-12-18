@@ -357,7 +357,7 @@ const INDIRECT = .7; // doğrudan hareketi olmayan, yalnızca yardımcı çalı�
 const CLEARS = .25; // üst üste günlerin ardından uzun boşluk varsa yorgunluk hafta bitmeden bir miktar atılır, ancak 48 saat ilkesi gereği ceza belirgin kalır
 const WORN = .28; // kronik toparlanamama durumunda uyarı sıfırlanmaz ama çok düşük kalır
 const USEFUL = 6; // bir antrenmanda 6 setten sonrası pratikte boşa sayılır
-const nearOf = (k, focus = []) => focus.includes(k) ? .85 : k === 'fdelt' ? .33 : k === 'sdelt' ? .55 : MUSCLES[k].w === 1 ? .67 : .5; // sınırın en az ne kadarı yapılsın; büyük kaslarda ~2/3, yan omuz ~2 set, ön omuz göğüsten pay alır
+const nearOf = k => k === 'fdelt' ? .33 : k === 'sdelt' ? .55 : MUSCLES[k].w === 1 ? .67 : .5; // sınırın en az ne kadarı yapılsın; büyük kaslarda ~2/3, yan omuz ~2 set, ön omuz göğüsten pay alır
 
 /* Öncelik sırası: toparlanabilir hacim + frekans + net uyarı (60) ve tükenişe yakınlık (15) en belirleyici; hareket seçimi (8) ve tekrar/dinlenme (7) bunların ardından gelir */
 const CATS = [
@@ -480,7 +480,9 @@ const eachItem = (p, f) => p.sessions.forEach(s => s.items.forEach(i => EX[i.ex]
 const BEST = { chest: ['pecdeck', 'incmpress'], lats: ['flapf', 'flaps'], uback: ['kelso', 'csrow'], sdelt: ['mlateral'], rdelt: ['revpec'], biceps: ['escurl', 'ccurl'],
   triceps: ['pushdown', 'ohext'], quads: ['legext', 'legpress'], hams: ['slcurl', 'hipext'], glutes: ['hipthrust'], calves: ['scalf'], abs: ['crunch'], adds: ['adductor'], fdelt: ['mohp'] };
 const isRow = id => /row/i.test(EX[id].name);
-const isMain = (id, k) => EX[id] && EX[id].mus[k] === 1;
+const isMain = (id, k) => !!EX[id] && aimsAt(EX[id], k);
+/* none: korumaya alınıp hiç çalıştırılmayan kaslar. Başka seçenek varsa onları yardımcı olarak çalıştıran hareket de seçilmez */
+const sparing = (list, none = []) => { const l = none.length ? list.filter(id => !none.some(k => EX[id].mus[k])) : list; return l.length ? l : list; };
 
 const NO_LOAD = ['pushup', 'bwsquat', 'plank', 'invrow', 'situp', 'legraise', 'abwheel', 'copen']; // yükü artırılamayan hareket 5-8 tekrara çekilemez
 const moreTired = (a, b) => a.keys.some(x => a.mus[x].tired.length > b.mus[x].tired.length);
@@ -494,7 +496,7 @@ function topUp(program, opts = {}, only) {
     if (!['low', 'none'].includes(r.mus[k].state) || r.mus[k].held || opts.skip?.includes(k) || (k === 'fdelt' && !opts.focus?.includes('fdelt') && r.mus[k].freq) || (only && !only.includes(k))) continue;
     const alone = EXERCISES.filter(x => x.mus[k] === 1 && isolates(x.id, k) && x.fit >= 5 && canDo(x.id, gear)).sort((a, b) => b.fit - a.fit).map(x => x.id);
     for (const solo of [false, true]) { // önce eldeki hareketler; yardımcı kası yoruyorsa izole hareket
-      const q = clone(p), list = solo ? alone : picks[k]; let ok = false;
+      const q = clone(p), list = sparing(solo ? alone : picks[k], opts.none); let ok = false;
       for (let n = 0; n < 3 && !ok; n++) { let put = 0;
         for (const s of q.sessions) if (s.days.length && s.items.reduce((a, i) => a + i.sets, 0) < cap && suits(s, k)) {
           const had = s.items.filter(i => isMain(i.ex, k) && i.sets < 3 && (!solo || isolates(i.ex, k))).sort((a, b) => Object.keys(EX[a.ex].mus).length - Object.keys(EX[b.ex].mus).length || a.sets - b.sets)[0];
@@ -511,12 +513,12 @@ function topUp(program, opts = {}, only) {
    Set önce programda olmayan ikinci bir harekete yazılır: farklı hareket kasın farklı bölgesini çalıştırabilir */
 function nearUp(program, opts = {}) {
   let p = clone(program), r = analyze(p, opts); const done = [], stuck = new Set(), cap = opts.cap || 20, gear = opts.gear || 'gym', picks = opts.picks || GEAR_PICKS[gear], keep = opts.keep || [], focus = opts.focus || [];
-  const want = k => nearOf(k, focus), tight = (a, b) => a.keys.some(x => a.mus[x].tight > b.mus[x].tight);
+  const want = nearOf, tight = (a, b) => a.keys.some(x => a.mus[x].tight > b.mus[x].tight);
   for (let n = 0; n < 80; n++) {
     const k = r.keys.filter(k => !stuck.has(k) && !keep.includes(k) && (k !== 'fdelt' || focus.includes('fdelt')) && r.mus[k].freq && r.mus[k].perSession < want(k) * r.mus[k].max - .01)
       .sort((a, b) => want(b) - want(a) || r.mus[a].perSession / r.mus[a].max - r.mus[b].perSession / r.mus[b].max)[0]; if (!k) break;
     const alone = EXERCISES.filter(x => isolates(x.id, k) && x.fit >= 8 && canDo(x.id, gear)).sort((a, b) => b.fit - a.fit).map(x => x.id); let ok = false;
-    for (const list of [picks[k], alone]) { const q = clone(p); let put = 0;
+    for (const list of [sparing(picks[k], opts.none), alone]) { const q = clone(p); let put = 0;
       for (const s of q.sessions) if (s.days.length && suits(s, k) && s.items.reduce((a, i) => a + i.sets, 0) < cap) {
         const fresh = picks[k].includes(list[0]) || !s.items.some(i => isolates(i.ex, k)) ? list.find(id => !s.items.some(i => i.ex === id)) : null;
         const had = s.items.filter(i => isMain(i.ex, k) && i.sets < 3 && (list !== alone || isolates(i.ex, k))).sort((a, b) => a.sets - b.sets)[0]; if (!fresh && !had) continue; put++;
@@ -543,7 +545,7 @@ function swapIn(program, opts = {}) {
 }
 /* Son rötuş: bir seti başka bir kasa taşımak programı iyileştiriyorsa taşır. Setler tek tek eklendiği için ilk dağılım en iyisi olmayabilir */
 function polish(program, opts = {}) {
-  let p = clone(program); const picks = opts.picks || GEAR_PICKS[opts.gear || 'gym'], keep = opts.keep || [], focus = opts.focus || [];
+  let p = clone(program); const from0 = opts.picks || GEAR_PICKS[opts.gear || 'gym'], picks = Object.fromEntries(Object.entries(from0).map(([k, l]) => [k, sparing(l, opts.none)])), keep = opts.keep || [], focus = opts.focus || [];
   const value = r => r.raw - 2 * r.keys.filter(k => r.mus[k].tired.length).length - r.keys.filter(k => r.mus[k].tight).length - 1.5 * r.keys.filter(k => r.mus[k].state === 'low' && r.mus[k].freq >= 1.9).length - 3 * r.keys.filter(k => !r.mus[k].freq).length; // hiç çalışmamak, az çalışmaktan kötü
   let now = value(analyze(p, opts));
   for (let n = 0; n < 12; n++) { let best = null;
@@ -564,15 +566,16 @@ function polish(program, opts = {}) {
    Kurallar: antrenman yalnızca kendi kaslarını çalıştırır, kas başına en çok 3 hareket, yalnızca iyi hareketler, süre aşılmaz, toparlanamayan kas oluşmaz */
 const MAX_EX = 3;
 function choices(s, k, opts = {}) { // bu antrenmanda bu kas için yapılabilecek iyi hareketler, önce kişinin ve uygulamanın seçtikleri
-  const gear = opts.gear || 'gym', mine = (opts.picks || GEAR_PICKS[gear])[k] || [], fits = id => Object.entries(EX[id].mus).every(([m, c]) => c !== 1 || m === 'erector' || suits(s, m));
-  return [...new Set([...mine.filter(fits), ...EXERCISES.filter(x => isMain(x.id, k) && !x.neutral && x.fit >= 8.5 && x.fat <= 1.25 && canDo(x.id, gear) && fits(x.id)).sort((a, b) => b.fit - a.fit).map(x => x.id)])];
+  const gear = opts.gear || 'gym', mine = (opts.picks || GEAR_PICKS[gear])[k] || [], fits = id => Object.keys(EX[id].mus).every(m => !isMain(id, m) || m === 'erector' || suits(s, m));
+  return sparing([...new Set([...mine.filter(fits), ...EXERCISES.filter(x => isMain(x.id, k) && !x.neutral && x.fit >= 8.5 && x.fat <= 1.25 && canDo(x.id, gear) && fits(x.id)).sort((a, b) => b.fit - a.fit).map(x => x.id)])], opts.none);
 }
 /* Tek hareket, ya da göğüs ve bacakta yalnızca bileşik hareket: leg press ön bacağın kalçadan geçen başını, RDL arka bacağın kısa başını az çalıştırır */
 const oneSided = (k, used, mine = []) => mine.length > 1 && (used.length < 2 || (['chest', 'quads', 'hams'].includes(k) && mine.some(id => isolates(id, k)) && !used.some(id => isolates(id, k))));
 const worthOf = (p, opts = {}) => { const r = analyze(p, opts), picks = opts.picks || GEAR_PICKS[opts.gear || 'gym'], n = r.keys.filter(k => !(opts.keep || []).includes(k)), all = p.sessions.flatMap(s => s.items), liked = new Set(Object.values(picks).flat());
-  return r.raw - 3 * n.filter(k => r.mus[k].tired.length).length - n.filter(k => r.mus[k].tight).length - n.filter(k => r.mus[k].state === 'low' && r.mus[k].freq >= 1.9).reduce((a, k) => a + (MUSCLES[k].w === 1 ? 4 : 1.5), 0) - 12 * n.filter(k => !r.mus[k].freq).length - 5 * n.filter(k => r.mus[k].freq && !r.mus[k].direct && k !== 'fdelt').length
+  return r.raw - 3 * n.filter(k => r.mus[k].tired.length).length - 2.5 * n.filter(k => r.mus[k].tight).length - n.filter(k => r.mus[k].state === 'low' && r.mus[k].freq >= 1.9).reduce((a, k) => a + (MUSCLES[k].w === 1 ? 4 : 1.5), 0) - 12 * n.filter(k => !r.mus[k].freq).length - 5 * n.filter(k => r.mus[k].freq && !r.mus[k].direct && k !== 'fdelt').length
     - .7 * n.filter(k => { const m = r.mus[k], times = m.freq * r.cycle / 7; return m.direct && k !== 'fdelt' && m.max >= (MUSCLES[k].w === 1 ? 2 : 3) && m.direct < 2 * times - .01; }).length // yer varken büyük kası 1 doğrudan setle geçiştirme
-    - 1.5 * p.sessions.filter(s => { const up = s.items.filter(i => isMain(i.ex, 'lats')); return up.length && up.every(i => isRow(i.ex)) && s.items.some(i => isMain(i.ex, 'uback') && isRow(i.ex)); }).length // sırt günü yalnızca row olmasın
+    - 1.5 * p.sessions.filter(s => { const up = s.items.filter(i => isMain(i.ex, 'lats')); return up.length && up.every(i => isRow(i.ex)) && (opts.gear !== 'home' || s.items.some(i => isMain(i.ex, 'uback') && isRow(i.ex))); }).length // çekiş günü yalnızca row olmasın, kanadın pulldown ya da flap gibi bir hareketi de olsun (evde yok)
+    - (n.includes('lats') && r.mus.lats.planes.length === 1 && r.mus.lats.max >= 2 ? .8 : 0) // kanat hem frontal hem sagittal çalışsın
     - .8 * n.filter(k => MUSCLES[k].w === 1 && k !== 'sdelt' && r.mus[k].direct >= 2 * r.mus[k].freq * r.cycle / 7 - .01 && oneSided(k, [...new Set(all.map(i => i.ex).filter(id => isMain(id, k)))], picks[k])).length // büyük kasa iki set yazılıyorsa ikisi aynı hareket olmasın
     - (opts.ab ? 4 * n.reduce((a, k) => a + (MUSCLES[k].w >= .8 ? p.sessions.filter(s => suits(s, k) && !s.items.some(i => isMain(i.ex, k))).length : 0), 0) : 0) // A / B'de yalnızca küçük kaslar dönüşümlü çalışır, kol ve büyük kaslar her gün kendi hareketini alır
     - 2 * n.filter(k => MUSCLES[k].w === 1 && r.mus[k].freq >= 2.9 && r.mus[k].weekly < 5 - .01).length // büyük kasa haftada en az 5 set
@@ -591,10 +594,11 @@ function climb(program, opts = {}, seen = new Map()) { // seen: daha önce puanl
     p.sessions.forEach((s, si) => { if (!s.days.length) return; const can = targets.filter(k => suits(s, k)).flatMap(k => pickOf(s, k).slice(0, 4).map(id => [k, id]));
       const test = items => { if (!items || !items.length || size(items) > top[si]) return false; const old = s.items; s.items = items; const v = rate(); if (v > now + .02) { now = v; full = null; return better = true; } s.items = old; return false; };
       const many = (items, n, k, id) => { for (; n > 0 && items; n--) items = plus(items, s, k, id); return items; };
+      const refill = (items, from, to) => Object.keys(EX[from].mus).some(m => EX[from].mus[m] > (EX[to].mus[m] || 0) && can.some(([k, id]) => k === m && test(plus(items, s, k, id)))); // değişen hareketin yardımcı payı kaybolduysa aynı adımda tamamlanır
       for (const [k, id] of can) { while (!atTop(k) && test(plus(s.items, s, k, id))); for (const n of [2, 3]) if (!atTop(k)) test(many(s.items, n, k, id)); }
       for (let i = s.items.length - 1; i >= 0; i--) { if (locked(s.items[i])) continue; if (test(minus(s.items, i))) continue;
         for (const [k, id] of can) { const it = s.items[i]; if (!it || locked(it) || it.ex === id) continue;
-          if (isMain(it.ex, k) && !s.items.some(x => x.ex === id) && test(s.items.map((x, j) => j === i ? { ...x, ex: id } : x))) continue; // aynı setle başka hareket
+          if (isMain(it.ex, k) && !s.items.some(x => x.ex === id) && (test(s.items.map((x, j) => j === i ? { ...x, ex: id } : x)) || refill(s.items.map((x, j) => j === i ? { ...x, ex: id } : x), it.ex, id))) continue; // aynı setle başka hareket
           if (atTop(k) && !isMain(it.ex, k)) continue;
           if (test(plus(minus(s.items, i), s, k, id))) { if (!s.items[i]) break; continue; }
           if (it.sets > 1 && test(many(s.items.filter((_, j) => j !== i), it.sets, k, id))) break; } } // hareketi bütün setleriyle taşı
@@ -672,7 +676,8 @@ function betterOf(id, gear = 'gym') {
   const k = MUSCLE_IDS.find(m => isMain(id, m)); return (GEAR_PICKS[gear][k] || []).find(x => x !== id && EX[x].fit >= EX[id].fit + 1) || null;
 }
 function suggest(program, fallback) {
-  const base = analyze(program, fallback), out = [], gear = fallback?.gear || 'gym', picks = gear === 'gym' ? BEST : GEAR_PICKS[gear]; // salonda izole hareket: eklenen set başka kası (korumadakini de) çalıştırmasın
+  const base = analyze(program, fallback); fallback = { ...fallback, none: (fallback?.keep || []).filter(k => !base.mus[k].freq) };
+  const out = [], gear = fallback?.gear || 'gym', picks = gear === 'gym' ? BEST : GEAR_PICKS[gear]; // salonda izole hareket: eklenen set başka kası (korumadakini de) çalıştırmasın
   const add = (title, why, fn, min = .75) => {
     const p = clone(program); const q = fn(p) || p, r = analyze(q, fallback), gain = r.raw - base.raw;
     if (gain >= min && r.total >= base.total && serialize(q) !== serialize(program)) out.push({ title, why, program: q, gain: r.total - base.total, to: r.total, raw: r.raw });
@@ -765,9 +770,9 @@ function focusCheck(program, fallback, k) {
   const addDays = (max = 1) => m.tired.length ? null : p => { // toparlanmayı bozmayan günlere 2'şer set ekle
     const before = m.tired.length; let added = 0;
     for (const s of p.sessions) {
-      if (added >= max || !s.days.length || mains(s).length || analyze(p, fallback).mus[k].freq >= 2.9) continue;
-      s.items.unshift({ ex: best, raw: '', sets: 2, reps: [5, 8], rir: null, rest: null });
-      if (analyze(p, fallback).mus[k].tired.length > before) s.items.shift(); else added++;
+      if (added >= max || !s.days.length || mains(s).length || (used.length && analyze(p, fallback).mus[k].freq >= 2.9)) continue; // yalnızca yardımcı çalışan kasın günü çok olsa da kendi hareketi yok
+      for (const sets of [2, 1]) { s.items.unshift({ ex: best, raw: '', sets, reps: [5, 8], rir: null, rest: null }); const t = analyze(p, fallback).mus[k];
+        if (t.tired.length > before || (sets > 1 && t.tight > m.tight)) s.items.shift(); else { added++; break; } }
     }
     return added > 0;
   };
@@ -856,14 +861,14 @@ function alternate(program, opts) {
 
 /* sessions verilirse o sistemin antrenmanlarını ve günlerini olduğu gibi doldurur. Verilmezse:
    Gidilebilen günlere tüm vücut / üst / alt dağıtımlarını dener, her birini puanı en çok artıran seti ekleyerek süre dolana kadar doldurur, en iyisini verir */
-function buildPlan({ days = [0, 2, 4], cycle = 7, time = 60, gear = 'gym', focus = [], keep = [], recovery = 1, sessions = null, own = [], quick = false } = {}) { // quick: öneri kartı için, ince ayar aramasını atlar
+function buildPlan({ days = [0, 2, 4], cycle = 7, time = 60, gear = 'gym', focus = [], keep = [], recovery = 1, sessions = null, own = [], none = [], quick = false } = {}) { // quick: öneri kartı için, ince ayar aramasını atlar
   if (!sessions && cycle === 7 && days.length === 7) { days = [0, 1]; cycle = 2; } // her gün antrenman: bir gün üst bir gün alt, böylece hiçbir kas üst üste çalışmaz
   const base = GEAR_PICKS[gear] || GEAR_PICKS.gym, picks = Object.fromEntries(Object.keys(base).map(k => { // own: kişinin zaten yaptığı iyi hareketler öne geçer
     const mine = own.filter(id => isMain(id, k) && EX[id].fit >= 7 && EX[id].fat <= 1.25 && canDo(id, gear)).sort((a, b) => EX[b].fit - EX[a].fit);
-    return [k, mine.length ? [...new Set([...mine, ...base[k]])].slice(0, base[k].length) : base[k]]; }));
+    return [k, sparing(mine.length ? [...new Set([...mine, ...base[k]])].slice(0, base[k].length) : base[k], none)]; }));
   const row = id => /row/i.test(EX[id].name); // üst sırt hareketi zaten row ise kanada önce yukarıdan çekiş ya da flap
   if (picks.uback.some(row) && row(picks.lats[0])) { const up = [...own, ...base.lats].find(id => isMain(id, 'lats') && EX[id].fit >= 7 && !row(id) && canDo(id, gear)); if (up) picks.lats = [...new Set([up, ...picks.lats])]; }
-  const cap = TIME_SETS[time] || 15, fb = { focus, keep, recovery };
+  const cap = TIME_SETS[time] || 15, fb = { focus, keep, recovery, none };
   const rate = p => { const r = analyze(p, fb); return r.raw - 2 * r.keys.filter(k => r.mus[k].tired.length).length - r.keys.filter(k => r.mus[k].tight).length - .5 * p.sessions.length; }; // toparlanamayan kas ve gereksiz çeşit eksi yazar
   const item = (ex, sets) => ({ ex, raw: '', sets, reps: [5, 8], rir: null, rest: null });
   const frame = (plan, fill) => ({ cycle, def: { rir: 1, rest: 180 }, notes: [], sessions: Object.keys(TYPES).filter(t => plan.includes(t)).map(t => ({ mus: TYPES[t].mus, name: TYPES[t].name, days: days.filter((_, i) => plan[i] === t), items: fill ? TYPES[t].mus.map(k => item(picks[k][0], 2)) : [] })) });
@@ -891,9 +896,6 @@ function buildPlan({ days = [0, 2, 4], cycle = 7, time = 60, gear = 'gym', focus
       }
       if (!best) break;
       put(best.s, best.k); raw = best.r;
-    }
-    for (const s of p.sessions) for (const k of focus) if (s.mus.includes(k) && total(s) < cap) { // öncelikli kasa, toparlanabiliyorsa bir set fazla
-      const undo = put(s, k); if (analyze(p, fb).mus[k].tired.length) undo();
     }
     for (const s of p.sessions) { const order = [...focus, ...s.mus], pos = i => { const n = order.findIndex(k => picks[k]?.includes(i.ex)); return n < 0 ? 99 : n; };
       s.items.sort((a, b) => pos(a) - pos(b)); }
@@ -973,7 +975,7 @@ function bestOfSystem(p, opts = {}) {
     if (twin) { twin.days = [...new Set([...twin.days, ...s.days])].sort((a, b) => a - b); twin.name = twin.name.replace(/\s+[A-F\d]$/, ''); } else sessions.push({ kind: k, name: s.name, days: [...s.days], mus }); }
   const long = live.some(s => s.items.reduce((a, i) => a + i.sets, 0) > TIME_SETS[75]); // zaten uzun çalışıyorsa süresi kısaltılmaz
   if (partial(p) && !opts.keep?.length) return buildPlan({ time: long ? 90 : 75, ...opts, own, cycle: p.cycle || 7, days: [...new Set(live.flatMap(s => s.days))].sort((a, b) => a - b) });
-  return sessions.length ? buildPlan({ time: long ? 90 : 75, ...opts, own, cycle: p.cycle || 7, sessions }) : null;
+  return sessions.length ? buildPlan({ time: long ? 90 : 75, ...opts, none, own, cycle: p.cycle || 7, sessions }) : null;
 }
 
 /* ---------- dengeli değiştirme: bileşik hareketi kas kas izole hareketlere böler ---------- */
@@ -987,6 +989,7 @@ function isoParts(session, exId, gear = 'gym') {
     const want = c === 1 ? Math.max(1, Math.round(it.sets)) : Math.max(1, Math.ceil(it.sets * c - .5)); // 2 set squat: 2 ön bacak, 1 kalça, 1 iç bacak
     if (c < 1 && SMALL.includes(k)) { lost.push(k); continue; }
     const had = rest.filter(i => EX[i.ex] && isolates(i.ex, k)).sort((a, b) => EX[b.ex].fit - EX[a.ex].fit)[0]; // zaten izole hareketi varsa ona set ekle
+    if (had && it.sets * c <= .5) { lost.push(k); continue; } // kendi hareketi olan kasın yarım seti tam sete yuvarlanmaz
     const pick = had ? had.ex : EXERCISES.filter(x => isolates(x.id, k) && x.fit >= 5 && x.id !== exId && canDo(x.id, gear)).sort((a, b) => BEST[k]?.includes(b.id) - BEST[k]?.includes(a.id) || b.fit - a.fit)[0]?.id;
     if (pick) parts.push({ k, ex: pick, sets: want, add: !!had }); else lost.push(k);
   }

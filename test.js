@@ -524,3 +524,20 @@ test('ölçülen bulgular: leg extension ve leg curl kendi bölümünü çalış
   const home = E.parse('Pazartesi, Perşembe: Full body\nDumbbell bench press 3x10\nOne arm dumbbell row 3x10\nGoblet squat 3x12\nDumbbell curl 3x12\nPush up 3x20');
   for (const x of E.suggest(home, { gear: 'home' })) for (const s of x.program.sessions) for (const i of s.items) assert.ok(!D.EX[i.ex] || E.canDo(i.ex, 'home'), `${x.title}: ${i.ex}`);
 });
+
+test('row arka omza set yazar ama arka omuz hareketi sayılmaz: sırt gününde kalır, omuz gününe girmez', () => {
+  const back = { name: 'Sırt', mus: ['lats', 'uback'] }, rows = D.EXERCISES.filter(e => / row\b/i.test(e.name) && e.mus.rdelt);
+  for (const e of rows) assert.ok(e.mus.rdelt === 1 && !D.aimsAt(e, 'rdelt') && (D.aimsAt(e, 'lats') || D.aimsAt(e, 'uback')), e.id);
+  for (const gear of ['gym', 'basic', 'home']) for (const k of ['lats', 'uback']) assert.ok(E.choices(back, k, { gear }).some(id => /row/i.test(D.EX[id].name)), gear + ' ' + k);
+  assert.ok(!E.choices({ name: 'Omuz', mus: ['sdelt', 'rdelt'] }, 'rdelt').some(id => /row/i.test(D.EX[id].name)));
+  for (const id of ['arnold', 'bro3', 'bro']) for (const s of E.bestOfSystem(E.parse(D.systemText(D.SYSTEMS.find(x => x.id === id)))).sessions) if (/omuz/i.test(s.name)) assert.ok(!s.items.some(i => /row/i.test(D.EX[i.ex].name)), id + ' ' + s.name);
+  const own = E.buildPlan({ days: [0, 2, 4], time: 75, focus: ['rdelt'], own: ['cablerow', 'sarow'] }); assert.ok(own.sessions.every(s => s.items.some(i => D.aimsAt(D.EX[i.ex], 'rdelt'))), 'öncelikli arka omuz kendi hareketini alır');
+  const c = E.focusCheck(E.parse('Pazartesi, Çarşamba, Cuma: A\nmachine high row 2x6'), { focus: ['rdelt'] }, 'rdelt'); assert.equal(c.length, 1); assert.ok(!c[0].ok && c[0].btn);
+});
+
+test('dengeli değiştirmede kendi hareketi olan kasın yarım seti tam sete yuvarlanmaz', () => {
+  const parts = t => E.isoParts(E.parse('Pazartesi: A\n' + t).sessions[0], 'legpress')?.parts.map(x => [x.ex, x.sets]);
+  assert.deepEqual(parts('leg press 1x6'), [['legext', 1], ['hipthrust', 1], ['adductor', 1]]);
+  assert.deepEqual(parts('leg press 1x6\nhip thrust 2x6'), [['legext', 1], ['adductor', 1]]);
+  assert.deepEqual(parts('leg press 2x6\nhip thrust 2x6'), [['legext', 2], ['hipthrust', 1], ['adductor', 1]]);
+});

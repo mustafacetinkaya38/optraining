@@ -10,7 +10,7 @@ const SHORT = [$t`Pt`, $t`Sa`, $t`Ça`, $t`Pe`, $t`Cu`, $t`Ct`, $t`Pz`];
 const dayShort = (i, L) => L === 7 ? SHORT[i] : `${i + 1}`;
 const STATE = { over: $t`Sınırını aşan`, low: $t`Yetersiz`, none: $t`Hiç çalışmıyor`, good: $t`İyi durumda`, kept: $t`Korumada`, aux: $t`Puana katılmayanlar` };
 const KEY = 'optraining';
-const VERSION = '5.1'; // her yayında artır
+const VERSION = '5.2'; // her yayında artır
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -158,7 +158,8 @@ const ses = () => D.p.sessions[D.i];
 const nameMuscles = s => { const n = norm(s.name || ''); return FOR_NAME.filter(([re]) => re.test(n)).flatMap(([, ks]) => ks); };
 const order = s => [...new Set([...nameMuscles(s), ...Object.keys(MUSCLES)])]; // antrenman adına uyan kaslar önce
 const lead = e => Math.max(...Object.values(e.mus));
-const isLead = (e, k) => e.mus[k] > 0 && e.mus[k] === lead(e);
+const musName = (e, k) => low(MUSCLES[k].name) + (k === 'lats' && LAT_PLANE[e.id] ? ` (${LAT_PLANE[e.id]})` : ''); // kanat: frontal mi sagittal mi, iki düzlem farklı lifleri çalıştırır
+const isLead = (e, k) => e.mus[k] > 0 && e.mus[k] === lead(e) && (e.mus[k] < 1 || aimsAt(e, k));
 const direct = (s, k) => s.items.reduce((a, i) => a + (EX[i.ex] && isLead(EX[i.ex], k) ? i.sets : 0), 0);
 const byFit = (a, b) => b.fit - a.fit;
 function found() { // aranan ya da seçili kasın hareketleri
@@ -174,7 +175,7 @@ const stepper = (id, n, i) => $t`<div class="step"><button id="less-${id}" data-
 function results() {
   const s = ses();
   $('hits').innerHTML = found().map(([h, es]) => es.length ? `${h ? `<h3>${h}</h3>` : ''}${es.map(e => { const i = s.items.findIndex(x => x.ex === e.id);
-    const label = `<span>${e.name}<small>${Object.keys(e.mus).filter(k => isLead(e, k)).map(k => low(MUSCLES[k].name)).join(', ') || $t`puana katılmaz`}${e.neutral ? '' : ` <em class="f${e.fit >= 8.5 ? 3 : e.fit >= 6 ? 2 : 1}">${num(e.fit)}/10</em>`}</small></span>`;
+    const label = `<span>${e.name}<small>${leads(e) || $t`puana katılmaz`}${e.neutral ? '' : ` <em class="f${e.fit >= 8.5 ? 3 : e.fit >= 6 ? 2 : 1}">${num(e.fit)}/10</em>`}</small></span>`;
     return `<div class="exr ${i < 0 ? '' : 'in'}">${i < 0 ? `<button class="pick" id="pick-${e.id}" data-pick="${e.id}">${label}<i aria-hidden="true">+</i></button>` : label + stepper(e.id, s.items[i].sets, i)}</div>`; }).join('')}` : '').join('')
     || $t`<p class="nores">Bu adla hareket bulamadım. Başka adıyla dene ya da kasını seçip en benzerini ekle.</p>`;
   $('chips').innerHTML = order(s).map(k => { const n = direct(s, k); return `<button id="chip-${k}" data-chip="${k}" aria-pressed="${!D.q.trim() && k === D.k}">${MUSCLES[k].name}${n ? ` <small>${num(n)}</small>` : ''}</button>`; }).join('');
@@ -302,7 +303,7 @@ function askView() {
     <h3>Bir antrenmana en fazla ne kadar vaktin var?</h3><div class="opts">${[45, 60, 75, 90].map(t => opt('t', t, $t`${t} dk`, a.time === t)).join('')}</div>
     <h3>Nerede çalışıyorsun?</h3><div class="opts">${Object.entries(PLACES).map(([k, v]) => opt('g', k, v, a.gear === k)).join('')}</div>
     ${has ? $t`<h3>Şu an yaptığın hareketler</h3><div class="opts">${opt('o', 1, $t`Uygun olanları koru`, a.own)}${opt('o', 0, $t`Hepsini sen seç`, !a.own)}</div>` : ''}
-    <h3>Geri kalan bir kasın var mı?</h3><p class="small">Antrenmanın başına alırım, toparlanabiliyorsan 1 set fazla veririm. En fazla 3, boş da geçebilirsin.</p>
+    <h3>Geri kalan bir kasın var mı?</h3><p class="small">Antrenmanın başına alırım ve doğrudan çalıştıran bir hareket veririm. Fazla set yazmam, toparlanmayı bozar. En fazla 3, boş da geçebilirsin.</p>
     <div class="opts">${FOCUSABLE.map(k => opt('f', k, MUSCLES[k].name, a.focus.includes(k))).join('')}</div>
     <h3>Fazla gelişmiş bir kasın var mı?</h3><p class="small">Küçülmeyecek kadar set yazarım, kalan vakit öbür kaslara gider. Puanını etkilemez. En fazla 3, boş da geçebilirsin.</p>
     <div class="opts">${FOCUSABLE.map(k => opt('k', k, MUSCLES[k].name, a.keep.includes(k))).join('')}</div>
@@ -336,7 +337,7 @@ function madeView() {
     <p class="after">Her seti 1 tekrar kala bitir, setler arası 3 dakika dinlen. Bütün setlerde 8 tekrara ulaşınca ağırlığı artır.</p>
     </div><footer>${D.preview ? `<button data-cancel>${D.fast ? $t`Başka seç` : $t`Vazgeç`}</button>` : $t`<button data-again>Cevapları değiştir</button>`}<button class="main" id="done" data-close>Kullan</button></footer>`;
 }
-const leads = e => Object.keys(e.mus).filter(k => isLead(e, k)).map(k => low(MUSCLES[k].name)).join(', ');
+const leads = e => Object.keys(e.mus).filter(k => isLead(e, k)).map(k => musName(e, k)).join(', ');
 /* Değişiklik bu antrenmanda, istenirse aynı hareketin geçtiği bütün antrenmanlarda yapılır. id: yeni hareket, 'iso': dengeli, '': çıkar */
 function swapped(p, w, id) {
   const q = clone(p);

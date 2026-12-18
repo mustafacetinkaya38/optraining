@@ -1,5 +1,7 @@
 /* İngilizce sözlük: Türkçe metin → karşılığı. Kuralları dil.js'te */
 const EN = {
+  "Machine pulldown (geniş tutuş)": "Machine pulldown (wide grip)",
+  "Antrenmanın başına alırım ve doğrudan çalıştıran bir hareket veririm. Fazla set yazmam, toparlanmayı bozar. En fazla 3, boş da geçebilirsin.": "I put it at the start of the workout and give it an exercise that trains it directly. I don't add extra sets, that hurts recovery. Up to 3, or skip this.",
   "En iyisi 1-2 tekrar kala bitirmek. Her seti tükenişe götürmek toparlanmayı uzatır, tükenişten uzak biten set ise kası daha az büyütür.": "Stopping 1-2 reps before failure works best. Taking every set to failure slows recovery, and sets that end far from failure build less muscle.",
   "Set tükenişe ne kadar yakın biterse kası o kadar büyütür. 1-2 tekrar kala bitirmek tam puan alır. Her seti tükenişe götürmek toparlanmayı uzatır, 5 tekrar kala bırakılan set ise aşağı yukarı yarım iş görür.": "The closer a set ends to failure, the more muscle it builds. Stopping 1-2 reps short gets full points. Taking every set to failure slows recovery, and a set stopped 5 reps short does roughly half the job.",
   "Set tükenişten ne kadar uzak biterse kası o kadar az büyütür. Her seti tükenişe götürmek ise toparlanmayı uzatır.": "The further from failure a set ends, the less muscle it builds. Taking every set to failure slows recovery.",
@@ -252,7 +254,6 @@ const EN = {
   "Bir antrenmana en fazla ne kadar vaktin var?": "How long can a workout be at most?",
   "Nerede çalışıyorsun?": "Where do you train?",
   "Geri kalan bir kasın var mı?": "Is there a muscle that lags behind?",
-  "Antrenmanın başına alırım, toparlanabiliyorsan 1 set fazla veririm. En fazla 3, boş da geçebilirsin.": "I put it first in the workout and give it 1 extra set if you can recover. Up to 3, or leave it empty.",
   "Fazla gelişmiş bir kasın var mı?": "Is there a muscle that's already big enough?",
   "Küçülmeyecek kadar set yazarım, kalan vakit öbür kaslara gider. Puanını etkilemez. En fazla 3, boş da geçebilirsin.": "I write just enough sets to keep it, and the time left goes to your other muscles. It won't affect your score. Up to 3, or leave it empty.",
   "Programı kur": "Build the program",
@@ -727,7 +728,7 @@ const EN = {
   "o gün yapılan set": "sets done that day",
   "kas hâlâ gelişiyor": "muscle still growing",
   "boş geçen gün": "day without effect",
-  "Yardımcı çalışan kasa yarım set yazılır: 2 set bench, triceps için 1 set.": "A helper muscle counts as half a set: 2 sets of bench are 1 set for triceps.",
+  "Yardımcı çalışan kasa yarım set yazılır: 2 set bench, triceps için 1 set. Row'lar arka omza tam set yazar.": "A helper muscle counts as half a set: 2 sets of bench are 1 set for triceps. Rows count as a full set for rear delts.",
   "Antrenman sistemleri": "Training splits",
   "Hepsi aynı hareketler ve aynı haftalık setle puanlandı. Aradaki fark yalnızca setlerin günlere dağılımı.": "All scored with the same exercises and the same weekly sets. The only difference is how the sets are spread over the days.",
   "Hazır örnek programlar": "Ready-made examples",

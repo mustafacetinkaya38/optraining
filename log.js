@@ -54,7 +54,7 @@ function summaryOf(list, x) {
 function stuckMuscles(list, program) {
   const used = [...new Set(program.sessions.flatMap(s => s.items.map(i => i.ex)))].filter(id => EX[id] && !EX[id].neutral), out = [];
   for (const k of Object.keys(MUSCLES).filter(k => MUSCLES[k].w)) {
-    const mine = used.filter(id => EX[id].mus[k] === 1).map(id => ({ id, ...progressOf(list, id) })).filter(x => x.status !== 'new'), bad = mine.filter(x => x.status !== 'up');
+    const mine = used.filter(id => aimsAt(EX[id], k)).map(id => ({ id, ...progressOf(list, id) })).filter(x => x.status !== 'new'), bad = mine.filter(x => x.status !== 'up');
     if (bad.length && bad.length > mine.length / 2) out.push({ k, down: bad.some(x => x.status === 'down'), ex: bad.map(x => x.id) });
   }
   return out;

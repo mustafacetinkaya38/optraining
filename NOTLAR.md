@@ -1,5 +1,17 @@
 # Optraining: modelin notları ve kaynakları
 
+## v5.2: Arka omuz, öncelikli kas ve kanat düzlemleri (18.12.2026)
+- **Yardımcı kas katsayıları tasarım tahminidir.** Bir setin yardımcı kasa 0,5 mi 1 mi yazılacağını doğrudan ölçen bir çalışmaya dayanmıyor. Hareketin eklem işine ve kullanıcı kararına göre seçildi.
+- **Row ve arka omuz:** row'lar arka omza 0,5 yerine 1 set yazar (tasarım tahmini). Reverse pec deck, High cable rear delt pull ve Dumbbell reverse fly üst sırta set yazmaz.
+- **Set payı ile ana hedef ayrı:** row arka omza 1 set yazsa da sırt hareketidir (`aimsAt`). Ayrılmadan önce row'lar göğüs-sırt ve sırt günlerinden düşüyor, omuz gününe giriyor, kişinin row'u reverse pec deck'in yerini alıyordu. Arka omuz öncelikliyse kendi hareketini alır.
+- **Öncelikli kas:** fazladan set almaz. Başa alınır ve doğrudan çalıştıran bir hareket verilir.
+- **Korumadaki kas:** korumaya alınıp hiç çalıştırılmayan kası yardımcı olarak çalıştıran hareket, başka seçenek varsa önerilen programa girmez.
+- **Kanat:** hareketlerin yanında (frontal) / (sagittal) yazar. Program kurarken iki düzlem birden aranır ve çekiş gününde row olmayan bir kanat hareketi de olur (evde yok). Cezaların büyüklüğü tercih.
+- **Set sınırı:** program kurarken sınırı biraz aşmanın cezası 1'den 2,5'e çıktı. Arama, hareket değişince kaybolan yardımcı seti aynı adımda tamamlayabiliyor. 3 gün 75 dakikada biceps 2,5 set alıyordu, sınırı 2.
+- **Dengeli değiştirme:** kendi hareketi olan kasın yarım seti tam sete yuvarlanmaz.
+- **Kas çizimi:** hiç çalışmayan kas sarı, korumadaki kas gri.
+- **Değişmedi:** leg press'in kalça payı 0,5 kaldı, çünkü çalışmada leg press kalçayı büyütmüş. 3D kas modeli yapılmadı. Evde barfiks, dips ve inverted row seçilebilir kaldı, çünkü barı olanın programı bozulmasın.
+
 ## v5.1: Puanlama kararları (18.12.2026)
 - **Tükenişe uzaklık:** eğri yumuşadı. Aynı full body 1-2 RIR'da 89, 3'te 84, 4'te 66, 5'te 49 alıyor (önce 77, 43, 14). [Robinson ve ark. 2024](https://sportrxiv.org/index.php/server/preprint/view/295) büyümenin tükenişten uzaklaştıkça azaldığını ama birden kesilmediğini buldu. Kesin katsayıya ulaşamadım, ara değerler benim tercihim.
 - **Çok set:** toparlanamayan kasın taban puanı (`WORN` 0,12 → 0,28), toparlanma eğrisinin kuyruğu ve uzun antrenman kesintisi yumuşadı. Seans başına set arttıkça büyüme azalarak artıyor, düşmüyor ([Remmert ve ark., ön baskı](https://sportrxiv.org/index.php/server/preprint/view/537)); [Nunes ve ark. 2021](https://pubmed.ncbi.nlm.nih.gov/32077380/) sona kalan hareketin daha az büyüdüğünü göstermedi. Yüksek hacimli PPL 52 → 60. İyi programlar aynı kaldı (90 civarı). Model hâlâ toparlanmayı esas alır: antrenman başına 65 set 55'in altında kalır.
