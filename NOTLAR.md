@@ -1,5 +1,15 @@
 # Optraining: modelin notları ve kaynakları
 
+## v5.7: Uygulamayı ilk kez açan biri (19.12.2026)
+Uygulama kayıtsız ve telefon boyutunda baştan sona gezildi, takılan yerler düzeltildi. Puanlama kuralları değişmedi.
+- **Donma:** program kurma ve öneriler ana sayfada hesaplanıyordu. İşlemci 4 kat yavaşlatılınca "Programı kur" 14, Puan sekmesi 12, örnek program 6 saniye hiçbir şey göstermeden donuyordu. Hesap arka plan işçisine (`hesap.js`, `far`) taşındı: pencere ne yaptığını yazıyor, vazgeçilebiliyor, puan hemen görünüyor, öneriler arkadan geliyor. Hesabın kendisi kısalmadı, gerçek telefonda 10 saniyeyi bulabilir. İşçi açılamazsa hesap eskisi gibi sayfada yapılır. Aynı programı yeniden puanlamayı önleyen hafıza denendi, çağrıların yalnızca %6-13'ü tekrar olduğu için eklenmedi.
+- **Örnek program:** ne olduğu 8 saniyelik bir yazıyla söyleniyordu, kaçıran kendi programına nasıl geçeceğini bulamıyordu. Artık örnek açık olduğu sürece bant duruyor (`S.demo`).
+- **Hareket girerken "Sonraki"** yalnızca o günün kaslarını gösteriyor. Push gününde triceps'ten sonra kanat, sırt, bacak diye devam ediyordu. Günün kasları bitince "Sıradaki: Pull" çıkıyor, sonunda "Puanımı gör".
+- **Yarım program:** hareketi girilmemiş gün varken 15/100 gibi bir puan açıklamasız duruyordu. Eksik gün adıyla yazıyor.
+- **Yapıştırma:** "PAZARTESİ - GÖĞÜS/TRICEPS" başlığında gün dışındaki ad atılıyordu, bütün günler "Antrenman" oluyordu (`dayless`). "Koşu bandı 20 dk" 3 set ve 20 dakika dinlenme sayılıyordu.
+- **Hareket adları:** "Nasıl yapılır?" bağlantısı YouTube aramasını açar. İlk antrenmanda ağırlığı bilmeyene ne yapacağı yazıyor.
+- **"Günlerin arasını aç"** yazısı, haftada 1 kez çalışan baldır ve karın için de çıkıyordu. Salon 3 gün 60 dk'da asıl engel süre (75 dk ile puan 91'den 96'ya çıkıyor), artık bu yazıyor.
+
 ## v5.6.3: Günler arası takas (19.12.2026)
 - **Sorun:** ince ayar (`climb`) her adımda tek bir antrenmanı değiştiriyordu. A günündeki bir hareketi B günündekiyle takas ederek varılan daha iyi programlar bulunamıyordu. En çok kısa antrenmanda kaybettiriyordu.
 - **Çözüm (`shake`):** antrenmanlar arasında hareket takası, bir hareketi çıkarma ve bir kasın bütün hareketlerini çıkarma denenir. Hepsi bir kez puanlanır, en iyi 8'i ince ayardan geçer, en çok 3 tur. Puanı düşüren ya da sınırını aşan kas sayısını artıran program alınmaz. Öncelikli ve korumadaki kasların hareketleri takas edilmez.

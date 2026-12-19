@@ -1,6 +1,6 @@
 /* Önce internet, olmazsa kayıtlı kopya: güncellemeler hemen gelir, salonda çekmese de açılır. */
-const CACHE = 'optraining-35';
-const FILES = ['./', 'style.css', 'en.js', 'dil.js', 'data.js', 'engine.js', 'figure.js', 'log.js', 'kayit.js', 'app.js', 'logo.svg', 'manifest.webmanifest', 'icons/icon-192.png'];
+const CACHE = 'optraining-36';
+const FILES = ['./', 'style.css', 'en.js', 'dil.js', 'data.js', 'engine.js', 'hesap.js', 'figure.js', 'log.js', 'kayit.js', 'app.js', 'logo.svg', 'manifest.webmanifest', 'icons/icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 /* Vücut resimleri FILES'ta yok, yalnızca bakılan çizim iner. Sürüm değişince inmiş olanlar yeni kopyaya taşınır */
 async function tidy() {

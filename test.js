@@ -444,7 +444,7 @@ test('uzun full body: sona kalan setler az sayılır, A / B kurulur, omuz presi 
 
 test('tarayıcı dosyaları sözdizimi hatası içermiyor', () => {
   const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
-  for (const f of ['en.js', 'dil.js', 'data.js', 'engine.js', 'figure.js', 'log.js', 'kayit.js', 'app.js', 'sw.js']) assert.doesNotThrow(() => new vm.Script(fs.readFileSync(path.join(__dirname, f), 'utf8')), f);
+  for (const f of ['en.js', 'dil.js', 'data.js', 'engine.js', 'hesap.js', 'figure.js', 'log.js', 'kayit.js', 'app.js', 'sw.js']) assert.doesNotThrow(() => new vm.Script(fs.readFileSync(path.join(__dirname, f), 'utf8')), f);
   const page = [...fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').matchAll(/<script src="([^"]+)"/g)].map(x => x[1]); assert.ok(page.length > 5);
   assert.doesNotThrow(() => new vm.Script(page.map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n;')), 'aynı ad iki dosyada birden tanımlı'); // sayfada hepsi aynı alanı paylaşır
 });
@@ -712,4 +712,24 @@ test('kısa antrenmanda günler arası takas daha iyi programı buluyor', () => 
     for (const s of p.sessions) assert.ok(s.items.reduce((a, i) => a + i.sets, 0) <= E.TIME_SETS[45] && s.items.every(i => i.sets <= 4), gear + ' ' + s.name); }
   const o = { gear: 'gym', focus: ['lats'], keep: ['chest'], cap: 12 }, p = E.parse('Pazartesi: Full body A\nFrontal flap 2x8\nPec deck fly 1x8\nLeg press 3x8\nPushdown 2x8\nPerşembe: Full body B\nLat pulldown 2x8\nMachine chest press 1x8\nSeated leg curl 3x8\nMachine lateral raise 3x8');
   const q = E.shake(p, o), at = (n, id) => q.sessions[n].items.find(i => i.ex === id)?.sets || 0; assert.ok(at(0, 'flapf') >= 2 && at(1, 'pulldown') >= 2, 'öncelikli kasın hareketi yerinde kalır, seti artabilir'); assert.ok(at(0, 'pecdeck') === 1 && at(1, 'mpress') === 1, 'korumadaki kasa dokunulmaz'); assert.ok(E.analyze(q, o).raw >= E.analyze(p, o).raw - .01);
+});
+
+test('yapıştırılan programda günün yanındaki ad okunuyor, süre dinlenme sanılmıyor', () => {
+  const names = t => E.parse(t).sessions.map(s => s.name), it = l => E.parse('Pazartesi\nBench press 3x8\n' + l).sessions[0].items[1];
+  for (const [h, n] of [['PAZARTESİ - GÖĞÜS/TRICEPS', 'GÖĞÜS/TRICEPS'], ['Pazartesi Push', 'Push'], ['Salı günü: Sırt', 'Sırt'], ['Pazartesi (Göğüs)', 'Göğüs'], ['Pazartesi ve Perşembe Üst vücut', 'Üst vücut'], ['Gün 1 - Push', 'Push'], ['1. Gün Bacak', 'Bacak'], ['Monday - Chest and back', 'Chest and back'], ['Pazartesi', 'Pazartesi'], ['Gün 1', 'Gün 1']]) assert.deepEqual(names(h + '\nBench press 3x8'), [n], h);
+  assert.equal(E.kindOf(names('PAZARTESİ - GÖĞÜS/TRICEPS\nBench press 3x8')[0]), E.kindOf('Göğüs ve triceps'));
+  const run = E.parse('Pazartesi\nBench press 3x8\nKoşu bandı 20 dk'); assert.deepEqual([run.sessions[0].items[1].sets, run.sessions[0].items[1].rest, run.notes], [1, null, []]);
+  assert.equal(it('Plank 3 set 60 sn').rest, null); assert.equal(it('Plank 3x60sn').sets, 3); assert.equal(it('Plank 3 set dinlenme 60 sn').rest, 60); assert.equal(it('Squat 3x8 90 sn').rest, 90);
+});
+
+test('arka plan işçisi sayfadakiyle aynı sonucu veriyor', () => { // hesap.js tarayıcıda importScripts ile açılır, burada aynı dosyalar boş bir ortamda koşar
+  const vm = require('node:vm'), fs = require('node:fs'), path = require('node:path'), out = [], read = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
+  for (const lang of ['tr', 'en']) {
+    const box = { URLSearchParams, location: { search: `?lang=${lang}` }, postMessage: x => out.push(JSON.parse(JSON.stringify(x))) }; vm.createContext(box);
+    box.importScripts = (...fs) => fs.forEach(f => vm.runInContext(read(f), box)); vm.runInContext(read('hesap.js'), box);
+    const p = E.parse(D.PRESETS[0].text), fb = { reps: [8, 12], rir: 1, rest: 120, restIso: null, recovery: 1, focus: [], keep: [] };
+    box.onmessage({ data: [['fasterSystems', p, fb], ['suggest', p, { ...fb, gear: 'gym', time: 75 }]] }); const got = out.pop();
+    assert.equal(got.err, undefined); assert.equal(got.out.length, 2); assert.deepEqual(got.out[1].map(x => x.to), E.suggest(p, { ...fb, gear: 'gym', time: 75 }).map(x => x.to));
+    box.onmessage({ data: [['yok']] }); assert.ok(out.pop().err);
+  }
 });

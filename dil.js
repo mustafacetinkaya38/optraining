@@ -5,7 +5,7 @@ if (typeof require !== 'undefined' && typeof EN === 'undefined') Object.assign(g
 
 const LANGS = { tr: 'Türkçe', en: 'English' };
 const LANG = (() => {
-  if (typeof window === 'undefined') return process.env.OPT_LANG || 'tr';
+  if (typeof window === 'undefined') return (typeof process === 'undefined' ? new URLSearchParams(location.search).get('lang') : process.env.OPT_LANG) || 'tr'; // test ya da arka plan işçisi (hesap.js)
   const asked = new URLSearchParams(location.search).get('lang');
   try {
     if (LANGS[asked]) localStorage.setItem('optraining-lang', asked);

@@ -9,6 +9,8 @@ const DAY_WORDS = {
 };
 /* Gün yazılmamışsa antrenmanlar haftaya böyle dağıtılır */
 const SLOTS = [[], [0], [0, 3], [0, 2, 4], [0, 1, 3, 4], [0, 1, 2, 4, 5], [0, 1, 2, 3, 4, 5], [0, 1, 2, 3, 4, 5, 6]];
+/* Süreyle yapılan hareketler: yanındaki saniye dinlenme değil, setin kendisidir */
+const HOLDS = ['plank', 'splank', 'copen', 'wallsit', 'lsit'];
 const HEAD_WORDS = new Set(('gun gunu gunler day antrenman antrenmani workout push pull legs leg upper lower full fullbody body ust alt tum vucut itis cekis ' +
   'bacak kol gogus omuz sirt kanat karin arms arm chest back shoulders shoulder biceps triceps on arka ve and a b c d split haftada program programi ' +
   'programim ulppl pplul pplpp pplppl arnold anterior posterior abs core ppl kez kere defa x hafta bolgesel torso limbs limb extremities govde uzuv kollar bacaklar kuvvet hipertrofi agir hafif guc strength hypertrophy heavy light volume hacim').split(' '));
@@ -184,6 +186,14 @@ function unfold(text, notes) {
   });
   return out.join('\n');
 }
+/* "Pazartesi - Göğüs / Triceps", "Gün 1 Push", "Salı (Sırt)": günden sonra yazılan antrenman adı. Yalnızca gün yazıyorsa satır olduğu gibi kalır */
+const DAY_HEAD = /^(?:(?:gun|day)\s*\d+|\d+\s*\.?\s*gun|gunu|gunleri|ve(?=\s)|[\s\-,:.&/+|()]+)/;
+function dayless(name) {
+  const s = name.normalize('NFC'), n = norm(s); if (n.length !== s.length) return name;
+  let i = 0, m; while (i < n.length && (m = n.slice(i).match(DAY_HEAD) || (/^[a-z]+/.exec(n.slice(i))?.[0] in DAY_WORDS && n.slice(i).match(/^[a-z]+/)))) i += m[0].length;
+  const rest = s.slice(i).replace(/[\s:]+$/, ''), open = /\(/.test(s.slice(0, i)) && !rest.includes('(') ? rest.replace(/\)$/, '') : rest;
+  return /\p{L}{2}/u.test(open) ? open : name;
+}
 const bulk0 = x => /^\d{2,4}\s+\D+$/.test(x) && matchExercise(x.replace(/^\d+\s+/, ''));
 
 function parse(text) {
@@ -209,8 +219,9 @@ function parse(text) {
     if (!id && !letters) return false;
     if (!id && !p.sets) return false;
     if (!cur) open($t`Antrenman`, null);
-    if (!p.sets) notes.push($t`"${raw.trim()}" için set sayısı yazmıyor, 3 set varsaydım.`);
-    cur.items.push({ ex: id, raw: raw.trim(), sets: p.sets || 3, reps: p.reps, rir: p.rir, rest: p.rest });
+    const plain = EX[id]?.neutral, timed = plain || (HOLDS.includes(id) && !/\b(?:dinlen\w*|rest|ara)\b/.test(norm(raw))); // "Koşu bandı 20 dk", "Plank 60 sn": süre dinlenme değildir
+    if (!p.sets && !plain) notes.push($t`"${raw.trim()}" için set sayısı yazmıyor, 3 set varsaydım.`);
+    cur.items.push({ ex: id, raw: raw.trim(), sets: p.sets || (plain ? 1 : 3), reps: p.reps, rir: p.rir, rest: timed ? null : p.rest });
     return true;
   };
 
@@ -261,7 +272,7 @@ function parse(text) {
       const only = words.every(w => ['ppl', 'ulppl', 'pplul', 'pplpp', 'pplppl', 'arnold', 'haftada', 'program', 'programi', 'programim', 'split', $t`kez`, 'kere', 'defa', 'x', 'gun'].includes(w));
       if (only && !days.length && !num) { if (n && words.includes('gun')) total = n; else if (n && n <= 4) repeat = n; continue; }
       let name = line.replace(/:$/, '');
-      if ((days.length || num) && colon > 0) name = line.slice(colon + 1).trim() || name;
+      if ((days.length || num) && colon > 0) name = line.slice(colon + 1).trim() || name; else if (days.length || num) name = dayless(name);
       open(name, days.length ? days : null, { n: num && +(num[1] || num[2]), multi, times: n || 0 });
       if (num) numbered = true;
       idx++;
@@ -1078,4 +1089,4 @@ const partState = (m, plane) => plane && (plane === latMissing(m) || (latAided(m
 const planesIn = p => new Set(p.sessions.filter(s => s.days.length).flatMap(s => s.items.map(i => LAT_PLANE[i.ex]).filter(Boolean)));
 const planesLost = (p, q) => { const left = planesIn(q); return [...planesIn(p)].filter(x => !left.has(x)); };
 
-if (typeof module !== 'undefined') module.exports = { isolates, betterOf, weakOf, shake, sideMuscles, restOf, BAR, latSets, latMissing, latAided, planeTip, partState, planesLost, toLang, minutesOf, TIME_SETS, shiftDays, kindOf, systemOf, bestOfSystem, isoParts, applyIso, parse, parseSets, matchExercise, serialize, analyze, suggest, focusCheck, verdict, stimulus, ATROPHY, nearOf, topUp, swapIn, polish, refine, choices, worthOf, nearUp, easeOff, oftenOf, fasterSystems, fillSystem, buildPlan, DAYS_FOR, GEAR_PICKS, canDo, DAYS, CATS };
+if (typeof module !== 'undefined') module.exports = { HOLDS, isolates, betterOf, weakOf, shake, sideMuscles, restOf, BAR, latSets, latMissing, latAided, planeTip, partState, planesLost, toLang, minutesOf, TIME_SETS, shiftDays, kindOf, systemOf, bestOfSystem, isoParts, applyIso, parse, parseSets, matchExercise, serialize, analyze, suggest, focusCheck, verdict, stimulus, ATROPHY, nearOf, topUp, swapIn, polish, refine, choices, worthOf, nearUp, easeOff, oftenOf, fasterSystems, fillSystem, buildPlan, DAYS_FOR, GEAR_PICKS, canDo, DAYS, CATS };
