@@ -404,12 +404,11 @@ Machine lateral raise 2x5-8
 Pec deck fly 1x5-8
 Incline machine press 1x5-8
 Machine pulldown 1x5-8
-Chest supported row 1x5-8
+Chest supported row (dar tutuş) 1x5-8
 Kelso shrug 1x5-8
 Reverse pec deck 1x5-8
-Dirsek destekli curl 2x5-8
+Dirsek destekli curl 1x5-8
 Triceps pushdown 1x5-8
-Overhead triceps extension 1x5-8
 Leg extension 1x5-8
 Leg press 1x5-8
 Seated leg curl 1x5-8
@@ -429,9 +428,7 @@ Incline machine press 1x5-8
 Cable rear delt fly 1x5-8
 Kelso shrug 2x5-8
 Dirsek destekli curl 1x5-8
-Incline curl 1x5-8
 Triceps pushdown 1x5-8
-Overhead triceps extension 1x5-8
 Salı, Perşembe, Cumartesi: Alt
 Leg extension 2x5-8
 Seated leg curl 1x5-8
@@ -445,8 +442,8 @@ Dinlenme 3 dk` },
 Machine lateral raise 2x5-8
 Pec deck fly 1x5-8
 Incline machine press 1x5-8
-Machine high row 1x5-8
-Chest supported row 1x5-8
+Machine pulldown 1x5-8
+Chest supported row (dar tutuş) 1x5-8
 Kelso shrug 1x5-8
 Reverse pec deck 1x5-8
 Dirsek destekli curl 1x5-8
@@ -465,7 +462,8 @@ Gün 1: Upper
 Machine lateral raise 3x5-8
 Pec deck fly 2x5-8
 Incline machine press 1x5-8
-Machine pulldown 2x5-8
+Machine pulldown 1x5-8
+Chest supported row (dar tutuş) 1x5-8
 Chest supported row 2x5-8
 Reverse pec deck 1x5-8
 Dirsek destekli curl 2x5-8

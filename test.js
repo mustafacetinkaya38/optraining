@@ -611,10 +611,11 @@ test('dengeli değiştirme ana kası ve kanadın düzlemini kaybettirmez', () =>
     for (const k in e.mus) if (D.MUSCLES[k].w && D.aimsAt(e, k)) assert.ok(x.parts.some(q => q.k === k && D.aimsAt(D.EX[q.ex], k)), tag + ' ' + k);
     const p = { sessions: [{ days: [0], items: [{ ex: e.id, sets: 2 }, ...more] }] }, q = { sessions: [{ days: [0], items: s.items }] }; E.applyIso(s, e.id, x.parts); assert.deepEqual(E.planesLost(p, q), [], tag); }
   const iso = (ex, gear) => E.isoParts({ items: [{ ex, sets: 2 }] }, ex, gear);
-  for (const [ex, gear] of [['dbrow', 'home'], ['csrown', 'home'], ['rdl', 'home'], ['cablerow', 'basic'], ['chinup', 'basic'], ['flaps', 'gym'], ['spullover', 'gym']]) assert.equal(iso(ex, gear), null, gear + ' ' + ex);
+  for (const [ex, gear] of [['dbrow', 'home'], ['csrown', 'home'], ['rdl', 'home'], ['pulldown', 'basic'], ['flaps', 'gym'], ['spullover', 'gym']]) assert.equal(iso(ex, gear), null, gear + ' ' + ex);
   for (const sets of [1, 2, 3]) for (const more of [[], [{ ex: 'flapf', sets: 1 }], [{ ex: 'revpec', sets: 2 }], [{ ex: 'cablerow', sets: 2 }]]) assert.equal(E.isoParts({ items: [{ ex: 'flaps', sets }, ...more] }, 'flaps', 'gym'), null, 'sagittal flap bölünmez');
   assert.deepEqual(iso('highrow', 'gym').parts.map(x => [x.ex, x.sets]), [['spullover', 2], ['revpec', 1], ['kelso', 1], ['escurl', 1]]); assert.equal(iso('pulldown', 'gym'), null, 'önerilecek frontal izole yok');
   assert.equal(E.isoParts({ items: [{ ex: 'mpulldown', sets: 2 }, { ex: 'flapf', sets: 1 }] }, 'mpulldown', 'gym').parts[0].ex, 'flapf', 'kişi zaten yapıyorsa set ona eklenir');
+  for (const ex of ['cablerow', 'chinup']) assert.equal(iso(ex, 'basic').parts[0].ex, 'spullover', 'kabloda oturarak pullover yapılabilir');
 });
 
 test('kanadın kendi hareketi yoksa harita iki düzlemi de çalışıyor göstermez, düzlem önerisi eldeki alete göre', () => {
@@ -747,4 +748,33 @@ test('az bulunan hareketler kendiliğinden önerilmiyor, aranınca bulunuyor', (
 
 test('ince ayardan önce başa baş kalan dağıtım da deneniyor: 2 gün 60 dakikada tüm vücut kazanıyor', () => {
   const p = E.buildPlan({ days: [0, 3], time: 60, gear: 'gym' }); assert.ok(E.analyze(p, {}).raw > 72, String(E.analyze(p, {}).raw)); assert.deepEqual(p.sessions.map(s => s.days.length), [2]);
+});
+
+test('yedek hatırlatması: 8 kayıttan önce susar, yedekten sonra 30 gün ya da 10 kayıt, ertelemede 14 gün ya da 8 kayıt bekler', () => {
+  const K = require('./log.js'), day = 864e5, t = 1e12, due = (n, b) => K.backupDue(n, b, t);
+  assert.deepEqual([due(7, {}), due(8, {}), due(8)], [false, true, true]);
+  const at = (days, backedCount) => ({ backedAt: t - days * day, backedCount });
+  assert.deepEqual([due(12, at(5, 10)), due(19, at(5, 10)), due(20, at(5, 10)), due(11, at(29, 10)), due(11, at(30, 10)), due(10, at(90, 10))], [false, false, true, false, true, false], 'yeni kayıt yoksa eski yedek yeter');
+  const snooze = { snoozeUntil: t + day, snoozeCount: 9 }; assert.deepEqual([due(16, snooze), due(17, snooze), due(9, { ...snooze, snoozeUntil: t })], [false, true, true]);
+});
+
+test('düşük hacimli örnekler toparlanabiliyor ve kanadı iki düzlemde çalıştırıyor', () => {
+  for (const id of ['fb3lo', 'ulfb', 'fbeodlo', 'ulrlo']) { const r = E.analyze(E.parse(textOf(id))); assert.deepEqual(r.keys.filter(k => r.mus[k].tired.length), [], id); assert.deepEqual([...r.mus.lats.planes].sort(), ['frontal', 'sagittal'], id); assert.ok(!r.mus.biceps.tight && !r.mus.triceps.tight, id); }
+});
+
+test('arama: haftada 1 çalışıp geride kalan kas da ceza alıyor, yavaş toparlanan evde kas dışarıda kalmıyor', () => {
+  const p = E.buildPlan({ days: [0, 2, 4], time: 45, gear: 'gym' }); assert.ok(E.analyze(p, {}).raw > 84, String(E.analyze(p, {}).raw));
+  const fb = { recovery: 1.5, focus: [], keep: [] }, r = E.analyze(E.buildPlan({ days: [0], cycle: 2, time: 60, gear: 'home', ...fb }), fb); assert.deepEqual(r.keys.filter(k => !r.mus[k].freq), []);
+  assert.ok(E.canDo('spullover', 'basic') && !E.canDo('spullover', 'home'));
+});
+
+test('dil: İngilizce açılan uygulama ikinci açılışta da İngilizce', () => {
+  const vm = require('vm'), src = require('fs').readFileSync(`${__dirname}/dil.js`, 'utf8') + '\n;globalThis.out = LANG;';
+  const lang = (saved, kept, nav = 'en-US', q = '') => { const store = { ...(saved && { optraining: saved }), ...(kept && { 'optraining-lang': kept }) }, c = { location: { search: q }, navigator: { language: nav }, localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } }, URLSearchParams, EN: {} }; c.window = c; vm.createContext(c); vm.runInContext(src, c); return c.out; };
+  assert.deepEqual([lang(), lang(null, null, 'tr-TR'), lang('{"lang":"en"}'), lang('{"lang":"tr"}'), lang('{"text":"x"}'), lang('{"lang":"tr"}', 'en'), lang('{"lang":"en"}', null, 'en-US', '?lang=tr'), lang('bozuk')], ['en', 'tr', 'en', 'tr', 'tr', 'en', 'tr', 'en']);
+});
+
+test('satır ortasındaki açıklama arkasındaki kodu yutmuyor', () => {
+  for (const f of ['app.js', 'kayit.js', 'engine.js', 'log.js', 'data.js', 'dil.js', 'hesap.js']) require('fs').readFileSync(`${__dirname}/${f}`, 'utf8').split(/\r?\n/).forEach((l, i) => {
+    const c = l.match(/(?:^|[\s;{}),])\/\/ (?![^`]*`[^`]*$)(.*)$/); if (c) assert.ok(!/(;|\{|; \})\s*$/.test(c[1]), `${f}:${i + 1} ${c[1].slice(0, 80)}`); });
 });

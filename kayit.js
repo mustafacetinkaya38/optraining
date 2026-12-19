@@ -3,7 +3,8 @@ function initLog({ $, S, esc, num, low, title, work, fb, toast, apply, show, SPE
   const KEY = 'optraining-log'; let raw = {}; try { raw = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
   const okNow = n => n && n.id > 0 && Array.isArray(n.items) && n.items.every(i => EX[i.ex] && Array.isArray(i.sets) && Array.isArray(i.reps)) ? n : null;
   const L = { list: cleanLog(raw.list), now: okNow(raw.now), unit: ['kg', 'lb'].includes(raw.unit) ? raw.unit : /^en-US$/i.test(navigator.language) && LANG === 'en' ? 'lb' : 'kg' }, V = { open: null, day: null, all: false, done: null, change: null, sure: null };
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ v: 1, list: L.list, now: L.now, unit: L.unit })); return true; } catch { toast($t`Kaydedilemedi, telefonun hafızası dolu olabilir. Yedek indir.`, null); return false; } };
+  const B = Object.fromEntries(['backedAt', 'backedCount', 'snoozeUntil', 'snoozeCount'].map(k => [k, Number.isFinite(raw[k]) && raw[k] > 0 ? raw[k] : 0])); L.mute = raw.mute === true; // B: son yedek ve erteleme
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ v: 1, list: L.list, now: L.now, unit: L.unit, mute: L.mute, ...B })); return true; } catch { toast($t`Kaydedilemedi, telefonun hafızası dolu olabilir. Yedek indir.`, null); return false; } };
 
   const date = (t, o = { day: 'numeric', month: 'long', weekday: 'long' }) => new Date(t).toLocaleDateString(LOC, o), LB = 2.20462; // kayıtlar hep kg saklanır, lb yalnızca gösterirken ve yazarken çevrilir
   const shown = w => L.unit === 'lb' ? Math.round(w * LB * 10) / 10 : +w.toFixed(2), kg = w => `${shown(w).toLocaleString(LOC, { maximumFractionDigits: 2 })} ${L.unit}`;
@@ -72,8 +73,8 @@ function initLog({ $, S, esc, num, low, title, work, fb, toast, apply, show, SPE
 
   /* ---------- dinlenme sayacı ---------- */
   let clock = null, lock = null, audio = null;
-  const sound = () => { try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {} }; // ses ancak dokunuşla açılabiliyor
-  const beep = () => { try { [0, .22].forEach(d => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.0001, audio.currentTime + d); g.gain.exponentialRampToValueAtTime(.25, audio.currentTime + d + .02); g.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + d + .18); o.connect(g).connect(audio.destination); o.start(audio.currentTime + d); o.stop(audio.currentTime + d + .2); }); } catch {} };
+  const sound = () => { if (L.mute) return; try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {} }; // ses ancak dokunuşla açılabiliyor
+  const beep = () => { if (L.mute) return; try { [0, .22].forEach(d => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.0001, audio.currentTime + d); g.gain.exponentialRampToValueAtTime(.25, audio.currentTime + d + .02); g.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + d + .18); o.connect(g).connect(audio.destination); o.start(audio.currentTime + d); o.stop(audio.currentTime + d + .2); }); } catch {} };
   const awake = async () => { try { if (L.now && !L.now.edit && !lock && document.visibilityState === 'visible') { lock = await navigator.wakeLock?.request('screen') || null; lock?.addEventListener('release', () => { lock = null; }); } } catch {} }; // antrenman sürerken ekran kapanmaz
   const sleep = () => { lock?.release().catch(() => {}); lock = null; };
   function rest(sec) { L.now.rest = { until: Date.now() + sec * 1000, total: sec, told: false }; save(); beat(); }
@@ -84,7 +85,7 @@ function initLog({ $, S, esc, num, low, title, work, fb, toast, apply, show, SPE
     if (n.rest) { const left = Math.ceil((n.rest.until - Date.now()) / 1000);
       if (left <= -8) { stopRest(); save(); } else { const over = left <= 0;
         if (over && !n.rest.told) { n.rest.told = true; save(); if (left > -3) { navigator.vibrate?.([250, 120, 250]); beep(); } }
-        $('rest').hidden = false; document.body.classList.add('resting'); $('rest').classList.toggle('over', over); $('rest').style.setProperty('--p', Math.max(0, Math.min(1, left / n.rest.total)));
+        $('rest').hidden = false; document.body.classList.add('resting'); $('rest').classList.toggle('over', over); $('rless').disabled = over; $('rmute').setAttribute('aria-pressed', !L.mute); $('rest').style.setProperty('--p', Math.max(0, Math.min(1, left / n.rest.total)));
         $('rleft').textContent = over ? $t`Sıradaki set` : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; } }
     clock = setTimeout(beat, n.rest ? 250 : 15000);
   }
@@ -124,6 +125,7 @@ function initLog({ $, S, esc, num, low, title, work, fb, toast, apply, show, SPE
       ${V.prog ? $t`<div class="say saved"><p>Yedekte farklı bir program var. Yüklersen şimdiki programının yerine geçer.</p><button data-log="old">Yedekteki programı yükle</button></div>` : ''}
       ${apple && !S.guest ? $t`<div class="say saved"><h2>Önce ana ekrana ekle</h2><p>Safari, bir süre girmediğin sitelerin kayıtlarını silebilir. Paylaş düğmesine, sonra Ana Ekrana Ekle'ye dokun ve uygulamayı oradan aç. Burada kaydın varsa yedek indirip orada yükle.</p></div>` : ''}
       ${done ? $t`<div class="say saved" role="status"><h2>Kaydedildi</h2><p>${sum.sets} set, ${sum.minutes} dakika.${sum.records.length ? $t` <b>${sum.records.length} harekette rekor kırdın:</b> ${sum.records.map(id => EX[id].name).join(', ')}.` : ''}</p></div>` : ''}
+      ${!S.guest && !V.prog && backupDue(L.list.length, B) ? $t`<div class="say saved" id="lback"><h2>${B.backedAt ? $t`Son yedeğin eskidi` : $t`Kayıtlarının yedeği yok`}</h2><p>${B.backedAt ? $t`Son yedekten beri ${L.list.length - B.backedCount} yeni antrenmanın var.` : $t`${L.list.length} antrenmanın yalnızca bu cihazda duruyor.`} Telefonun bozulursa ya da tarayıcı verin silinirse kaybolur.</p><div class="row"><button data-log="export">Yedek indir</button><button class="quiet" data-log="later">Sonra hatırlat</button></div></div>` : ''}
       ${S.guest ? $t`<p>Antrenman kaydetmek için önce kendi programına dön ya da bu programı kullan.</p>` : !s ? $t`<p>Programına hareket ekleyince buradan başlayabilirsin.</p><button class="main" data-tab="program">Programa git</button>` : $t`<div class="first next"><h2>${n.today ? $t`Bugün` : $t`Sırada`}: ${esc(called(s))}</h2>
         <p>${s.items.length} hareket, ${size(s)} set, yaklaşık ${minutesOf(s)} dakika${!n.today && p.cycle === 7 ? $t`. Günü ${LANG === 'tr' ? low(DAYS[n.d]) : DAYS[n.d]}` : ''}.</p>${ups.length ? $t`<p>Ağırlığı artıracağın hareketler: ${ups.slice(0, 4).map(([id, g]) => `${EX[id].name} (${kg(g.sets[0].w)})`).join(', ')}${ups.length > 4 ? $t` ve ${ups.length - 4} hareket daha` : ''}.</p>` : ''}
         <button class="main" id="lgo" data-log="start,${n.i},${n.d}">Antrenmana başla</button>${ready.length > 1 ? `<div class="opts other">${ready.filter(([, i]) => i !== n.i).map(([x, i]) => $t`<button data-log="start,${i}">${esc(called(x))} yap</button>`).join('')}</div>` : ''}</div>`}
@@ -142,6 +144,7 @@ function initLog({ $, S, esc, num, low, title, work, fb, toast, apply, show, SPE
   }
 
   /* ---------- olaylar ---------- */
+  const settled = () => { if (!$('lback')) return; draw(); $('lgo')?.focus({ preventScroll: true }); }; // bant kapanınca odak boşta kalmasın
   const ACT = {
     start: (i, d) => start(+i, d == null ? undefined : +d), tick: (x, i) => tick(+x, +i), finish,
     plus: x => { L.now.items[+x].sets.push({ w: '', r: '', done: false }); save(); redo(+x); $(`plus-${x}`).focus({ preventScroll: true }); },
@@ -151,10 +154,13 @@ function initLog({ $, S, esc, num, low, title, work, fb, toast, apply, show, SPE
     open: id => { V.open = V.open === id ? null : id; draw(); }, day: id => { V.day = V.day === +id ? null : +id; V.sure = null; draw(); }, all: () => { V.all = true; draw(); },
     edit: id => { const x = L.list.find(o => o.id === +id); if (!x) return; const reps = ex => S.prog.sessions.flatMap(s => s.items).find(i => i.ex === ex)?.reps || S.prog.def.reps || S.reps;
       L.now = { id: x.id, end: x.end, name: x.name, key: x.key, day: x.day, edit: true, items: x.items.map(i => ({ ex: i.ex, reps: reps(i.ex), rest: 0, sets: i.sets.map(s => ({ w: bare(s.w), r: String(s.r), done: true })) })) }; V.done = null; save(); draw(); scrollTo(0, 0); },
-    del: id => { if (V.sure !== +id) { V.sure = +id; return draw(); } V.sure = V.day = null; if (V.done === +id) V.done = null; L.list = L.list.filter(x => x.id !== +id); save(); draw(); toast($t`Antrenman silindi.`, null); },
+    del: id => { if (V.sure !== +id) { V.sure = +id; return draw(); } V.sure = V.day = null; if (V.done === +id) V.done = null; if (+id <= B.backedAt && B.backedCount) B.backedCount--; L.list = L.list.filter(x => x.id !== +id); save(); draw(); toast($t`Antrenman silindi.`, null); },
     front: i => { const x = V.moves[+i]; if (!x) return; const p = clone(S.prog); p.sessions.forEach(s => { const n = s.items.findIndex(o => o.ex === x.ex); const to = frontAt(s.items, x.ex, S.focus); if (n > to) s.items.splice(to, 0, ...s.items.splice(n, 1)); }); apply(p, $t`Uygulandı.`); draw(); },
     tip: i => { const t = V.tips[+i]?.tip; if (t) { apply(t.program, $t`Uygulandı.`); draw(); } },
-    export: () => { const url = URL.createObjectURL(new Blob([JSON.stringify({ v: 2, list: L.list, app: mine() })], { type: 'application/json' })), a = document.createElement('a'); a.href = url; a.download = `optraining-yedek-${new Date().toLocaleDateString('sv')}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); },
+    export: () => { const url = URL.createObjectURL(new Blob([JSON.stringify({ v: 2, list: L.list, app: mine() })], { type: 'application/json' })), a = document.createElement('a'); a.href = url; a.download = `optraining-yedek-${new Date().toLocaleDateString('sv')}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); Object.assign(B, { backedAt: Date.now(), backedCount: L.list.length, snoozeUntil: 0, snoozeCount: 0 }); save(); settled(); },
+    later: () => { Object.assign(B, { snoozeUntil: Date.now() + 14 * DAY_MS, snoozeCount: L.list.length }); save(); settled(); },
+    less: () => { const r = L.now?.rest; if (!r || r.until <= Date.now()) return; r.until = Math.max(Date.now(), r.until - 3e4); save(); beat(); }, // en fazla 0'a iner: sayaç biter, uyarısını verir
+    mute: () => { L.mute = !L.mute; if (L.mute) { audio?.close().catch(() => {}); audio = null; } else sound(); save(); beat(); },
     import: () => $('lfile').click(), unit: u => { L.unit = u; save(); draw(); }, old: () => restore(V.prog), more: () => { if (L.now?.rest) { L.now.rest.until = Math.max(Date.now(), L.now.rest.until) + 3e4; L.now.rest.total = Math.max(L.now.rest.total, (L.now.rest.until - Date.now()) / 1000); L.now.rest.told = false; save(); beat(); } }, pass: () => { stopRest(); save(); },
   };
   document.addEventListener('click', e => { const t = e.target.closest('[data-log]'); if (!t) return; const [a, ...v] = t.dataset.log.split(','); ACT[a]?.(...v); });
@@ -170,7 +176,8 @@ function initLog({ $, S, esc, num, low, title, work, fb, toast, apply, show, SPE
   });
   $('lfile').addEventListener('change', async e => {
     const file = e.target.files[0]; if (!file) return;
-    { try { const data = JSON.parse(await file.text()), p = sane(data.app), got = cleanLog(data.list), have = new Set(L.list.map(x => x.id)), fresh = got.filter(x => !have.has(x.id)); if (!got.length && !p) throw 0; L.list = cleanLog([...L.list, ...fresh]); if (!save()) return;
+    { try { const data = JSON.parse(await file.text()), p = sane(data.app), got = cleanLog(data.list), have = new Set(L.list.map(x => x.id)), fresh = got.filter(x => !have.has(x.id)); if (!got.length && !p) throw 0; const all = got.length && L.list.every(x => got.some(g => g.id === x.id)); L.list = cleanLog([...L.list, ...fresh]); if (all) Object.assign(B, { backedAt: Date.now(), backedCount: L.list.length }); // kayıtların hepsi bu dosyada, yeniden yedek istenmez
+      if (!save()) return;
       if (p && !S.text.trim() && !S.guest) return restore(p); V.prog = p && !S.guest && p.text.trim() !== S.text.trim() ? p : null; draw(); if (!got.length) return; toast(fresh.length ? $t`${fresh.length} antrenman yüklendi.` : $t`Bu yedekteki antrenmanlar zaten kayıtlı.`, null); } catch { toast($t`Bu dosya bir Optraining yedeği değil.`, null); } } e.target.value = '';
   });
   const point = i => { const all = historyOf(L.list, V.open).slice(-40), el = $('trend'); if (!el || !all[i]) return; el.querySelectorAll('i').forEach((x, j) => x.classList.toggle('on', j === i)); $('tread').innerHTML = read(all[i]); };

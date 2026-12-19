@@ -1,5 +1,31 @@
 # Optraining: modelin notları ve kaynakları
 
+## Güncel model (v5.9)
+Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu özet geçerli.
+- **Puan (100):** toparlanabilir hacim 28, frekans 20, haftalık net uyarı 12, tükenişe yakınlık 15, kas kapsamı 10, hareket seçimi 8, tekrar ve dinlenme 7. Puan büyüme tahmini değil, programın bu yaklaşıma uygunluğudur.
+- **Ana ilke:** toparlanma sınırına yaklaş, aşma. Gün aşırı çalışmada sınırlar: göğüs, biceps, triceps 2, kanat 3, ön bacak 3,5 set. Büyük kasta sınırın en az üçte ikisi, küçükte yarısı hedeflenir.
+- **Frekans:** haftada 1 = 0,25, 2 = 0,80, 3 = 0,96, gün aşırı = 1. Daha sık çalışmak puanı düşürür. Ertesi gün çalışan kasın uyarısının %28'i sayılmaz.
+- **Set sayımı:** ana hedefe 1, yardımcı kasa 0,5. Row'lar arka omza 1 yazar ama arka omuz hareketi sayılmaz. Doğrudan hareketi olmayan kas %70 sayılır (ön omuz hariç).
+- **Kaslar:** göğüs iki ayrı kas (orta-alt 0,8, üst 0,6). Kanat tek kas, frontal ve sagittal düzlemin ikisi de çalışmalı. Oblikler, rotator cuff, boyun, bilek ve kalça bükücü gösterilir, puana katılmaz.
+- **Set kalitesi:** 1-2 tekrar kala bitirmek, 4-8 tekrar ve 3 dakika dinlenme tam puan. İzole harekette 2,5 dakika yeter.
+- **Seans:** 15 setten sonra etki yavaşça azalır. 45 / 60 / 75 / 90 dakikaya en çok 10 / 13 / 17 / 20 set yazılır.
+- **Program kurma:** gün dağıtımları denenir, en iyisi set ekleyip çıkararak ve hareket değiştirerek iyileştirilir. Başa baş kalan ikinci dağıtım da iyileştirilir. Haftada en az 3 gün full body A / B olabilir, kollar ve büyük kaslar yer oldukça her antrenmanda çalışır.
+- **Hareketler:** yalnızca bilinen ve çoğu salonda bulunan hareketler kendiliğinden önerilir. Geniş havuzdakiler aranınca çıkar.
+- **Dayanak:** yönler araştırmadan, sayıların çoğu tercih ya da tahmin. Hangisinin ne olduğu aşağıdaki bölümlerde yazıyor.
+
+## v5.9: Sayaç, yedek hatırlatması ve arama düzeltmeleri (19.12.2026)
+- **Dinlenme sayacı:** -30 sn ve ses düğmesi. Süre en fazla 0'a iner, uyarısını verir. Ses tercihi kayıtta `mute` olarak saklanır, sessizde ses hiç açılmaz, titreşim sürer.
+- **Yedek hatırlatması (`backupDue`):** en az 8 kayıt varken, hiç yedek yoksa, son yedekten beri 10 kayıt eklendiyse ya da yeni kayıt varken 30 gün geçtiyse çıkar. "Sonra hatırlat" 14 gün ya da 8 antrenman susturur. Yedeği yeni cihaza yükleyene hemen sorulmaz.
+- **Örnek programlar:** v5.8'de flap yerine pulldown gelince `fb3lo` ve `ulfb`'de biceps 3 sete çıkıp toparlanamıyordu, `fb3lo`, `fbeodlo` ve `ulrlo`'da kanat tek düzlemde kalıyordu. Curl ve fazla triceps seti azaldı, row'a tutuş yazıldı. Düşük hacimli dört örnekte toparlanamayan kas yok.
+- **"Bana program kur"** her zaman gün sorusuyla açılır, günler kişinin şimdiki programından gelir. Sistem yalnızca sistem kartından gelince seçilidir.
+- **Seated pullover** kabloyla da yapıldığı için temel ekipmanda önerilebilir.
+- **Dil:** İngilizce açılan uygulama ikinci açılışta Türkçe oluyordu, çünkü kaydı olan herkes Türkçe sayılıyordu (`dil.js`). Son kullanılan dil artık korunuyor.
+- **Koruma testi:** satır ortasına yazılan açıklamanın arkasındaki kodu yutması iki kez hata çıkardı (biri yayından önce hareket seçme ekranını boş açıyordu). Test artık bunu yakalıyor.
+- **Arama (`worthOf`):** haftada 1 çalışıp geride kalan kas da ceza alıyor (önce yalnızca haftada en az 2 çalışan). A / B'de atlanan kol ya da büyük kasın cezası 4'ten 9'a çıktı, yoksa arama 60 dakikada biceps'i bir günden atıyordu.
+- **Set sınırı cezası:** hafif aşımda 4 kaldı, zaten toparlanamıyor sayılan kasta 2,5 (o kas ayrıca 3 ceza alıyor). Düz 4, yavaş toparlananlarda evde üst göğsü tamamen dışarıda bırakıyordu.
+- **Denenip alınmayanlar:** farka orantılı ceza, normal hızda ortalamayı 1,5 puan düşürdü ve sınırını aşan kası 0'dan 317'ye çıkardı. Dağıtımları `rate` yerine `worthOf` ile kıyaslamak 2 gün 60 dakikayı 73'ten 66'ya indirdi. Başa baş eşiğini 0,5'ten 1,2'ye çıkarmak hiçbir sonucu değiştirmedi.
+- **Sonuç (96 kurulum × 2 toparlanma hızı, v5.8'e göre):** normal hızda salon +0,01, temel -0,09, ev +0,13; yavaşta salon +0,13, temel -0,01, ev +1,00. En kötüsü -1,3, en iyisi +4,5. Salon 3 gün 45 dk 81,6'dan 84,4'e çıktı.
+
 ## v5.8: Az bulunan hareketler kendiliğinden önerilmiyor (19.12.2026)
 - **Karar:** Frontal flap, Sagittal flap ve Pendulum squat çoğu salonda bulunmuyor ya da tanınmıyor. Üçü geniş havuza geçti: aranınca ve değiştirirken çıkar, puanları aynı, ama kurulan programda, örneklerde ve önerilerde yer almaz.
 - **Yerlerine:** kanatta geniş tutuş machine pulldown (frontal) ve dar tutuş chest supported row (sagittal). Bacakta arama leg press ve hack squat gibi hareketlerden seçer. Lat pulldown (8,5) değiştirme listesinde, temel ekipmanda ilk tercih. Pullover'ların "daha iyisi" seated pullover oldu.
@@ -182,7 +208,7 @@ Uygulama kayıtsız ve telefon boyutunda baştan sona gezildi, takılan yerler d
 
 ### Temel güncellemeler
 - **Kategori ağırlıkları (100 puan):** Toparlanabilir hacim `28`, Frekans `20`, Haftalık net uyarı `12` (toplam `60`), Tükenişe yakınlık `15`, Kas kapsamı `10`, Hareket seçimi `8`, Tekrar ve dinlenme `7`. Bilimsel Obez'in öncelik sırasıyla uyumlu: sıklık, şiddet ve iyileşebilir hacim egzersiz seçiminden önce gelir.
-- **Frekans ve üst üste günler:** Pelland 2025'in `1/f` eğrisi ve Yang 2018'in yumuşatılmış üst üste gün yaması (`CLEARS = 0.55`) temizlendi. Frekans eğrisi `1× (0,25) << 2× (0,80) < 3× (0,96) < 3,5× FBEOD (1,00)` şeklinde düzenlendi; üst üste gün overlap kaybı `%28` (`OVERLAP = 0.72`), `CLEARS = 0.25`, `WORN = 0.12` oldu.
+- **Frekans ve üst üste günler:** Pelland 2025'in `1/f` eğrisi ve Yang 2018'in yumuşatılmış üst üste gün yaması (`CLEARS = 0.55`) temizlendi. Frekans eğrisi `1× (0,25) << 2× (0,80) < 3× (0,96) < 3,5× FBEOD (1,00)` şeklinde düzenlendi; üst üste gün overlap kaybı `%28` (`OVERLAP = 0.72`), `CLEARS = 0.25`, `WORN = 0.12` oldu (v5.1'den beri 0,28).
 - **Toparlanma ve düşük hacim:** 1–3 set 48 saatte toparlanır (BO: 3×'te 1–3, 2×'te 3–5 set), 6+ set tükenişe 4–6 gün sürer (Beardsley). Yan omuz hasara dirençli olduğu için `rec: 0.9` eklendi. Pelland kaynaklı `<4 set/hafta` sert kesintisi (`weekSets`) yumuşatıldı, böylece 3×1 / FBEOD 1 set gibi düşük hacimli kaslar haksız ceza almıyor.
 - **Stimulating Reps (RIR):** Yüksek eşikli motor üniteler yalnızca tükenişe son ~5 tekrarda uyarılır. `1–2 RIR` tam puan (en iyi SFR), `0 RIR` yüksek kalsiyum maliyetiyle (`failCost = 1.25`) hafif geride, `5 RIR` neredeyse sıfır uyarı (`0.18`).
 - **4–8 tekrar ve 3 dk dinlenme:** `4–8` tekrar tatlı nokta (4 tekrar `0.96`, 5–8 `1.0`). 8 tekrardan sonra kalsiyum hasarı/CNS maliyeti (`repCost`) kademeli artar; `180 sn` (3 dk) dinlenme tam puan.
@@ -204,7 +230,7 @@ Yardımcı çalışan kaslara yarım set yazılır: 2 set bench, triceps için 1
 Bu araç "optimal training" yaklaşımına göre puan verir. En geniş analiz (Pelland ve ark. 2025, 67 çalışma) haftalık set arttıkça gelişimin de azalan oranda arttığını gösteriyor. Yani düşük puan alan yüksek hacimli bir program da kas yapar; puan, yaklaşıma ne kadar uyduğunu söyler.
 
 ## Haftada 1, 2 ya da 3 kez
-Aynı analizde frekansın büyümeye olumlu etkisi olası (%91), ama küçük ve her yöntemde görünmüyor. En iyi uyan eğriye göre haftada 1'den 2'ye çıkmak, 2'den 3'e çıkmanın 3 katı fark yaratıyor. Schoenfeld'in 2016 analizi de haftada 2'yi 1'den iyi bulmuş, 3'ün 2'den iyi olup olmadığını açık bırakmıştı; 2019'daki daha geniş analizi ise toplam set eşitken anlamlı fark görmedi. Frekans puanını bu eğriye göre verdim: haftada 3 tam puan, 2 için %83, 1 için %30. Aradaki oran veriden, haftada 1'in düzeyi benim tercihim.
+Aynı analizde frekansın büyümeye olumlu etkisi olası (%91), ama küçük ve her yöntemde görünmüyor. En iyi uyan eğriye göre haftada 1'den 2'ye çıkmak, 2'den 3'e çıkmanın 3 katı fark yaratıyor. Schoenfeld'in 2016 analizi de haftada 2'yi 1'den iyi bulmuş, 3'ün 2'den iyi olup olmadığını açık bırakmıştı; 2019'daki daha geniş analizi ise toplam set eşitken anlamlı fark görmedi. Frekans puanını bu eğriye göre verdim: haftada 3 tam puan, 2 için %83, 1 için %30 (v4.0'dan beri 0,96, 0,80 ve 0,25). Aradaki oran veriden, haftada 1'in düzeyi benim tercihim.
 
 ## Her kas ve herkes aynı hızda toparlanmaz
 Aynı zorlukta antrenmandan sonra göğüs, biceps ve triceps en çok güç kaybeden kaslar oldu; arka bacak da ön bacaktan daha çok etkilendi (Chen ve ark. 2011, 2019). Bu yüzden göğüs, biceps ve triceps için toparlanma süresini %20, arka bacak için %10 uzattım, ön bacak ve baldır için %10 kısalttım. Sıralama veriden, yüzdeler benim tahminim. Bilimsel Obez de çoğu kişinin ön bacakta 3 setten toparlanırken göğüs ve triceps'te toparlanamadığını söylüyor. Yan omuz, arka omuz ve üst sırtı da %10 hızlı saydım; bunun için ölçüm bulamadım, Ağırsağlam'ın ve Bilimsel Obez'in görüşüne dayanıyor. Bu çalışmalar antrenman yapmayan kişilerdeydi. Antrenmanlılarda 4 set bench ile 4 set squat arasında ise toparlanma farkı bulunmadı (Belcher ve ark. 2019), o yüzden farkı küçük tuttum.
@@ -254,7 +280,7 @@ Dengeli değiştirmede yardımcı kasa setin yarısı kadar izole set yazılır 
 "Frekansı artır" tek bir programı dayatmaz. Frekans puanına en az 1 puan katan sistemleri listeler, seçimi kişiye bırakır. Seçilen sistem kişinin iyi hareketleriyle doldurulur.
 
 ## İç bacak ve ön omuz (v3.2)
-İç bacak artık puanlanan 14. kas (ağırlığı 0,4). Önceden puana katılmıyordu, bu yüzden eksik kalsa da program "en iyi hâlinde" görünüyordu. Squat ve leg press iç bacağa yarım set yazar.
+İç bacak artık puanlanan kaslardan biri (ağırlığı 0,4). Önceden puana katılmıyordu, bu yüzden eksik kalsa da program "en iyi hâlinde" görünüyordu. Squat ve leg press iç bacağa yarım set yazar.
 
 Program kurulurken önce puana en çok katan setler eklenir, sonra yetersiz kalan kaslar tamamlanır: puana katkısı küçük diye hiçbir kas geride bırakılmaz. Haftada 1 kez çalışan kasta set eklemek yetmediği için ekleme yapılmaz, frekans önerilir. Bu ekleme Push / Pull / Legs ×2'yi haftada 58 setten 64 sete çıkarır.
 
@@ -263,7 +289,7 @@ Programı haftalık set sayısı değil, kasın sonraki antrenmana kadar toparla
 
 Gün aşırı çalışan kasta, normal toparlanmada sınırlar: göğüs, biceps ve triceps 2, kanat 3, ön bacak 3,5 set. v3.3'teki "haftada en az 5 set" kuralının yerini bu aldı. Sınıra yaklaşınca haftalık set arttı: Push / Pull / Legs ×2 ve Upper / Lower ×2 64'ten 76'ya çıktı (PPL'de antrenman başına yaklaşık 13 set).
 
-Set önce programda olmayan ikinci bir harekete yazılır. Kassiano ve ark. 2022 derlemesine göre belli bir hareket çeşitliliği bölgesel büyümeye yardım edebiliyor, gereksiz çeşitlilik ise zarar verebiliyor. Üst sırt hareketi row ise kanada önce pulldown ya da flap yazılır. Row ile pulldown'un kanadı farklı büyüttüğünü ölçen bir çalışma bulamadım, bu bir tercih.
+Set önce programda olmayan ikinci bir harekete yazılır. Kassiano ve ark. 2022 derlemesine göre belli bir hareket çeşitliliği bölgesel büyümeye yardım edebiliyor, gereksiz çeşitlilik ise zarar verebiliyor. Üst sırt hareketi row ise kanada önce pulldown yazılır. Row ile pulldown'un kanadı farklı büyüttüğünü ölçen bir çalışma bulamadım, bu bir tercih.
 
 ## Kanat kaç setten toparlanır? (v3.4)
 Row ya da pulldown sonrası kanadın gücünü 24, 48 ve 72 saatte ölçen bir çalışma bulamadım. Elde dolaylı veri var:
@@ -278,7 +304,7 @@ Yorumum: kanat göğüs (2) ile ön bacak (3,5) arasında. Gün aşırı çalı�
 ## Aynı kası her gün çalıştırmak (v3.4)
 Her gün full body 90 puan alıyordu, kasların yarısı toparlanamadığı hâlde. Üç şey düzeltildi:
 - Tek setin toparlanması 0,8 günden 1,1 güne çıktı. Tek set için ölçüm yok. 6 set bench'ten sonra (Refalo ve ark. 2023) 24 saatte küçük bir düşüş kalıyor, 48 saatte kalmıyor. McLester ve ark. 2003'te 3 setten sonra da 24 saatte düşüş vardı.
-- Ertesi gün yapılan antrenmanın uyarısının %30'u sayılmaz. Beardsley kaybı kabaca %20-40 olarak tahmin ediyor: kas hâlâ önceki antrenmana yanıt veriyor. Kendisi de her gün çalışma için veri olmadığını söylüyor.
+- Ertesi gün yapılan antrenmanın uyarısının %30'u sayılmaz (şimdi %28). Beardsley kaybı kabaca %20-40 olarak tahmin ediyor: kas hâlâ önceki antrenmana yanıt veriyor. Kendisi de her gün çalışma için veri olmadığını söylüyor.
 - Toparlanmadan yapılan antrenman frekans puanı kazandırmaz. Gereken toplam dinlenme haftaya sığmıyorsa yorgunluk birikir, kayıp büyür.
 
 Karşı görüş: aynı haftalık setle haftada 6 ile 3 gün arasında fark bulunmadı (Saric ve ark. 2019, Colquhoun ve ark. 2018). Yani sık çalışmak kası geliştirir, yalnızca gün aşırıdan daha iyi olduğunu gösteren veri yok. Haftada 7 günü ölçen çalışma bulamadım.
@@ -306,15 +332,15 @@ Row adlarında tutuş yazıyor. Dar tutuş ve dirsek gövdeye yakın: kanat. Gen
 ## Her programda mantıklı sonuç (v3.7)
 48 farklı program puanlandı, iki ayrı model (Gemini Neon ve Claude Sonnet) sonuçları eleştirdi, haklı eleştiriler işlendi.
 
-- Hacim 30, net uyarı 10 puan oldu (önce 25 ve 15). Net uyarı frekansla örtüşüyor, aynı eksik iki kez ceza alıyordu.
+- (v4.0'da değişti: hacim 28, net uyarı 12) Hacim 30, net uyarı 10 puan oldu (önce 25 ve 15). Net uyarı frekansla örtüşüyor, aynı eksik iki kez ceza alıyordu.
 - Setin etkisi tekrar, dinlenme, tükenişe yakınlık ve harekete bağlı. 5-30 tekrar benzer, 3 tekrarın altı zayıf sayılır. 60 saniye ve altında dinlenme sonraki setlerin etkisini düşürür, ilk seti düşürmez. Kısa dinlenmeyle yapılan ek set, o seti hiç yapmamaktan kötü sayılmaz. Yön araştırmadan, eğrilerin dikliği tercih.
 - Robinson ve ark. 2024'teki tükenişe yakınlık eğimini tam olarak bulamadım. 5 tekrar kala bırakılan setin yarısı kadar sayılması tercih.
-- Toplamı 26 seti geçen antrenmanda etki azalır. Geç yapılan hareketin zayıfladığı biliniyor, 26 sayısı ve eğri tercih.
+- (v4.2'de değişti: eşik 15 set) Toplamı 26 seti geçen antrenmanda etki azalır. Geç yapılan hareketin zayıfladığı biliniyor, 26 sayısı ve eğri tercih.
 - Sınır her antrenmanın kendinden sonraki arasına göre hesaplanır.
 - Sınır aşılınca puan daha hızlı düşer ama antrenmanın etkisi en az dörtte bir sayılır. Yüksek hacmin az hacimden kötü büyüttüğünü gösteren çalışma yok. Puan büyüme tahmini değil, programın bu yaklaşıma uygunluğudur.
 - Haftada 1 çalışan kas hacimden en çok %60 puan alır. Tercih.
 - "İyi" kas: haftada en az 2 kez ve sınırının yaklaşık yarısı kadar set. "Sınırını aşan" yalnızca toparlanma iyi olmasını engelliyorsa yazılır.
-- Üst üste günler: ertesi gün yapılan antrenmanın uyarısının artık %20'si sayılmıyor (önce %30). İki küçük çalışmada üst üste 3 gün ile arası açık 3 gün benzer sonuç verdi. 48 saat aralık hâlâ en iyi sayılıyor, bu bir tercih.
+- Üst üste günler: ertesi gün yapılan antrenmanın uyarısının artık %20'si sayılmıyor (önce %30, v4.0'dan beri %28). İki küçük çalışmada üst üste 3 gün ile arası açık 3 gün benzer sonuç verdi. 48 saat aralık hâlâ en iyi sayılıyor, bu bir tercih.
 - Haftalık set çok azsa sıklık açığı kapatmaz: haftada 3 set, 4-6 setten az büyütür. Eğri tercih.
 - Doğrudan hareketi olmayan, yalnızca başka harekette yardımcı çalışan kas daha az sayılır (ön omuz hariç, preslerde ana yükü o alıyor).
 - Tükenişin ötesi (drop set, negatif, zorlama tekrar) önerilmez. Drop setin büyümede normal setten üstün olduğu gösterilmedi; burada daha çok yorduğu varsayılıp puan düşürülüyor. Düşüşün büyüklüğü tercih.
@@ -333,6 +359,6 @@ Row adlarında tutuş yazıyor. Dar tutuş ve dirsek gövdeye yakın: kanat. Gen
 - [Sødal ve ark. 2023, drop set](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10390395/)
 
 ## Üst üste günler ve öneri listesi (v3.8)
-- Üst üste günlerin yorgunluğu hafta bitmeden atılıyorsa kaybın %55'i sayılır. Üst üste 3 gün çalışıp 4 gün dinlenmek artık her gün çalışmaktan iyi puan alıyor (önce 65'e 70, şimdi 73'e 70). Dayanak v3.7'deki iki küçük çalışma, %55 sayısı tercih. Aralıklı günler hâlâ belirgin şekilde önde (95), bu da 48 saat ilkesinden gelen bir tercih.
+- Üst üste günlerin yorgunluğu hafta bitmeden atılıyorsa kaybın %55'i sayılır (v4.0'dan beri %25'i). Üst üste 3 gün çalışıp 4 gün dinlenmek artık her gün çalışmaktan iyi puan alıyor (önce 65'e 70, şimdi 73'e 70). Dayanak v3.7'deki iki küçük çalışma, %55 sayısı tercih. Aralıklı günler hâlâ belirgin şekilde önde (95), bu da 48 saat ilkesinden gelen bir tercih.
 - "Frekansı artır" listesi sıklığı yalnızca programda zaten çalışan kaslarda kıyaslıyor. Önceden eksik bir kas ortalamayı düşürdüğü için haftada 2 çalışana Arnold split önerilebiliyordu.
 - Tek kas bile toparlanamıyorsa "Optimal" yazılmaz, puan 92 üstü olsa da "Optimale yakın" yazılır.

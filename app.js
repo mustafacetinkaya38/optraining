@@ -11,7 +11,7 @@ const dayShort = (i, L) => L === 7 ? SHORT[i] : `${i + 1}`;
 const STATE = { over: $t`Sınırını aşan`, low: $t`Yetersiz`, none: $t`Hiç çalışmıyor`, good: $t`İyi durumda`, kept: $t`Korumada`, aux: $t`Puana katılmayanlar` };
 const PLANE = { frontal: $t`Kanat (frontal)`, sagittal: $t`Kanat (sagittal)` }; // haritada iki düzlemi gösteren iki parça, listede ve puanda tek Kanat
 const KEY = 'optraining';
-const VERSION = '5.8'; // her yayında artır
+const VERSION = '5.9'; // her yayında artır
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -422,7 +422,7 @@ const go = v => { D.trail.push(D.view); D.view = v; dialog(); $('dlg').querySele
 
 function openDialog(i, view = 'list', k, sys, item, program) {
   if (D) return; // kapanmakta olan pencere bitmeden yenisi açılmasın
-  D = { p: work(), i, view, q: '', sys, trail: [], sets: S.sets, before: { ...snap(), ans: clone(S.ans), focus: [...S.focus], keep: [...S.keep] }, score: S.res.total, had: S.res.sets > 0, dirty: false, a: { ...clone(S.ans), gear: place(), focus: [...S.focus], keep: [...S.keep] } }; if (view === 'own') openOwn(D.p); if (view === 'ask' && D.had) D.a.sys = systemOf(S.prog)?.id || ''; D.k = k || (ses() ? order(ses())[0] : 'chest');
+  D = { p: work(), i, view, q: '', sys, trail: [], sets: S.sets, before: { ...snap(), ans: clone(S.ans), focus: [...S.focus], keep: [...S.keep] }, score: S.res.total, had: S.res.sets > 0, dirty: false, a: { ...clone(S.ans), gear: place(), focus: [...S.focus], keep: [...S.keep] } }; if (view === 'own') openOwn(D.p); if (view === 'ask') { D.a.sys = ''; const on = [...new Set(S.prog.sessions.flatMap(s => s.days))].sort((x, y) => x - y); if (D.had && !S.demo && S.prog.cycle === 7 && on.length) Object.assign(D.a, { days: on, eod: false }); } D.k = k || (ses() ? order(ses())[0] : 'chest'); // sistem kilitli gelmez, gün sorusu kişinin şimdiki günleriyle açılır
   if (program) { D.p = clone(program); D.preview = D.built = true; touch(); }
   if (view === 'swap') D.w = { from: 'page', si: i, i: item, ex: ses().items[item].ex, all: false, y: 0 };
   dialog(); $('dlg').showModal(); document.documentElement.classList.add('modal');

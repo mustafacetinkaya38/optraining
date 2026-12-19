@@ -103,6 +103,11 @@ function stuckMoves(list, program, focus = []) {
     all.forEach(it => { const late = lateIn(s.items, it.ex, focus); if (bad.has(it.ex) || out.some(x => x.ex === it.ex) || !fine(it.ex) || !late && moved(it.ex)) return; const p = progressOf(list, it.ex); if (p.status === 'stall' || p.status === 'down') out.push({ ex: it.ex, si, i: s.items.indexOf(it), down: p.status === 'down', late }); }); });
   return out;
 }
+/* Yedek hatırlatması: en az 8 kayıt varken, hiç yedek yoksa ya da son yedekten beri yeni kayıt olup 30 gün geçtiyse veya 10 kayıt eklendiyse. Ertelenince 14 gün ya da 8 kayıt susar */
+function backupDue(count, { backedAt = 0, backedCount = 0, snoozeUntil = 0, snoozeCount = 0 } = {}, now = Date.now()) {
+  if (count < 8 || (now < snoozeUntil && count < snoozeCount + 8)) return false;
+  const fresh = count - backedCount; return !backedAt || fresh >= 10 || (fresh > 0 && now - backedAt >= 30 * DAY_MS);
+}
 /* Yedekten gelen ya da saklanan veri: yalnızca tanınan hareketler ve makul sayılar kalır */
 function cleanLog(raw) {
   const n = (x, max) => typeof x === 'number' && isFinite(x) && x >= 0 && x <= max, seen = new Set();
@@ -114,4 +119,4 @@ function cleanLog(raw) {
 /* "82,5" ve "82.5" aynı. Okunamayan ya da boş değer null */
 const readNum = t => { const s = String(t ?? '').trim().replace(',', '.'); return /^\d+(\.\d+)?$/.test(s) ? +s : null; };
 
-if (typeof module !== 'undefined') module.exports = { oneRM, historyOf, progressOf, goalOf, nextUp, summaryOf, stuckMuscles, stuckMoves, frontAt, recoveryOf, cleanLog, HELP, readNum, stepOf };
+if (typeof module !== 'undefined') module.exports = { oneRM, historyOf, progressOf, goalOf, nextUp, summaryOf, stuckMuscles, stuckMoves, frontAt, recoveryOf, backupDue, cleanLog, HELP, readNum, stepOf };

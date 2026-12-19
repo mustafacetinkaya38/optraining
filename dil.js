@@ -10,7 +10,7 @@ const LANG = (() => {
   try {
     if (LANGS[asked]) localStorage.setItem('optraining-lang', asked);
     const kept = localStorage.getItem('optraining-lang'); if (LANGS[kept]) return kept;
-    if (localStorage.getItem('optraining')) return 'tr'; // dil seçeneğinden önce de kullanıyordu
+    const old = localStorage.getItem('optraining'); if (old) { const { lang } = JSON.parse(old) || {}; return LANGS[lang] ? lang : 'tr'; } // daha önce hangi dilde açıldıysa o; dil seçeneğinden önceki kayıtta dil yazmaz, Türkçeydi
   } catch {}
   return LANGS[asked] ? asked : /^tr\b/i.test(navigator.language || '') ? 'tr' : 'en';
 })();
