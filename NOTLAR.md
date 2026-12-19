@@ -1,5 +1,14 @@
 # Optraining: modelin notları ve kaynakları
 
+## v5.7.1: İkinci görüşün ilk kullanım düzeltmeleri (19.12.2026)
+- **"Nasıl yapılır?" aramaları:** "Frontal flap" alın flebi ameliyatı videoları getiriyordu, "Dirsek destekli curl" düz curl. Uygulamanın Türkçe adları artık İngilizce aranıyor, flap'ler ve pendulum squat için özel arama var (`FIND`). En sık önerilen 33 hareketin sonuçlarına bakıldı, kalan hareketlere bakılmadı.
+- **İlk kayıtta yazılmayan tekrar** sessizce 5 diye kaydoluyordu. Artık sorulur. Önceki kaydı olan harekette boş bırakmak eskisi gibi geçen seferkini yazar.
+- **"1-2 tekrar kala bitir"** 8 tekrara 1-2 kala diye okunabiliyordu, "1-2 tekrar daha yapabilecekken bırak" oldu. İlk antrenmanda ısınma ve kilo bulma kutusu çıkıyor.
+- **Antrenmandaki "Değiştir"** yapıştırılmış ev programında da salon makineleri gösteriyordu, artık `place()` kullanıyor.
+- **"Bana program kur"** önce gün, süre ve yeri soruyor, sistem sonra. Sistemi önceden belliyse yine en üstte.
+- **Hacim açıklamasında** 1,8 gibi sayıların ortalama olduğu yazıyor.
+- **Açık karar:** varsayılan programdan pendulum squat ve flap'ler çıkarılsın mı. Denendi: 9 salon kurulumunun 8'inde puan farkı en çok 1,3, haftada 2 gün 60 dk'da 73,1 > 67,1.
+
 ## v5.7: Uygulamayı ilk kez açan biri (19.12.2026)
 Uygulama kayıtsız ve telefon boyutunda baştan sona gezildi, takılan yerler düzeltildi. Puanlama kuralları değişmedi.
 - **Donma:** program kurma ve öneriler ana sayfada hesaplanıyordu. İşlemci 4 kat yavaşlatılınca "Programı kur" 14, Puan sekmesi 12, örnek program 6 saniye hiçbir şey göstermeden donuyordu. Hesap arka plan işçisine (`hesap.js`, `far`) taşındı: pencere ne yaptığını yazıyor, vazgeçilebiliyor, puan hemen görünüyor, öneriler arkadan geliyor. Hesabın kendisi kısalmadı, gerçek telefonda 10 saniyeyi bulabilir. İşçi açılamazsa hesap eskisi gibi sayfada yapılır. Aynı programı yeniden puanlamayı önleyen hafıza denendi, çağrıların yalnızca %6-13'ü tekrar olduğu için eklenmedi.

@@ -1,5 +1,5 @@
 /* Antrenman sekmesi: sıradaki antrenman, canlı kayıt, dinlenme sayacı, gelişim ve geçmiş. Mantık log.js'te */
-function initLog({ $, S, esc, num, low, title, work, fb, toast, apply, show, SPEED, howTo }) {
+function initLog({ $, S, esc, num, low, title, work, fb, toast, apply, show, SPEED, howTo, place }) {
   const KEY = 'optraining-log'; let raw = {}; try { raw = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
   const okNow = n => n && n.id > 0 && Array.isArray(n.items) && n.items.every(i => EX[i.ex] && Array.isArray(i.sets) && Array.isArray(i.reps)) ? n : null;
   const L = { list: cleanLog(raw.list), now: okNow(raw.now), unit: ['kg', 'lb'].includes(raw.unit) ? raw.unit : /^en-US$/i.test(navigator.language) && LANG === 'en' ? 'lb' : 'kg' }, V = { open: null, day: null, all: false, done: null, change: null, sure: null };
@@ -26,14 +26,14 @@ function initLog({ $, S, esc, num, low, title, work, fb, toast, apply, show, SPE
     const s = it.sets[i], h = hint(it, g, i);
     return $t`<div class="lset ${s.done ? 'done' : ''}" id="set-${x}-${i}"><span>${i + 1}</span>
       <input id="w-${x}-${i}" data-v="${x},${i},w" inputmode="decimal" autocomplete="off" maxlength="6" value="${esc(s.w)}" placeholder="${h.w == null ? (free(it.ex) ? '0' : L.unit) : bare(h.w)}" aria-label="${i + 1}. set, kilo">
-      <input id="r-${x}-${i}" data-v="${x},${i},r" inputmode="numeric" autocomplete="off" maxlength="3" value="${esc(s.r)}" placeholder="${h.r}" aria-label="${i + 1}. set, tekrar">
+      <input id="r-${x}-${i}" data-v="${x},${i},r" inputmode="numeric" autocomplete="off" maxlength="3" value="${esc(s.r)}" placeholder="${g.last ? h.r : fmtReps(it.reps)}" aria-label="${i + 1}. set, tekrar">
       <button id="t-${x}-${i}" data-log="tick,${x},${i}" aria-pressed="${s.done}" aria-label="${i + 1}. set ${s.done ? $t`yapıldı, geri al` : $t`yapıldı`}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500 10 17.500 19.500 7"/></svg></button></div>`;
   }
   function lift(it, x) {
-    const g = goal(it), reps = fmtReps(it.reps), same = k => aimsAt(EX[it.ex], k), only = EX[it.ex].neutral && EX[it.ex].side, near = EXERCISES.filter(e => e.id !== it.ex && canDo(e.id, S.ans.gear) && (only ? Object.keys(only).some(k => e.side?.[k] === 1) : !e.neutral && Object.keys(e.mus).some(k => aimsAt(e, k) && same(k)))).sort((a, b) => b.fit - a.fit);
+    const g = goal(it), reps = fmtReps(it.reps), same = k => aimsAt(EX[it.ex], k), only = EX[it.ex].neutral && EX[it.ex].side, near = EXERCISES.filter(e => e.id !== it.ex && canDo(e.id, place()) && (only ? Object.keys(only).some(k => e.side?.[k] === 1) : !e.neutral && Object.keys(e.mus).some(k => aimsAt(e, k) && same(k)))).sort((a, b) => b.fit - a.fit);
     return $t`<article class="lift" id="lift-${x}"><header><h2>${EX[it.ex].name}</h2><button class="quiet" id="ch-${x}" data-log="change,${x}" aria-expanded="${V.change === x}">Değiştir</button></header>
       ${V.change === x ? $t`<div class="opts swapx"><select data-change="${x}" aria-label="Yerine yapacağın hareket"><option value="">Yerine ne yapacaksın?</option>${near.map(e => `<option value="${e.id}">${e.name}</option>`).join('')}</select><button data-log="skip,${x}">Bu antrenmanda yapma</button></div>` : ''}
-      <p class="aim">${g.last ? $t`Geçen sefer ${setsText(g.last.sets)}. ${g.up ? $t`<b>Bugün ${HELP.includes(it.ex) ? $t`desteği ${kg(g.sets[0].w)}'a indir` : $t`${kg(g.sets[0].w)} dene`}</b>, hedef ${reps} tekrar.` : $t`Hedef ${reps} tekrar.${!x && g.last.sets[0].w ? $t` Bütün setlerin ${it.reps[1]} tekrara ulaşınca ${HELP.includes(it.ex) ? $t`desteği azalt` : $t`ağırlığı artır`}.` : ''}`}` : $t`İlk kayıt. Hedef ${reps} tekrar, 1-2 tekrar kala bitir.${!x && !L.list.length ? $t` Kaç kilo kaldıracağını bilmiyorsan hafif başla, ${it.reps[1]} tekrardan fazlası çıkıyorsa ağırlığı artır.` : ''}`}</p>
+      <p class="aim">${g.last ? $t`Geçen sefer ${setsText(g.last.sets)}. ${g.up ? $t`<b>Bugün ${HELP.includes(it.ex) ? $t`desteği ${kg(g.sets[0].w)}'a indir` : $t`${kg(g.sets[0].w)} dene`}</b>, hedef ${reps} tekrar.` : $t`Hedef ${reps} tekrar.${!x && g.last.sets[0].w ? $t` Bütün setlerin ${it.reps[1]} tekrara ulaşınca ${HELP.includes(it.ex) ? $t`desteği azalt` : $t`ağırlığı artır`}.` : ''}`}` : $t`İlk kayıt. Hedef ${reps} tekrar. Formun bozulmadan 1-2 tekrar daha yapabilecekken bırak.`}</p>
       <div class="lset cap" aria-hidden="true"><span>Set</span><span>${HELP.includes(it.ex) ? $t`${L.unit} destek` : L.unit}</span><span>Tekrar</span><span></span></div>
       ${it.sets.map((_, i) => setRow(it, g, x, i)).join('')}
       <div class="more"><button class="quiet" id="plus-${x}" data-log="plus,${x}">Set ekle</button>${howTo(EX[it.ex])}${it.sets.length > 1 ? $t`<button class="quiet" id="minus-${x}" data-log="minus,${x}">Son seti çıkar</button>` : ''}</div></article>`;
@@ -44,6 +44,7 @@ function initLog({ $, S, esc, num, low, title, work, fb, toast, apply, show, SPE
   function live() {
     const n = L.now;
     return $t`<div class="lhead"><div><h1>${esc(n.name)}</h1><p><b id="lcount">${count()}</b> set <span id="ltime">${n.edit ? date(n.id) : since()}</span></p></div><div id="lbar">${bar()}</div></div>
+      ${L.list.length || n.edit ? '' : $t`<div class="say firstlog"><p><b>Önce ısın.</b> Hafif kiloyla 1-2 set yap, bunları buraya yazma.</p><p><b>Kilonu bilmiyorsan</b> hafif başla. Hedef tekrarı rahat geçersen o seti ısınma say, kiloyu artırıp yeniden dene.</p></div>`}
       ${n.items.map(lift).join('')}
       <select id="lmore" aria-label="Harekete ekle"><option value="">Başka hareket ekle</option>${[...EXERCISES].filter(e => (!e.neutral || e.side) && !n.items.some(i => i.ex === e.id)).sort((a, b) => a.name.localeCompare(b.name)).map(e => `<option value="${e.id}">${e.name}</option>`).join('')}</select>
       <div class="ends"><button class="main" id="lend" data-log="finish">${n.edit ? $t`Değişikliği kaydet` : $t`Antrenmanı bitir`}</button><button class="quiet" id="ldrop" data-log="drop">${V.sure === 'drop' ? $t`Emin misin? Dokun, silinsin` : n.edit ? $t`Vazgeç` : $t`Kaydetmeden çık`}</button></div>`;
@@ -51,7 +52,7 @@ function initLog({ $, S, esc, num, low, title, work, fb, toast, apply, show, SPE
   function tick(x, i) {
     const it = L.now.items[x], s = it.sets[i], el = k => $(`${k}-${x}-${i}`);
     if (s.done) { s.done = false; save(); return redo(x); }
-    const h = hint(it, goal(it), i), w = s.w === '' ? h.w ?? (free(it.ex) ? 0 : null) : heavy(s.w), r = s.r === '' ? h.r : readNum(s.r);
+    const g = goal(it), h = hint(it, g, i), w = s.w === '' ? h.w ?? (free(it.ex) ? 0 : null) : heavy(s.w), r = s.r === '' ? (g.last ? h.r : null) : readNum(s.r); // ilk kayıtta yazılmayan tekrar uydurulmaz
     const bad = w == null || w > 1000 ? ['w', $t`Kiloyu yaz. Ağırlıksız yaptıysan 0 yaz.`] : !r || r > 200 || r % 1 ? ['r', $t`Kaç tekrar yaptığını yaz.`] : null;
     if (bad) { el(bad[0]).setAttribute('aria-invalid', 'true'); el(bad[0]).focus(); return toast(bad[1], null); }
     Object.assign(s, { w: bare(w), r: String(r), done: true }); L.now.at = Date.now();
