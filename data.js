@@ -304,7 +304,7 @@ slcalf|Single leg calf raise|calves:1|8|1|tek ayak calf raise,tek bacak calf rai
 }).filter(Boolean);
 const EX = Object.fromEntries(EXERCISES.map(e => [e.id, e]));
 /* Evde (dambıl ve sehpa) makinede yapılamayan hareketin puanı: göğüs destekli row orada dambılla yapılır, öbür dambıllı row ile aynı puanı alır */
-EX.csrow.homeFit = EX.incdbrow.fit;
+EX.csrow.homeFit = EX.incdbrow.fit; EX.ohext.homeFit = EX.dbohext.fit; // overhead extension de evde kabloyla değil dambılla yapılır
 const fitOf = (e, gear) => gear === 'home' && e.homeFit || e.fit;
 /* Çok eklemli hareketler: daha çok kas ve nefes yükü, setler arası daha uzun dinlenme ister. Kalanlar izole sayılır */
 const BIG = new Set(('mpress incmpress smithinc smithbench bench incbench dbbench incdb decbench mdecpress dips pushup cablepress larsen sqpress wpushup dpushup pulldown cgpulldown sapulldown mpulldown highrow pullup apullup chinup csrow csrown sarow cablerow cablewrow tbar bbrow tbarn meadows bbrown dbrow invrow ' +

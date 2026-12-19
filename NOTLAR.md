@@ -1,6 +1,6 @@
 # Optraining: modelin notları ve kaynakları
 
-## Güncel model (v5.11)
+## Güncel model (v5.12)
 Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu özet geçerli.
 - **Puan (100):** toparlanabilir hacim 28, frekans 20, haftalık net uyarı 12, tükenişe yakınlık 15, kas kapsamı 10, hareket seçimi 8, tekrar ve dinlenme 7. Puan büyüme tahmini değil, programın bu yaklaşıma uygunluğudur.
 - **Ana ilke:** toparlanma sınırına yaklaş, aşma. Gün aşırı çalışmada sınırlar: göğüs, biceps, triceps 2, kanat 3, ön bacak 3,5 set. Büyük kasta sınırın en az üçte ikisi, küçükte yarısı hedeflenir.
@@ -12,6 +12,18 @@ Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu öz
 - **Program kurma:** gün dağıtımları denenir, en iyisi set ekleyip çıkararak ve hareket değiştirerek iyileştirilir. Başa baş kalan ikinci dağıtım da iyileştirilir. Haftada en az 3 gün full body A / B olabilir, kollar ve büyük kaslar yer oldukça her antrenmanda çalışır.
 - **Hareketler:** yalnızca bilinen ve çoğu salonda bulunan hareketler kendiliğinden önerilir. Geniş havuzdakiler aranınca çıkar. Evde geniş tutuş chest supported row 9,5 yerine 8 puan alır, çünkü makineyle değil dambılla yapılır.
 - **Dayanak:** yönler araştırmadan, sayıların çoğu tercih ya da tahmin. Hangisinin ne olduğu aşağıdaki bölümlerde yazıyor.
+
+## v5.12: İkinci görüşün v5.11'de bulduğu hatalar (19.12.2026)
+- **Her gün antrenman:** "Döngü: 1 gün" artık haftanın yedi günü olarak okunur. Önce üst üste gün kesintisi uygulanmıyordu, aynı program "Her gün" yazılınca 30, döngüyle yazılınca 37 alıyordu.
+- **Okuma:** "45 hip extension" ve "45 leg press" 45 tekrar değil, sehpanın açısıdır. "Her gün: 45° hip extension" günlerini kaybetmez. "2x6-8, 1x10-12" 6-12 tekrar okunur (önce 6-10). Günlükte "x2 5x12" 2 settir (önce 5). Boşluklu "60 x 8" 1 settir (önce 8 set okunuyordu, bunu ikinci görüş değil doğrulama buldu).
+- **Süre:** süre sorulmadıysa 75 dakika varsayılır, bir günü 17 seti aşan programda 90 (`timeOf`). Uygulama hep 75 gönderdiği için uzun programlar kısaltılıyordu. Önizlemedeki süre cümlesi sınır aşılınca da çıkar.
+- **Günlerini kur:** aynı güne yazılan iki antrenman ("Üst + Alt") ve adı aynı ya da hiç olmayan iki ayrı antrenman korunur. Önce biri sessizce siliniyordu.
+- **Çalışma yeri:** paylaşım bağlantısı yeri taşır (`g`), açan kişinin ayarı paylaşılan programa karışmaz. Yedek, yeri ve süreyi de saklar. Paylaşılan programa bakarken alınan yedek, kişinin kendi programını içerir.
+- **Evde overhead extension:** `ohext` kablo hareketi, evde önerilmez. Yerine dumbbell overhead extension gelir. Evde yazan kişi dambılla yapıyordur, 8,5 yerine 7,5 alır (`homeFit`). 96 kurulum × 2 hızda salon ve temel ekipman birebir aynı, ev ortalama -0,05, en kötüsü -0,09.
+- **Küçükler:** "Zayıf hareketleri değiştir" kartı Puan sekmesindeki uyarıyla aynı hareketleri sayar (`weakOf`). Plank ve kardiyo, toplu tekrar ayarını kilitlemez. Bölüm puanlarının yuvarlanması düzeldi (`shares`).
+- **Doğru çıkmayan bulgu:** `/en/` adresinden paylaşınca bağlantının bozulduğu söylendi. `/en/` yalnızca önizleme sayfası, uygulamayı hemen üst klasörde açar. Paylaşım oradan yapılamaz.
+- **Uygulanmayan öneri:** süre cümlesinin sınırın 1 set altında da çıkması. 13 setlik sürede 12 sette duran program süreden değil, set artık katmadığı için durur.
+- **Ölçüldü, karar bekliyor:** deadlift'in ön bacak payını 0'dan 0,5'e çıkarmak. Kurulan programların hiçbiri değişmiyor, çünkü deadlift kendiliğinden önerilmiyor. Elle yazılmış 9 programda normal hızda -2,5 ile +4,2 puan arası.
 
 ## v5.11: Kas payları kaynaklarla incelendi (19.12.2026)
 - **Payların büyüklüğü yine tasarım tahmini.** Aşağıdaki çalışmalar hangi kasın çalıştığını gösteriyor. Çoğu EMG ya da model kuvveti ölçüyor, büyümeyi değil. Bazılarının yalnızca özeti okundu.

@@ -92,7 +92,7 @@ function parseSets(raw) {
 
   if (o.sets) { /* süreli set */ }
   else if ((m = s.match(/(?<![\d.,])\d+\s*x\s*\d+(?:\s*-\s*\d+)?(?:\s*[,+\/]\s*\d+\s*x\s*\d+(?:\s*-\s*\d+)?)+/))) { // "3x5, 1x8"
-    s = s.replace(m[0], ' '); const all = [...m[0].matchAll(/(\d+)\s*x\s*(\d+)(?:\s*-\s*(\d+))?/g)].map(x => [+x[1], +x[2], +(x[3] || x[2])]); o.sets = all.reduce((a, x) => a + x[0], 0); o.reps = [Math.min(...all.map(x => x[1])), Math.max(...all.map(x => x[1]))];
+    s = s.replace(m[0], ' '); const all = [...m[0].matchAll(/(\d+)\s*x\s*(\d+)(?:\s*-\s*(\d+))?/g)].map(x => [+x[1], +x[2], +(x[3] || x[2])]); o.sets = all.reduce((a, x) => a + x[0], 0); o.reps = [Math.min(...all.map(x => x[1])), Math.max(...all.map(x => x[2]))];
   } else if ((m = cut(/(\d+)\s*(?:set|sets|seri)\b\s*[:x]?\s*(\d+(?:\s*[,\/-]\s*\d+){2,})(?![\d.,])/))) { const r = m[2].match(/\d+/g).map(Number); o.sets = +m[1]; o.reps = [Math.min(...r), Math.max(...r)]; }
   else if (!/\d\s*x\s*\d|\bset/.test(s) && (m = cut(/(?<![\d.,])\d+(?:\s*[,\/-]\s*\d+){2,}(?![\d.,])/))) { const r = m[0].match(/\d+/g).map(Number); o.sets = r.length; o.reps = [Math.min(...r), Math.max(...r)]; } // "12/10/8"
   else if ((m = cut(/(\d+)\s*x\s*(\d+)((?:\s*[,\/]\s*\d+)+)/))) {
@@ -125,13 +125,13 @@ function fromLog(text) {
   const pairs = lines.map(l => [...norm(l).matchAll(LOG_PAIR)]), first = pairs.filter(p => p.length).map(p => p[0]);
   const loads = first.filter(p => load(p)).length;
   if (!loads || first.filter(p => +p[1] <= 6 && !load(p)).length > loads) return null;
-  const XN = /(?:^|\s)x\s*(\d)(?=\s|$)/, marks = lines.some(l => XN.test(norm(l))); // "x2" kullanan biri yazmadığında 1 seti kastediyordur
+  const XN = /(?:^|\s)x\s*(\d)(?=\s|$)/, bare = n => n.replace(LOG_PAIR, m => ' '.repeat(m.length)), marks = lines.some(l => XN.test(bare(norm(l)))); // "x2" kullanan biri yazmadığında 1 seti kastediyordur
   const run = (n, ps) => { let c = ps.length ? 1 : 0; while (c < ps.length && /^[\s,;/]*$/.test(n.slice(ps[c - 1].index + ps[c - 1][0].length, ps[c].index))) c++; return c; }; // "60x10 70x8 80x6" = 3 set
   const out = []; let last = null, assumed = 0, combo = false;
   lines.forEach((line, i) => {
     const n = norm(line), t = toks(line), day = t[0] in DAY_WORDS || /^(?:gun|day)\s*\d|^\d+\s*\.?\s*gun\b|\beod\b|gun asiri|gunde bir|^dongu|^cycle/.test(n);
     if (!line || day || /^(isinma|warm ?up|soguma)/.test(n)) { out.push(line); if (day) last = null; return; }
-    const light = pairs[i].filter(p => !load(p)), std = light.length === 1 && +light[0][1] <= 6 ? light[0] : null, sets = n.match(XN) || n.match(/\b(\d)\s*set\b/), listed = marks ? 1 : Math.max(1, run(n, pairs[i]));
+    const light = pairs[i].filter(p => !load(p)), std = light.length === 1 && +light[0][1] <= 6 ? light[0] : null, sets = bare(n).match(XN) || bare(n).match(/\b(\d)\s*set\b/), listed = marks ? 1 : Math.max(1, run(n, pairs[i]));
     const reps = pairs[i].map(p => +p[2]), said = n.match(/\d(?:kg|kilo)?\s*(?:y?l[ae]|ile)\s+(\d{1,2})(?![\d.,]|\s*x)/); // "66yla 11"
     if (said) reps.push(+said[1]);
     const at = n.search(/(?:^|\s)x\s*\d(?=\s|$)|\d/), head = (at < 0 ? line : line.slice(0, at)).trim(), rir = parseSets(line).rir;
@@ -144,7 +144,7 @@ function fromLog(text) {
     if (heading || (!id && !reps.length && !sets)) { out.push(line); return; } // gün başlığı, ayar ya da serbest not
     if (parts.length > 1 && id && matchExercise(parts[1])) combo = true;
     if (!std && !sets && listed === 1) assumed++;
-    last = { name: id ? parts[0] : head, sets: std ? +std[1].replace(',', '.') : sets ? +sets[1] : listed, reps, rir }; out.push(last);
+    last = { name: id ? parts[0] : head, sets: sets ? +sets[1] : std ? +std[1].replace(',', '.') : listed, reps, rir }; out.push(last);
   });
   return { assumed, combo, text: out.map(x => typeof x === 'string' ? x
     : `${x.name} ${x.reps.length ? `${x.sets}x${Math.min(...x.reps)}-${Math.max(...x.reps)}` : $t`${x.sets} set`}${x.rir != null ? ` ${rirText(x.rir)}` : ''}`).join('\n') };
@@ -158,7 +158,7 @@ const DAY_SPAN = new RegExp('^(' + DAY_ANY + ")(?:'?d[ae]n)?\\s*(?:-|ile|ve|\\s)
 const DAY_BUT = new RegExp('^(' + DAY_ANY + '(?:(?:\\s*[,/&+]\\s*|\\s+ve\\s+)' + DAY_ANY + ')*)\\s*(?:gunu|gunleri)?\\s*(?:haric|disinda)\\s*(?:haftanin\\s*)?her gun[u]?');
 const dayNo = w => DAY_WORDS[w] ?? DAY_SHORT[w];
 function spellDays(line) {
-  const s = line.normalize('NFC'), n = norm(s); if (n.length !== s.length) return line;
+  const s = line.normalize('NFC'), n = norm(s.replace(/°/g, ' ')); if (n.length !== s.length) return line; // "45°" satırın boyunu değiştirmesin
   let m, d; const every = [0, 1, 2, 3, 4, 5, 6];
   if ((m = n.match(DAY_BUT))) { const not = m[1].match(DAY_ONE).map(dayNo); d = every.filter(x => !not.includes(x)); }
   else if ((m = n.match(DAY_SPAN))) { const a = dayNo(m[1]), b = dayNo(m[2]); d = every.slice(0, (b - a + 7) % 7 + 1).map(i => (a + i) % 7); }
@@ -173,7 +173,8 @@ function spellDays(line) {
 
 /* "Her gün 100 şınav" ve altında liste olmayan "Pazartesi: Bench, Row, Squat" satırlarını hareket satırlarına açar */
 function unfold(text, notes) {
-  const bulk = x => { const m = x.trim().match(/^(\d{2,4})\s*(?:tane|adet|tekrar)?\s+(\D+)$/); if (!m || +m[1] < 30 || /^(kg|kilo|lb|x|sn|dk|set|sec|min)\b/.test(norm(m[2])) || !matchExercise(m[2])) return null;
+  const angle = x => /^45\s+(?:derece|degrees?|hip|hyper|leg|back|side)/.test(norm(x)); // "45 hip extension": 45 tekrar değil sehpanın açısı
+  const bulk = x => { if (angle(x.trim())) return null; const m = x.trim().match(/^(\d{2,4})\s*(?:tane|adet|tekrar)?\s+(\D+)$/); if (!m || +m[1] < 30 || /^(kg|kilo|lb|x|sn|dk|set|sec|min)\b/.test(norm(m[2])) || !matchExercise(m[2])) return null;
     const sets = Math.min(20, Math.ceil(+m[1] / 20)); notes.push($t`"${x.trim()}" yazmışsın, ${sets} set 20 tekrar olarak saydım.`); return `${m[2].trim()} ${sets}x20`; };
   const lines = text.split('\n'), isDay = l => toks(l)[0] in DAY_WORDS, out = [];
   lines.forEach((l, i) => {
@@ -294,7 +295,8 @@ function parse(text) {
   if (!cycle && numbered && loose.length === used.length && loose.every(s => s.n) && (top > 7 || (top < 7 && lastOff === top))) {
     cycle = Math.min(14, top); notes.push($t`Programı ${cycle} günde bir başa dönen döngü olarak okudum.`); // "Gün 1 push ... Gün 4 dinlenme"
   }
-  if (cycle) {
+  if (cycle === 1) { used.forEach(s => { s.days = [0, 1, 2, 3, 4, 5, 6]; }); cycle = 7; } // bir günlük döngü her gün demektir, aynı puanı ve önerileri alsın
+  else if (cycle) {
     used.forEach((s, i) => { s.days = s.multi?.length ? s.multi.map(d => d - 1) : s.days || [(i * (eod || 1)) % cycle]; });
   } else if (loose.length) {
     if (numbered && (anyOff || many || top > 5) && loose.every(s => s.n)) loose.forEach(s => { s.days = s.multi.map(d => d - 1); });
@@ -786,9 +788,9 @@ function suggest(program, fallback) {
   if (twin && analyze(more.program, fallback).raw > fill.raw) out.splice(out.indexOf(fill), 1);
   if (spare.length && (!twin || !out.includes(fill))) add($t`Toparlanma payın var: ${list(spare.map(M))}`, $t`Bu kaslarda sonraki antrenmana kadar toparlanabileceğin setin epey altındasın. Sınırı aşmadan set ekledim, olabildiğince farklı bir hareketle.`, () => more.program, spare.some(k => base.mus[k].state === 'low') ? .75 : 2);
 
-  const weak = new Set(); eachItem(program, i => { if (betterOf(i.ex, gear)) weak.add(i.ex); });
+  const weak = new Set(weakOf(program, fallback)); // Puan sekmesindeki uyarıyla aynı hareketler
   if (weak.size) add($t`Zayıf hareketleri değiştir`, [...weak].slice(0, 3).map(id => $t`${EX[id].name} yerine ${EX[betterOf(id, gear)].name}`).join('; ') + (weak.size > 3 ? $t` ve ${weak.size - 3} değişiklik daha.` : '.'),
-    p => p.sessions.forEach(s => { s.items = s.items.filter(i => { const alt = betterOf(i.ex, gear); if (!alt) return true; const had = s.items.find(x => x !== i && x.ex === alt); if (had) { had.sets = Math.max(had.sets, Math.min(3, had.sets + i.sets)); return false; } i.ex = alt; return true; }); }));
+    p => p.sessions.forEach(s => { s.items = s.items.filter(i => { const alt = weak.has(i.ex) && betterOf(i.ex, gear); if (!alt) return true; const had = s.items.find(x => x !== i && x.ex === alt); if (had) { had.sets = Math.max(had.sets, Math.min(3, had.sets + i.sets)); return false; } i.ex = alt; return true; }); }));
   let few = 0, many = 0; eachItem(program, i => { const r = i.reps || program.def?.reps || fallback?.reps || DEFAULTS.reps; (r[0] + r[1]) / 2 < 4 ? few += i.sets : many += i.sets; }); const shortReps = few > many;
   add($t`Tekrarları 4-8 aralığına çek`, shortReps ? $t`1-3 tekrarlık setler güç içindir, kas için yeterli uyarı vermez.` : $t`Aynı etkiyi daha az yorgunlukla alırsın, ağırlık takibi de kolaylaşır.`, p => { eachItem(p, i => { if (!NO_LOAD.includes(i.ex)) i.reps = [5, 8]; }); });
   add($t`Setleri 1-2 tekrar kala bitir`, program.def?.rir < 0 || program.sessions.some(s => s.items.some(i => i.rir < 0)) ? $t`Drop set, rest-pause, negatif ve zorlama tekrar gibi tükeniş ötesi yöntemler çok yorar ve toparlanmayı uzatır, belirgin ek büyüme getirmez.` : $t`Set tükenişten ne kadar uzak biterse kası o kadar az büyütür. Her seti tükenişe götürmek ise toparlanmayı uzatır.`, p => { eachItem(p, i => { i.rir = null; }); p.def.rir = 1; });
@@ -877,14 +879,14 @@ const GEAR_PICKS = { // ekipmana göre kas başına en uygun hareketler
   gym: { ...BEST, lats: ['mpulldown', 'csrown'], uback: ['csrow', 'kelso'] },
   basic: { chest: ['cablefly', 'dbbench'], uchest: ['incdb', 'inccfly'], lats: ['pulldown', 'cablerow'], uback: ['csrow', 'kelso'], sdelt: ['clateral'], rdelt: ['crear'], biceps: ['escurl', 'ccurl'], triceps: ['pushdown', 'ohext'],
     quads: ['bss', 'squat'], hams: ['hipext', 'rdl'], glutes: ['hipthrust'], calves: ['scalf'], abs: ['crunch'], adds: ['cadd'], fdelt: ['dbohp'] },
-  home: { chest: ['dbbench', 'dbfly'], uchest: ['incdb'], lats: ['incdbrow', 'dbrow'], uback: ['kelso'], sdelt: ['dblateral'], rdelt: ['dbrear'], biceps: ['inccurl', 'dbcurl'], triceps: ['ohext', 'skull'],
+  home: { chest: ['dbbench', 'dbfly'], uchest: ['incdb'], lats: ['incdbrow', 'dbrow'], uback: ['kelso'], sdelt: ['dblateral'], rdelt: ['dbrear'], biceps: ['inccurl', 'dbcurl'], triceps: ['dbohext', 'skull'],
     quads: ['bss'], hams: ['rdl'], glutes: ['hipthrust'], calves: ['scalf'], abs: ['situp'], adds: ['copen'], fdelt: ['dbohp'] },
 };
 const NEEDS = { // hangi hareket hangi ortamda yapılamaz
   basic: 'apullup pecdeck mpress incmpress mdecpress smithinc smithbench mpulldown highrow flapf flaps csrown sarow mlateral mohp smithohp revpec mdip legext hack pendulum beltsq legpress slegpress smithsq slcurl llcurl dcalf secalf abductor adductor gkick smithskull mcrunch smithrow viking smithcg neckmach rotary mhipflex slegext revhack vlegpress smithsplit sslcurl'.split(' '),
-  home: 'spullover cadd cfraise cablefly inccfly cuffl bench incbench decbench pulldown cgpulldown sapulldown pullover cablerow cablewrow tbar tbarn meadows bbrow bbrown facepull clateral ohp landpress crear rearpull escurl preacher prehammer ccurl bayesian ezcurl bbcurl rhammer pushdown xbodytri jmpress cgbench squat fsquat deadlift rackpull trapdl gm crunch chop pallof hipext backext pullup chinup dips invrow nordic cablepress hilofly npullup ugpulldown oarmkneel bbcl lyinglat leancable cyraise seatedohp cableohp sfacepull lyingcurl highcurl dragcurl crevcurl prevcurl saohext cskull ckick rgpush cwristf bbwrist wroller cerot irot csidebend rcsidebend ctwist lmtwist hobraise lsit chipflex revsquat ssb boxsq zercher spanish cabd larsen'.split(' '),
+  home: 'spullover cadd cfraise cablefly inccfly cuffl bench incbench decbench pulldown cgpulldown sapulldown pullover cablerow cablewrow tbar tbarn meadows bbrow bbrown facepull clateral ohp landpress crear rearpull escurl preacher prehammer ccurl bayesian ezcurl bbcurl rhammer pushdown xbodytri jmpress cgbench squat fsquat deadlift rackpull trapdl gm crunch chop pallof hipext backext pullup chinup dips invrow nordic cablepress hilofly npullup ugpulldown oarmkneel bbcl lyinglat leancable cyraise ohext seatedohp cableohp sfacepull lyingcurl highcurl dragcurl crevcurl prevcurl saohext cskull ckick rgpush cwristf bbwrist wroller cerot irot csidebend rcsidebend ctwist lmtwist hobraise lsit chipflex revsquat ssb boxsq zercher spanish cabd larsen'.split(' '),
 };
-const BAR = ['pullup', 'chinup', 'dips', 'invrow', 'nordic', 'npullup', 'hobraise', 'lsit']; // evde bar, istasyon ya da ayak sabitleyici ister: önerilmez, ama yazan kişinin evde çalışmadığını da göstermez
+const BAR = ['pullup', 'chinup', 'dips', 'invrow', 'nordic', 'npullup', 'hobraise', 'lsit', 'ohext']; // evde bar, istasyon ya da ayak sabitleyici ister (ohext kablo, ama adı dambıllısı için de yazılıyor): önerilmez, ama yazan kişinin evde çalışmadığını da göstermez
 const COMPACT = { gym: [['chest', 'mpress'], ['lats', 'mpulldown'], ['quads', 'legpress'], ['hams', 'rdl']], basic: [['chest', 'dbbench'], ['lats', 'pulldown'], ['quads', 'squat'], ['hams', 'rdl']], home: [['chest', 'dbbench'], ['lats', 'incdbrow'], ['quads', 'bss'], ['hams', 'rdl']] }; // tek sette birkaç kas
 const canDo = (id, gear) => gear === 'gym' || !(NEEDS.basic.includes(id) || (gear === 'home' && NEEDS.home.includes(id)));
 const TIME_SETS = { 45: 10, 60: 13, 75: 17, 90: 20 }; // minutesOf ile aynı hesap: hareket sayısı set sayısına yakınken bu kadar set sığar

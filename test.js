@@ -557,7 +557,7 @@ test('sagittal kanat hareketleri arka omza pay yazar, sagittal flap arka omuz ha
 });
 
 test('evde bar ve istasyon isteyen hareketler önerilmez, ama yazılınca aynen puanlanır', () => {
-  assert.deepEqual([...E.BAR].sort(), ['chinup', 'dips', 'hobraise', 'invrow', 'lsit', 'nordic', 'npullup', 'pullup']);
+  assert.deepEqual([...E.BAR].sort(), ['chinup', 'dips', 'hobraise', 'invrow', 'lsit', 'nordic', 'npullup', 'ohext', 'pullup']);
   for (const id of E.BAR) { assert.ok(!E.canDo(id, 'home') && E.canDo(id, 'basic') && E.canDo(id, 'gym'), id); for (const k in E.GEAR_PICKS.home) assert.ok(!E.GEAR_PICKS.home[k].includes(id)); }
   const none = (p, t) => { for (const s of p.sessions) for (const i of s.items) assert.ok(!E.BAR.includes(i.ex), `${t}: ${i.ex}`); };
   for (const days of [[0, 3], [0, 2, 4], [0, 1, 3, 5]]) none(E.buildPlan({ gear: 'home', days, own: E.BAR }), days.length + ' gün');
@@ -848,4 +848,42 @@ test('program arama: her gün tüm vücut kaba puanda geride kalsa da deneniyor'
 test('cevaplardan kurulan program: programı olan kişide "Kullan" beklenir, vazgeçince cevaplar da geri alınır', () => {
   const app = require('fs').readFileSync(`${__dirname}/app.js`, 'utf8');
   assert.match(app, /D\.preview = D\.asked = D\.had && !S\.demo; touch\(\)/); assert.match(app, /if \(preview\) unask\(before\)/);
+});
+
+test('v5.12 okuma: bir günlük döngü, 45° hareketler, günlükte set ve tekrar aralığı', () => {
+  const items = t => E.parse(t).sessions.map(s => s.items.map(i => [i.ex, i.sets, i.reps])), body = '\nLeg extension 1x6\nPec deck fly 1x6\nRIR 1', daily = E.parse(`Her gün: Full body${body}`), ring = E.parse(`Döngü: 1 gün\nGün 1: Full body${body}`);
+  assert.equal(E.analyze(ring).raw, E.analyze(daily).raw); assert.deepEqual([ring.cycle, ring.sessions[0].days], [7, [0, 1, 2, 3, 4, 5, 6]]); assert.deepEqual(ring.sessions[0].days, daily.sessions[0].days);
+  assert.deepEqual(items('Pazartesi: 45 leg press, 45 hip extension'), [[['legpress', 3, null], ['hipext', 3, null]]]); assert.deepEqual(items('Pazartesi\n45 degree hyper\n100 şınav\n50 squat'), [[['hipext', 3, null], ['pushup', 5, [20, 20]], ['squat', 3, [20, 20]]]]);
+  const deg = E.parse('Her gün: 45° hip extension 2x8'); assert.deepEqual([deg.sessions[0].days.length, deg.sessions[0].items[0].ex, deg.sessions[0].items[0].sets], [7, 'hipext', 2]);
+  assert.deepEqual(items('Pazartesi: Upper\nBench press x2 60x8 60x7\nLat pulldown x2 55x10\nLateral raise x2 5x12\nOverhead extension 2 set 6x10')[0].map(i => i.slice(1)), [[2, [7, 8]], [2, [10, 10]], [2, [12, 12]], [2, [10, 10]]]);
+  assert.deepEqual(items('Pazartesi\nBench press 60 x 8\nLat pulldown 55 x 10 55 x 9\nLateral raise 3 x 12')[0].map(i => i.slice(1)), [[1, [8, 8]], [2, [9, 10]], [3, [12, 12]]], 'boşluklu "60 x 8" 8 set değildir');
+  assert.deepEqual(items('Pazartesi\nBench press 2x6-8, 1x10-12\nSquat 2x8-12, 1x8-12\nRow 3x5, 1x8')[0].map(i => i.slice(1)), [[3, [6, 12]], [3, [8, 12]], [4, [5, 8]]]);
+});
+
+test('v5.12 evde overhead extension dambılla sayılır, kablolusu önerilmez', () => {
+  assert.equal(D.fitOf(D.EX.ohext, 'home'), D.EX.dbohext.fit); assert.equal(D.fitOf(D.EX.ohext, 'gym'), 8.5); assert.ok(!E.canDo('ohext', 'home') && E.canDo('ohext', 'basic') && E.BAR.includes('ohext'));
+  for (const k in E.GEAR_PICKS.home) for (const id of E.GEAR_PICKS.home[k]) assert.ok(E.canDo(id, 'home'), id);
+  const p = E.buildPlan({ gear: 'home', days: [0, 3], quick: true }); assert.ok(p.sessions.every(s => s.items.every(i => E.canDo(i.ex, 'home'))));
+});
+
+test('v5.12 uygulama: süre, yuvarlama, aynı güne iki antrenman, paylaşılan programın yeri', () => {
+  const app = require('fs').readFileSync(`${__dirname}/app.js`, 'utf8'), line = re => { const m = app.match(re); assert.ok(m, String(re)); return m[0]; };
+  const timeOf = (text, ans) => new Function('S', 'dayLoad', 'TIME_SETS', `${line(/const timeOf = .*/)}; return timeOf();`)({ prog: E.parse(text), ans }, E.dayLoad, E.TIME_SETS);
+  assert.deepEqual([timeOf(textOf('ulfb'), {}), timeOf('Pazartesi\nbench 3x8', {}), timeOf(textOf('ulfb'), { asked: true, time: 45 })], [90, 75, 45], 'uzun çalışanın programı kısaltılmaz');
+  const pts = [19.999999999999996, 15.6, 8, 14, 8, 6, 6], ids = ['vol', 'freq', 'net', 'rir', 'full', 'fit', 'rep'], max = [28, 20, 12, 15, 10, 8, 7], S = { res: { total: 78, scored: [], mus: {}, cats: ids.map((id, i) => ({ id, max: max[i], pts: pts[i] })) } };
+  const got = new Function('S', `${line(/function shares\(\)[\s\S]*?\n\}/)}; return shares();`)(S); assert.deepEqual([got.vol, got.freq], [20, 16]);
+  const own = new Function('D', 'title', 'clone', `const S = {}, touch = () => {}, toPick = () => {}, closeDialog = () => {}; ${line(/function openOwn[\s\S]*?(?=function dayOptions)/)} ${line(/function ownSessions\(\)[\s\S]*?\n\}/)} ${line(/function ownSave\(\)[\s\S]*?\n\}/)}; openOwn(D.p); ownSave(); return D.p;`);
+  const save = t => { const p = E.parse(t); return [p, own({ p }, s => /^(pazartesi|salı)$/i.test(s.name) ? 'Antrenman' : s.name, x => JSON.parse(JSON.stringify(x)))].map(p => p.sessions.map(s => [s.days, s.items.map(i => i.ex + i.sets)])); };
+  for (const t of [textOf('ulfb'), textOf('ulrlo'), 'Pazartesi\nbench 3x8\nSalı\nsquat 3x8']) { const [was, now] = save(t); assert.deepEqual(now, was, 'hiçbir şey değişmeden kaydedince program aynı kalır'); }
+  const where = S => new Function('S', 'EX', 'canDo', 'BAR', `${line(/const placed = [\s\S]*?(?=const fb = )/)}; return place();`)({ prog: { sessions: [] }, ...S }, D.EX, E.canDo, E.BAR), home = { placed: true, gear: 'home' };
+  assert.deepEqual([where({ ans: home }), where({ ans: home, guest: { gear: 'gym' } }), where({ ans: home, guest: {} })], ['home', 'gym', 'gym'], 'açan kişinin ayarı paylaşılan programa karışmaz');
+  const habit = t => new Function('S', 'EX', 'HOLDS', 'bigEx', `${line(/function habit\(k\)[\s\S]*?\n\}/)}; return habit('reps');`)({ prog: E.parse(t) }, D.EX, E.HOLDS, () => true); assert.ok(habit('Pazartesi\nbench 3x5-8\nPlank 3x60sn\nKoşu bandı 20 dk').full && !habit('Pazartesi\nbench 3x5-8\nsquat 3 set').full);
+});
+
+test('v5.12 yedek: çalışma yeri ve süre saklanır, bozuk ayar alınmaz, paylaşılan program yedeğe girmez', () => {
+  const src = require('fs').readFileSync(`${__dirname}/kayit.js`, 'utf8').match(/const SHAPE = [\s\S]*?(?=\n\s*\/\* Yedek başka)/)[0], run = S => new Function('S', 'GEAR_PICKS', 'TIME_SETS', 'LANGS', 'LANG', `${src}; return { mine: mine(), sane };`)(S, E.GEAR_PICKS, E.TIME_SETS, { tr: 1, en: 1 }, 'tr');
+  const S = { text: 'bench 3x8', cyc: 7, rir: 1, rest: 120, restIso: null, recovery: 1, recSaid: false, reps: [8, 12], focus: [], keep: [], ans: { gear: 'home', time: 45, asked: true, days: [0] } }, { mine, sane } = run(S), back = sane(JSON.parse(JSON.stringify(mine)));
+  assert.deepEqual(back.ans, { gear: 'home', time: 45, placed: false, asked: true }); assert.equal(back.text, S.text);
+  for (const ans of [{ gear: 'toString', time: 60 }, { gear: 'gym', time: 61 }, { gear: 'gym', time: 60, days: 'x' }, null]) assert.ok(!('ans' in sane({ ...mine, ans })));
+  assert.equal(run({ ...S, text: 'squat 5x5', guest: { mine: { ...S } } }).mine.text, 'bench 3x8'); assert.equal(sane(run({ ...S, guest: { mine: null } }).mine), null);
 });
