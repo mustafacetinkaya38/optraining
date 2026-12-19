@@ -12,7 +12,7 @@ const STATE = { over: $t`Sınırını aşan`, low: $t`Yetersiz`, none: $t`Hiç �
 const PLANE = { frontal: $t`Kanat (frontal)`, sagittal: $t`Kanat (sagittal)` }; // haritada iki düzlemi gösteren iki parça, listede ve puanda tek Kanat
 const PLANE_NOTE = $t`<p class="small">Kanat iki yönden çalışır. Frontal: kol yandan aşağı iner, geniş tutuş pulldown gibi. Sagittal: kol önden geriye çekilir, dar tutuş row gibi.</p>`;
 const KEY = 'optraining';
-const VERSION = '5.14'; // her yayında artır
+const VERSION = '5.15'; // her yayında artır
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -31,6 +31,8 @@ const untime = () => { if (S.ans.asked) S.ans = { ...S.ans, asked: false, placed
 /* Süre söylenmediyse 75 dakika, zaten daha uzun çalışıyorsa 90: programı kısaltılmaz */
 const timed = () => S.ans.asked && !S.guest; // paylaşılan programda kendi süresi geçerli değildir
 const timeOf = () => timed() ? S.ans.time : S.prog.sessions.some(s => s.days.length && dayLoad(S.prog, s) > TIME_SETS[75]) ? 90 : 75;
+/* Seçilen süre bir günde doldu mu. Korumadaki kasların setleri ve aynı güne yazılan öbür antrenman da süreye girer */
+const dayFull = () => S.prog.sessions.some(s => s.days.length && dayLoad(S.prog, s) >= TIME_SETS[S.ans.time]);
 const fitAt = e => e.homeFit && place() === 'home' ? e.homeFit : e.fit; // hareketin kişinin çalıştığı yerdeki puanı
 
 /* ---------- açıklamalar ---------- */
@@ -46,7 +48,7 @@ function why(id) {
         `${out.length ? $t`Hiç doğrudan çalışmayan: ${names(out)}. ` : ''}${f[0].length ? $t`Haftada yaklaşık 1 kez çalışan: ${names(f[0])}. Asıl kayıp burada, 2'ye çıkarmak en büyük farkı yaratır. ` : ''}${f[1].length ? $t`Haftada 2 civarı: ${names(f[1])}. 3'e çıkarmanın ek katkısı küçük.` : ''}`; }
     case 'vol': { const tail = r.longest > 18 ? $t` En uzun antrenmanın ${num(r.longest)} set. 15 setten sonra sona kalan hareketlere yorgun girersin, bu yüzden puan biraz düşüyor.` : ''; const t = ks.filter(k => M(k).worn), big = ks.filter(k => M(k).perSession > 6), edge = ks.filter(k => M(k).tight || M(k).tired.length), out = ks.filter(k => !M(k).freq), far = r.cats.find(c => c.id === 'vol').part > .95 ? [] : ks.filter(k => M(k).freq && M(k).perSession < nearOf(k, S.focus) * M(k).max - .01);
       const limits = a => a.slice(0, 4).map(k => $t`${low(MUSCLES[k].name)} ${num(M(k).perSession)} (sınırı ${num(M(k).max)})`).join(', ') + (a.length > 4 ? $t` ve ${a.length - 4} kas daha` : '');
-      return (t.length ? $t`Sınırını aşan kaslar, antrenman başına ortalama set: ${limits(t)}. Sonraki antrenmana kadar toparlanamazsın.` : big.length ? $t`Bir antrenmanda 6 setten fazla yapılan: ${names(big)}. Toparlanırsın ama 6 setten sonrası pek bir şey katmaz, o setleri başka bir güne taşımak daha iyi.` : edge.length ? $t`Sınırını biraz aşanlar, antrenman başına ortalama set: ${limits(edge)}. Yorgunluk yavaş yavaş birikir, ${edge.every(k => M(k).perSession - M(k).max <= 1) ? $t`antrenman başına 1 set azaltmak yeter` : $t`setlerini sınırına kadar azalt`}.` : far.length ? $t`Hiçbir kas sınırını aşmıyor. Sınırın epey altında kalanlar, antrenman başına ortalama set: ${limits(far)}. ${timed() && r.longest >= TIME_SETS[S.ans.time] ? $t`Seçtiğin ${S.ans.time} dakikaya bu kadar sığıyor, eklemek şart değil.` : $t`İstersen set ekleyebilirsin, şart değil.`}` : out.length ? $t`Çalışan kaslarda setler uygun. Puanı hiç çalışmayanlar düşürüyor: ${names(out)}.` : tail ? $t`Setlerin toparlanma sınırına uygun.` : $t`Setlerin toparlanma sınırına yakın ve onu aşmıyor. Hedef bu.`) + tail; }
+      return (t.length ? $t`Sınırını aşan kaslar, antrenman başına ortalama set: ${limits(t)}. Sonraki antrenmana kadar toparlanamazsın.` : big.length ? $t`Bir antrenmanda 6 setten fazla yapılan: ${names(big)}. Toparlanırsın ama 6 setten sonrası pek bir şey katmaz, o setleri başka bir güne taşımak daha iyi.` : edge.length ? $t`Sınırını biraz aşanlar, antrenman başına ortalama set: ${limits(edge)}. Yorgunluk yavaş yavaş birikir, ${edge.every(k => M(k).perSession - M(k).max <= 1) ? $t`antrenman başına 1 set azaltmak yeter` : $t`setlerini sınırına kadar azalt`}.` : far.length ? $t`Hiçbir kas sınırını aşmıyor. Sınırın epey altında kalanlar, antrenman başına ortalama set: ${limits(far)}. ${timed() && dayFull() ? $t`Seçtiğin ${S.ans.time} dakikaya bu kadar sığıyor, eklemek şart değil.` : $t`İstersen set ekleyebilirsin, şart değil.`}` : out.length ? $t`Çalışan kaslarda setler uygun. Puanı hiç çalışmayanlar düşürüyor: ${names(out)}.` : tail ? $t`Setlerin toparlanma sınırına uygun.` : $t`Setlerin toparlanma sınırına yakın ve onu aşmıyor. Hedef bu.`) + tail; }
     case 'net': { const b = ks.filter(k => M(k).freq && M(k).net < 1);
       return b.length ? $t`Hafta boyunca biriken etki düşük: ${names(b)}. Araya giren boş günler kazancın çoğunu geri alıyor.` : (mid => mid.length && mid.every(k => M(k).freq < 2.9) ? $t`Kas kaybını karşılıyor ama hedefin altında kalanlar: ${names(mid)}. Haftada 2 kez çalışan kas, aradaki boş günlerde kazancının bir kısmını geri verir. Set eklemek burada az kazandırır, asıl artış frekanstan gelir.` : mid.some(k => M(k).worn) ? $t`Toparlanmadan çalıştıkları için etkisi düşük kalan kaslar: ${names(mid.filter(k => M(k).worn))}. Araya gün koymak ya da seti azaltmak bu puanı artırır.` : mid.length ? $t`Kas kaybını karşılıyor ama hedefin altında kalanlar: ${names(mid)}. Daha az boş gün ya da toparlanabildiğin kadar ek set bu puanı artırır.` : ks.some(k => !M(k).freq) ? $t`Çalışan kaslarda biriken etki yeterli. Puanı hiç çalışmayanlar düşürüyor: ${names(ks.filter(k => !M(k).freq))}.` : $t`Biriken etki, boş günlerdeki kas kaybını rahatça karşılıyor.`)(ks.filter(k => M(k).freq && M(k).netScore < .85)); }
     case 'rir': return unsaid ? $t`Programda yazmıyor; ${S.rir < 0 ? $t`tükeniş ötesi` : S.rir === 0 ? $t`tükeniş` : $t`${S.rir} tekrar kala`} varsaydım. Yanlışsa Program sekmesindeki ayarlardan değiştir.` : $t`En iyisi 1-2 tekrar kala bitirmek. Her seti tükenişe götürmek toparlanmayı uzatır, tükenişten uzak biten set ise kası daha az büyütür.`;
@@ -87,13 +89,14 @@ function shares() { // en büyük kalan yöntemiyle yuvarla
     out[i]++; left--; }
   return Object.fromEntries(cs.map((c, i) => [c.id, out[i]]));
 }
+const dragged = () => { const ms = S.res.scored.map(k => S.res.mus[k]); return S.res.drag === 'long' ? $t`çok uzun antrenmanlar` : S.res.drag === 'rest' ? ms.some(m => m.worn) ? $t`toparlanamayan kaslar` : $t`kısa kalan dinlenme araları` : ms.some(m => !m.freq) ? $t`çalışmayan kaslar` : $t`haftada az set alan kaslar`; };
 function plates() {
   const pts = shares();
   const weakest = [...S.res.cats].sort((a, b) => (b.max - b.pts) - (a.max - a.pts))[0].id, sel = S.cat || weakest;
   $('bar').innerHTML = S.res.cats.map(c => `<button class="plate" id="p-${c.id}" data-cat="${c.id}" aria-pressed="${c.id === sel}" style="flex:${c.max + 32} 1 0" aria-label="${c.name}: ${pts[c.id]} / ${c.max}">
     <i style="--h:${pct(c.part)}%;--c:var(--${c.color})"></i><b>${pts[c.id]}<s>/${c.max}</s></b><small>${c.short}</small></button>`).join('');
   const c = S.res.cats.find(c => c.id === sel);
-  $('catwhy').innerHTML = `<h2>${c.name} <span>${pts[c.id]}/${c.max}</span></h2><p class="q">${ASKS[c.id]}</p><p>${esc(why(sel))}${['rir', 'fit', 'rep'].includes(sel) && c.max * c.own * (1 - S.res.good) >= 1 ? $t` Setlerin kendisi ${num(c.max * c.own)} puanlık, ama ${S.res.scored.some(k => S.res.mus[k].worn) ? $t`toparlanamayan kaslar` : $t`çalışmayan kaslar`} yüzünden bir kısmı sayılmıyor.` : ''}</p>${['freq', 'net'].includes(sel) && S.fast.list.length ? $t`<button id="faster" data-faster>Frekansı artır</button>` : ''}`;
+  $('catwhy').innerHTML = `<h2>${c.name} <span>${pts[c.id]}/${c.max}</span></h2><p class="q">${ASKS[c.id]}</p><p>${esc(why(sel))}${['rir', 'fit', 'rep'].includes(sel) && c.max * c.own * (1 - S.res.good) >= 1 ? $t` Setlerin kendisi ${num(c.max * c.own)} puanlık, ama ${dragged()} yüzünden bir kısmı sayılmıyor.` : ''}</p>${['freq', 'net'].includes(sel) && S.fast.list.length ? $t`<button id="faster" data-faster>Frekansı artır</button>` : ''}`;
 }
 const GROUPS = [['over', $t`Sonraki antrenmana kadar dinlenemiyor ya da bir antrenmana çok set yığılıyor. Seans başına seti azalt.`], ['low', $t`Gelişmesi için az. Daha sık çalıştır ya da set ekle.`], ['none', $t`Programda bu kası doğrudan çalıştıran hareket yok.`], ['good', ''], ['kept', $t`Puanını etkilemiyorlar.`], ['aux', $t`Puanını etkilemezler. Çoğu başka hareketlerde yardımcı çalışır, istersen kendi hareketini de ekleyebilirsin.`]];
 const pair = () => $('figs').querySelector(`[data-who=${S.body}]`);
@@ -141,7 +144,7 @@ function suggestions() {
   const [a, ...rest] = S.sug, often = S.fast.list.length > 0, short = S.res.scored.filter(k => ['low', 'none'].includes(S.res.mus[k].state)), over = S.res.scored.filter(k => S.res.mus[k].state === 'over'), held = S.keep;
   const row = (s, i) => `<div class="fix"><div><h3>${esc(s.title)}</h3><p>${esc(s.why)}</p></div><button id="fix-${i}" data-fix="${S.sug.indexOf(s)}">${s.gain ? $t`Uygula, ${s.to} olsun` : $t`Uygula, puan aynı`}</button></div>`,
     others = rest.length || often ? `<h2>${a ? $t`Diğer seçenekler` : $t`Daha yüksek puan için`}</h2>${often ? $t`<div class="fix"><div><h3>${S.fast.now.avg < 1.75 ? $t`Frekansın düşük` : $t`Frekansın daha iyi olabilir`}</h3><p>${S.fast.rare.length} kas grubu haftada 3 kereden az çalışıyor. Daha sık çalıştıran sistemlerden kendine uyanı seçebilirsin.</p></div><button id="faster2" data-faster>Frekansı artır</button></div>` : ''}${rest.map((s, i) => row(s, i + 1)).join('')}` : '';
-  const tight = timed() && S.ans.time < 90 && S.prog.sessions.some(s => minutesOf(s) >= S.ans.time - 6); // geride kalan kas seans dolu olduğu için mi sığmıyor
+  const tight = timed() && S.ans.time < 90 && (dayFull() || S.prog.sessions.some(s => minutesOf(s) >= S.ans.time - 6)); // geride kalan kas seans dolu olduğu için mi sığmıyor
   const where = placed() ? '' : $t`<div class="say place"><p><b>Nerede çalışıyorsun?</b> Önerdiğim hareketler buna göre değişir.</p><div class="opts">${Object.entries(PLACES).map(([k, v]) => `<button id="pl-${k}" data-place="${k}" aria-pressed="${place() === k}">${v}</button>`).join('')}</div></div>`;
   if (S.wait) { $('sug').innerHTML = where + $t`<div class="first" role="status"><h2>Önerilerin hazırlanıyor</h2><p>Puanını en çok ne artırır, tek tek deniyorum. Telefonda biraz sürebilir, bu sırada gezebilirsin.</p>${BUSY}</div>`; return; }
   $('sug').innerHTML = where + (a ? $t`<div class="first"><h2>İlk bunu yap</h2><h3>${esc(a.title)}</h3><p>${esc(a.why)}</p><button class="main" id="fix-0" data-fix="${S.sug.indexOf(a)}">${a.keeps ? $t`Programı göster, ${a.to} puan` : a.gain ? $t`Uygula, puanın ${a.to} olsun` : $t`Uygula, puan aynı kalır`}</button></div>${others}`
@@ -280,7 +283,7 @@ function oneView() {
 function startSystem(s) { // boş antrenmanlarla başla, hareketleri kişi seçsin
   const kinds = s ? systemSessions(s) : [{ name: $t`Antrenman 1`, days: [0] }];
   D.p = { cycle: s?.cycle || 7, def: {}, notes: [], sessions: kinds.map(x => ({ name: x.name, days: [...x.days], items: [] })) };
-  D.sets = S.sets = s && s.plan.length / s.cycle > .6 && new Set(s.plan.map(x => x[1])).size > 1 ? 3 : 2; D.trail = []; touch(); toPick(0);
+  D.sets = S.sets = s && s.plan.length / s.cycle > .6 && new Set(s.plan.map(x => x[1])).size > 1 ? 3 : 2; D.trail = []; untime(); touch(); toPick(0);
 }
 /* ---------- kendi döngün: kaç günde bir başa dönüyor, hangi gün ne var ---------- */
 const DAY_KINDS = [$t`Push`, $t`Pull`, $t`Legs`, $t`Upper`, $t`Lower`, $t`Full body`, $t`Torso`, $t`Limbs`, $t`Göğüs`, $t`Sırt`, $t`Omuz`, $t`Kol`, $t`Bacak`, $t`Göğüs ve triceps`, $t`Sırt ve biceps`, $t`Göğüs ve sırt`, $t`Omuz ve kol`, $t`Bacak ve omuz`, $t`Anterior`, $t`Posterior`];
@@ -318,7 +321,7 @@ function ownView() {
 }
 function ownSave() { // adı aynı kalan antrenmanın hareketleri korunur
   const old = named(D.p), ss = ownSessions().map(s => { const m = old.find(o => o[0] === s.name)?.[1], twin = !m && old.find(o => letters(o[0]) === letters(s.name))?.[1]; return { ...s, items: clone((m || twin)?.items || []) }; });
-  D.p = { ...D.p, cycle: D.L, sessions: ss }; D.sets = S.sets = ss.reduce((a, s) => a + s.days.length, 0) / D.L > .6 && ss.length > 1 ? 3 : 2; D.trail = []; touch();
+  D.p = { ...D.p, cycle: D.L, sessions: ss }; D.sets = S.sets = ss.reduce((a, s) => a + s.days.length, 0) / D.L > .6 && ss.length > 1 ? 3 : 2; D.trail = []; if (!ss.some(s => s.items.length)) untime(); touch();
   const todo = ss.findIndex(s => !s.items.length); if (todo >= 0) toPick(todo); else closeDialog();
 }
 /* ---------- metin ---------- */
@@ -428,7 +431,8 @@ function swapView() {
   const mine = helps(old), lose = e => mine.filter(m => !e.mus[m]);
   const all = EXERCISES.filter(e => (!e.neutral || MUSCLES[k]?.side) && isLead(e, k) && (e.id === w.ex || !there.includes(e.id))).sort(byFit), can = e => e.id === w.ex || canDo(e.id, gearNow()); // şu an yaptığı hareketin aleti vardır
   const drops = id => S.keep.includes('lats') ? '' : planesLost(D.p, swapped(D.p, w, id)).map(x => `<small class="one">${$t`${PLANE[x]} düzlemi kaybolur`}</small>`).join('');
-  const line = e => { const cur = e.id === w.ex, gone = cur ? [] : lose(e); return `<button class="mv${cur ? ' cur' : ''}" id="to-${e.id}" ${cur ? 'data-back aria-current="true"' : `data-to="${e.id}"`}><span>${e.name}${cur ? $t` <b>şu anki</b>` : ''}<small>${gone.length ? $t`${names(gone)} çalışmaz` : e.note ? '' : names(helps(e)) || leads(e)}${e.note ? `${gone.length ? '. ' : ''}${e.note}` : ''}</small>${cur ? '' : drops(e.id)}</span>${fitTag(e)}</button>`; };
+  const worn = p => { const r = analyze(p, fb()); return r.scored.filter(k => r.mus[k].worn); }, tired = new Set(worn(D.p)), tires = id => { const ks = worn(swapped(D.p, w, id)).filter(k => !tired.has(k)); return ks.length ? `<small class="one over">${$t`${names(ks)} sınırını aşar`}</small>` : ''; }; // yardımcı yükü artan kas toparlanamayacaksa seçmeden önce görünür
+  const line = e => { const cur = e.id === w.ex, gone = cur ? [] : lose(e); return `<button class="mv${cur ? ' cur' : ''}" id="to-${e.id}" ${cur ? 'data-back aria-current="true"' : `data-to="${e.id}"`}><span>${e.name}${cur ? $t` <b>şu anki</b>` : ''}<small>${gone.length ? $t`${names(gone)} çalışmaz` : e.note ? '' : names(helps(e)) || leads(e)}${e.note ? `${gone.length ? '. ' : ''}${e.note}` : ''}</small>${cur ? '' : drops(e.id) + tires(e.id)}</span>${fitTag(e)}</button>`; };
   const part = (h, es) => es.length ? `<h3>${h}</h3>${es.map(line).join('')}` : '', yes = all.filter(can);
   const side = k === 'lats' && LAT_PLANE[w.ex], whole = (a, b) => !!lose(a).length - !!lose(b).length || byFit(a, b), at = x => yes.filter(e => LAT_PLANE[e.id] === x).sort(whole); // kanatta önce aynı düzlem, içinde önce kas kaybettirmeyenler
   $('dlg').innerHTML = $t`<header><button id="back" data-back aria-label="Geri">${ARROW}</button><h2>${old.name} yerine</h2></header><div class="body" id="hits">
@@ -652,7 +656,7 @@ const DO = {
   mine: () => { if (S.demo && !S.guest) { Object.assign(S, { text: '', empty: [], cyc: 7, start: null, demo: false, undo: [], mus: null, cat: null }); untime(); render(); return openDialog(0, 'own'); }
     const m = S.guest?.mine; S.guest = null; S.undo = []; S.mus = S.cat = null;
     if (m) { back(m); render(); show('puan', true); } else { Object.assign(S, { text: '', empty: [], cyc: 7, start: null, demo: false, ...PLAIN() }); untime(); render(); show('program', true); openDialog(0, 'own'); } },
-  take: () => { if (S.guest?.mine) remember({ ...S.guest.mine }); S.guest = null; S.demo = false; render(); show('program', true); toast($t`Bu program artık senin.`); },
+  take: () => { const g = S.guest; if (g?.mine) remember({ ...g.mine, ans: clone(S.ans) }); untime(); if (g?.gear) S.ans = { ...S.ans, gear: g.gear, placed: true }; S.guest = null; S.demo = false; render(); show('program', true); toast($t`Bu program artık senin.`); },
   add: () => { const p = work(), name = $t`Antrenman ${p.sessions.length + 1}`;
     S.empty = [...S.empty, { name, days: [freeDay(p.sessions.flatMap(s => s.days), p.cycle)], items: [] }]; render();
     openDialog(work().sessions.findIndex(s => !s.items.length && s.name === name)); },

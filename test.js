@@ -557,7 +557,7 @@ test('sagittal kanat hareketleri arka omza pay yazar, sagittal flap arka omuz ha
 });
 
 test('evde bar ve istasyon isteyen hareketler önerilmez, ama yazılınca aynen puanlanır', () => {
-  assert.deepEqual([...E.BAR].sort(), ['chinup', 'deccrunch', 'dips', 'hobraise', 'invrow', 'legraise', 'lsit', 'nordic', 'npullup', 'ohext', 'pullup']);
+  assert.deepEqual([...E.BAR].sort(), ['abwheel', 'ballcrunch', 'chinup', 'deccrunch', 'dips', 'hobraise', 'invrow', 'legraise', 'lsit', 'nordic', 'npullup', 'ohext', 'pullup']);
   for (const id of E.BAR) { assert.ok(!E.canDo(id, 'home') && E.canDo(id, 'basic') && E.canDo(id, 'gym'), id); for (const k in E.GEAR_PICKS.home) assert.ok(!E.GEAR_PICKS.home[k].includes(id)); }
   const none = (p, t) => { for (const s of p.sessions) for (const i of s.items) assert.ok(!E.BAR.includes(i.ex), `${t}: ${i.ex}`); };
   for (const days of [[0, 3], [0, 2, 4], [0, 1, 3, 5]]) none(E.buildPlan({ gear: 'home', days, own: E.BAR }), days.length + ' gün');
@@ -945,4 +945,41 @@ test('v5.14 tek set hiçbir kasta ertesi güne tam toparlanmış sayılmaz', () 
 test('v5.14 günlerini kurarken A ve B antrenmanlarından C türer', () => {
   const app = require('fs').readFileSync(`${__dirname}/app.js`, 'utf8'), letters = new Function(`${app.match(/const letters = .*/)[0]}; return letters;`)();
   assert.deepEqual(['Full body A', 'Full body B', 'Full body', 'Push'].map(letters), ['Full body', 'Full body', 'Full body', 'Push']);
+});
+
+test('v5.15 tükenişe kaç tekrar kaldığı aralık olarak da okunur', () => {
+  for (const [l, r] of [['Bench press 2x5-8 (tükenişe 1-2 tekrar kala)', 1.5], ['Bench press 2x5-8 1-2 tekrar kala', 1.5], ['Bench press 2x5-8 2 tekrar kala', 2], ['Bench press 2x5-8 tükenişe 1 tekrar kala', 1], ['Bench press 2x5-8 1-2 reps in reserve', 1.5], ['Bench press 2x5-8 tükeniş', 0]]) assert.deepEqual(one(l).slice(0, 4), ['bench', 2, [5, 8], r], l);
+  const p = E.parse('Pazartesi: Full body\nBench press 2x5-8\n\nTükenişe 1-2 tekrar kala'); assert.deepEqual(p.def, { rir: 1.5 }, 'ayar satırı tekrar sayısını değiştirmez');
+});
+
+test('v5.15 parantezde yazılan günler okunur', () => {
+  const days = t => E.parse(t).sessions.map(s => [s.name, s.days]);
+  assert.deepEqual(days('Upper (Mon, Thu)\nBench press 3x8\nLower (Tue, Fri)\nSquat 3x8'), [['Upper', [0, 3]], ['Lower', [1, 4]]]);
+  assert.deepEqual(days('Full body (Pt, Ça, Cu)\nBench press 3x8'), [['Full body', [0, 2, 4]]]);
+  assert.deepEqual(days('Upper (Pzt, Per)\nBench press 3x8\nLower (Salı, Cuma):\nSquat 3x8'), [['Upper', [0, 3]], ['Lower', [1, 4]]]);
+  assert.deepEqual(days('Pazartesi: Push\nBench press (paused) 3x8\nSalı (Sırt)\nBarbell row 3x8').map(x => x[1]), [[0], [1]]);
+});
+
+test('v5.15 günlükte 45 derece hareketler, tek satırda drop set', () => {
+  const ex = t => E.parse(t).sessions[0].items.map(i => [i.ex, i.sets, i.reps, i.rir]);
+  assert.deepEqual(ex('Leg extension 80x9 80x8\n45° hip extension 20x10 20x9\n45 leg press 100x10\nBench press 80x8'), [['legext', 2, [8, 9], null], ['hipext', 2, [9, 10], null], ['legpress', 1, [10, 10], null], ['bench', 1, [8, 8], null]]);
+  for (const t of ['+ drop set', '+ 2 forced reps', '+ negatif', ', drop set']) assert.deepEqual(ex(`Pazartesi: Bench press 3x8 ${t}, Squat 3x5`), [['bench', 3, [8, 8], -1], ['squat', 3, [5, 5], null]], t);
+  assert.deepEqual(ex('Pazartesi: Bench press 3x8 + Squat 3x5').map(x => x[0]), ['bench', 'squat']);
+});
+
+test('v5.15 kardiyo ve plank 5-8 tekrara çevrilmez', () => {
+  const list = E.suggest(E.parse('Pazartesi, Perşembe: Full body\nBench press 3x12\nSquat 3x12\nPlank 3x60sn\nKoşu bandı 20 dk'), { reps: [8, 12], rir: 1, rest: 120 }); assert.ok(list.length);
+  for (const s of list) for (const i of s.program.sessions.flatMap(x => x.items)) if (['plank', 'cardio'].includes(i.ex)) assert.equal(i.reps, null, s.title);
+});
+
+test('v5.15 70 kilodan fazla destekle yapılan barfikste ilerleme görünür', () => {
+  const K = require('./log.js'), w = (d, kg) => ({ id: Date.UTC(2026, 0, 1 + d, 12), items: [{ ex: 'apullup', sets: [{ w: kg, r: 8 }] }] }), l = [w(0, 75), w(7, 75), w(14, 72.5), w(24, 72.5), w(28, 70), w(32, 70)], h = K.historyOf(l, 'apullup').map(x => x.best);
+  assert.ok(h[2] > h[0] && h[4] > h[2]); assert.equal(K.progressOf(l, 'apullup').status, 'up'); assert.deepEqual(K.summaryOf(l, l[4]).records, ['apullup']); assert.deepEqual(K.summaryOf(l, l[5]).records, []);
+});
+
+test('v5.15 evde ab wheel önerilmez, kalite kaybının asıl nedeni ayrılır', () => {
+  for (const id of ['abwheel', 'ballcrunch']) assert.ok(!E.canDo(id, 'home') && E.canDo(id, 'basic') && E.BAR.includes(id), id);
+  assert.ok(!E.canDo('hipext', 'basic') && E.canDo('hipext', 'gym') && !E.GEAR_PICKS.basic.hams.includes('hipext'), '45 derece sehpa kablo, dambıl ve barbell salonunda yoktur');
+  const drag = t => E.analyze(E.parse(t)).drag, all = ['Pec deck fly', 'Lat pulldown', 'Chest supported row', 'Dumbbell lateral raise', 'Reverse pec deck', 'Cable curl', 'Triceps pushdown', 'Leg extension', 'Seated leg curl', 'Hip thrust', 'Standing calf raise', 'Cable crunch', 'Machine hip adduction'];
+  assert.equal(drag('Pazartesi: Push\nBench press 3x8'), 'some'); assert.equal(drag('Her gün: Full body\n' + all.map(x => x + ' 2x6').join('\n')), 'rest');
 });

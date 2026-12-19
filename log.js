@@ -7,8 +7,9 @@ const BODY = 70; // vücut ağırlığıyla yapılan harekette varsayılan ağı
 
 const HELP = ['apullup']; // yazılan kilo destektir: azaldıkça hareket zorlaşır
 /* Tahmini tek tekrar (Epley). Ağırlıksız hareket de kıyaslanabilsin diye vücut ağırlığı eklenir */
-const oneRM = (s, body) => (body < 0 ? Math.max(1, BODY - s.w) : s.w + (body ? BODY : 0)) * (1 + s.r / 30);
-const bodyOf = (ex, sets) => HELP.includes(ex) ? -1 : sets.some(s => !s.w) ? 1 : 0;
+const oneRM = (s, body) => (body < 0 ? Math.max(1, -body - s.w) : s.w + (body ? BODY : 0)) * (1 + s.r / 30);
+/* Destekli harekette vücut ağırlığı eksi işaretle tutulur. Desteği 45 kilodan fazla olan daha ağırdır, yoksa 75'ten 70 kilo desteğe inen kişi yerinde sayıyor görünür */
+const bodyOf = (ex, sets) => HELP.includes(ex) ? -Math.max(BODY, ...sets.map(s => s.w + 25)) : sets.some(s => !s.w) ? 1 : 0;
 /* Hareketin geçmişi, eskiden yeniye. until verilirse ondan önceki kayıtlar */
 function historyOf(list, ex, until = Infinity) {
   const all = list.filter(x => x.id < until).flatMap(x => x.items.filter(i => i.ex === ex && i.sets.length).map(i => ({ t: x.id, sets: i.sets }))).sort((a, b) => a.t - b.t);
@@ -50,7 +51,7 @@ function nextUp(list, program, now = Date.now()) {
 /* Biten antrenmanın özeti. Rekor: hareketin önceki bütün kayıtlarından iyi bir set */
 function summaryOf(list, x) {
   const sets = x.items.reduce((a, i) => a + i.sets.length, 0), records = x.items.filter(i => { const old = historyOf(list, i.ex, x.id); if (!old.length || !i.sets.length) return false;
-    const body = old[0].body || bodyOf(i.ex, i.sets), best = a => Math.max(...a.map(s => oneRM(s, body))); return best(i.sets) > best(old.flatMap(o => o.sets)) * 1.0001; }).map(i => i.ex);
+    const body = HELP.includes(i.ex) ? bodyOf(i.ex, [...i.sets, ...old.flatMap(o => o.sets)]) : old[0].body || bodyOf(i.ex, i.sets), best = a => Math.max(...a.map(s => oneRM(s, body))); return best(i.sets) > best(old.flatMap(o => o.sets)) * 1.0001; }).map(i => i.ex);
   return { sets, minutes: Math.max(1, Math.round(((x.end || x.id) - x.id) / 6e4)), records };
 }
 /* Yerinde sayan kaslar: programdaki ana hareketlerinden çoğu 3 haftadır ilerlemiyorsa. Puan modeli tahmindir, asıl ölçü ağırlıklardır */
@@ -76,7 +77,7 @@ function recoveryOf(list, now = Date.now()) {
   for (const x of near) {
     const hit = new Set();
     for (const i of x.items) { const e = EX[i.ex]; if (!e || e.neutral || !i.sets.length) continue;
-      const ks = Object.keys(MUSCLES).filter(k => aimsAt(e, k)), seen = ks.map(k => last[k]).filter(Boolean), body = HELP.includes(i.ex) ? -1 : list.some(y => y.items.some(z => z.ex === i.ex && z.sets.some(s => !s.w))) ? 1 : 0, top = Math.max(...i.sets.map(s => oneRM(s, body)));
+      const ks = Object.keys(MUSCLES).filter(k => aimsAt(e, k)), seen = ks.map(k => last[k]).filter(Boolean), body = HELP.includes(i.ex) ? bodyOf(i.ex, list.flatMap(y => y.items.filter(z => z.ex === i.ex).flatMap(z => z.sets))) : list.some(y => y.items.some(z => z.ex === i.ex && z.sets.some(s => !s.w))) ? 1 : 0, top = Math.max(...i.sets.map(s => oneRM(s, body)));
       if (seen.length && best[i.ex] && x.id - best[i.ex].t <= 14 * DAY_MS) { const at = Math.max(...seen), gap = !ks.every(k => last[k] !== at || vol[k] >= 2 && vol[k] <= 3.5) ? Infinity : Math.round((midnight(x.id) - midnight(at)) / DAY_MS), to = gap === 1 ? 'one' : gap === 2 ? 'two' : gap === 3 || gap === 4 ? 'long' : null; if (to) got[to].push({ ex: i.ex, d: top / best[i.ex].top - 1 }); }
       best[i.ex] = { top, t: x.id }; ks.forEach(k => hit.add(k)); }
     for (const k in MUSCLES) if (load(x, k) >= 1) hit.add(k);

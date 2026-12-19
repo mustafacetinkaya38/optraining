@@ -1,6 +1,6 @@
 # Optraining: modelin notları ve kaynakları
 
-## Güncel model (v5.14)
+## Güncel model (v5.15)
 Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu özet geçerli.
 - **Puan (100):** toparlanabilir hacim 28, frekans 20, haftalık net uyarı 12, tükenişe yakınlık 15, kas kapsamı 10, hareket seçimi 8, tekrar ve dinlenme 7. Puan büyüme tahmini değil, programın bu yaklaşıma uygunluğudur.
 - **Ana ilke:** toparlanma sınırına yaklaş, aşma. Gün aşırı çalışmada sınırlar: göğüs, biceps, triceps 2, kanat 3, ön bacak 3,5 set. Büyük kasta sınırın en az üçte ikisi, küçükte yarısı hedeflenir.
@@ -12,6 +12,18 @@ Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu öz
 - **Program kurma:** gün dağıtımları denenir, en iyisi set ekleyip çıkararak ve hareket değiştirerek iyileştirilir. Başa baş kalan ikinci dağıtım da iyileştirilir. Haftada en az 3 gün full body A / B olabilir, kollar ve büyük kaslar yer oldukça her antrenmanda çalışır.
 - **Hareketler:** yalnızca bilinen ve çoğu salonda bulunan hareketler kendiliğinden önerilir. Geniş havuzdakiler aranınca çıkar. Evde geniş tutuş chest supported row 9,5 yerine 8 puan alır, çünkü makineyle değil dambılla yapılır.
 - **Dayanak:** yönler araştırmadan, sayıların çoğu tercih ya da tahmin. Hangisinin ne olduğu aşağıdaki bölümlerde yazıyor.
+
+## v5.15: İkinci görüşün v5.14'te bulduğu hatalar (20.12.2026)
+- **Tükenişe yakınlık:** "tükenişe 1-2 tekrar kala" tükeniş (RIR 0) okunuyordu, artık 1,5. Aynı yazı programın altında ayar satırı olunca bütün tekrarları 1-2 yapıyordu, o da düzeldi. "2 tekrar kala" ve "1-2 reps in reserve" de okunur.
+- **Okuma:** "Upper (Mon, Thu)" ve "Full body (Pt, Ça, Cu)" günleriyle okunur (`daysFirst`). Günlükte "45° hip extension 20x10" ve "45 leg press 100x10" ayrı harekettir. "Pazartesi: Bench press 3x8 + drop set" tükeniş ötesi sayılır, ayrı hareket sanılıp atılmaz.
+- **Destekli barfiks:** 70 kilo ve üstü destekte her kayıt aynı çıkıyordu, gelişim ve rekor görünmüyordu. Vücut ağırlığı artık kayıtlardaki en yüksek destekten 25 kilo fazla sayılır, en az 70 (`bodyOf`).
+- **Kardiyo ve plank** "tekrarları 4-8'e çek" ve "en iyi hâline getir" ile 5-8 tekrara çevrilmez (`canLoad`).
+- **Paylaşılan programı kullanmak** çalışma yerini de alır, eski süre sınırını almaz, geri alınca ikisi de geri gelir. Sistem seçip hareketleri kendi girince de eski süre düşer.
+- **Yazılar:** hareket kalitesi puanını düşüren asıl neden yazılır: çalışmayan kaslar, az set alan kaslar, toparlanma ya da uzun antrenman (`drag`). Süre doluluğuna korumadaki kasların setleri ve aynı güne yazılan öbür antrenman da girer (`dayFull`). Hareket değiştirirken yeni hareket bir kası sınırının üstüne çıkaracaksa satırda yazar.
+- **Ekipman:** ab wheel ve stability ball crunch evde önerilmez. 45° hip extension sehpa istediği için "kablo, dambıl, barbell" seçeneğinde önerilmez.
+- **Ölçüm:** evde 32 kurulum birebir aynı. Temel ekipmanda 32 kurulum ortalama +0,17, en kötüsü -0,5 (RDL, 45° hip extension'ın yerine geçti). Salonda kurulan programları değiştiren bir şey yok, ayrıca ölçülmedi.
+- **Uygulanmayan:** tek antrenmanlı kayan döngülerde (gün aşırı gibi) sınırın %12-14 üstünü kırmızı göstermemek. Orada uzun ara olmadığı için küçük aşım da birikir. Evde "overhead extension" 7,5 puanda kaldı, ikinci görüş de onayladı.
+- **Karar bekleyen kas payları:** dar tutuş, tek kol ve diz üstü pulldown'a üst sırt 0,5 (Lusk 2010, Andersen 2014 ve 40 kişilik 2025 çalışması tutuşlar arasında trapez farkı bulmadı, hepsi EMG). Sumo deadlift'i ayrı hareket yapmak: ön bacak 0,5, kalça 1, arka bacak 0,5, iç bacak 1, bel 0,5 (Escamilla 2002 ve 2025 çalışmasında ön bacak sumo'da, arka bacak konvansiyonelde daha aktif; iç bacak payı tahmin). Decline press'lere ön omuz 0,5 (dips ile tutarlılık için, çalışma bulunamadı).
 
 ## v5.14: İkinci görüşün v5.12'de bulduğu hatalar (20.12.2026)
 - **Sınırını aşan kas yeşil görünmez:** hafta içindeki uzun ara ortalamayı kurtardığı için pazartesi, çarşamba, cuma 3 set bench yapan kişinin göğsü "iyi durumda" çıkıyordu, oysa sınırı 1,5 set. Artık kas çalıştığı her günden sonra toparlanamıyorsa ya da günlerin yarısından çoğunda gereken dinlenme eldekinin 1,25 katını buluyorsa "sınırını aşan" olur (`m.worn`). Yalnızca durum ve yazılar değişir, puan formülü aynı.
