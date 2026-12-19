@@ -1,5 +1,14 @@
 # Optraining: modelin notları ve kaynakları
 
+## v5.8: Az bulunan hareketler kendiliğinden önerilmiyor (19.12.2026)
+- **Karar:** Frontal flap, Sagittal flap ve Pendulum squat çoğu salonda bulunmuyor ya da tanınmıyor. Üçü geniş havuza geçti: aranınca ve değiştirirken çıkar, puanları aynı, ama kurulan programda, örneklerde ve önerilerde yer almaz.
+- **Yerlerine:** kanatta geniş tutuş machine pulldown (frontal) ve dar tutuş chest supported row (sagittal). Bacakta arama leg press ve hack squat gibi hareketlerden seçer. Lat pulldown (8,5) değiştirme listesinde, temel ekipmanda ilk tercih. Pullover'ların "daha iyisi" seated pullover oldu.
+- **Flap'ler çıkınca bozulanlar:** flap bisepsi çalıştırmadan kanadı çalıştırıyordu, pulldown ve row çalıştırıyor. Bu yüzden 6 salon kurulumunda biceps sınırını yarım set aşıyordu. Sınır aşımının aramadaki cezası (`worthOf`) 2,5'ten 4'e çıktı, üçüncü başlangıç (`refine`) bisepse yüklenmeyen seated pullover'ı da deniyor ve kol günü doluysa yer açıyor. Kullanıcının gördüğü puan kuralları değişmedi.
+- **Haftada 2 gün 60 dk 73'ten 66'ya düşüyordu:** tüm vücut ×2 ile tüm vücut + üst vücut ince ayardan önce başa baştı (60,71 ve 60,88), yanlışı seçiliyordu. Fark 0,5'ten azsa artık ikisi de ince ayardan geçer.
+- **"Kanat yalnızca row olmasın" cezası** gün gün değil program geneline bakıyor. A / B'de bir gün row, öbür gün pulldown olabilir.
+- **Bölme:** row seated pullover'a bölünür. Pulldown'ın önerilecek frontal izolesi kalmadığı için bölünmez (kişi flap yapıyorsa set ona eklenir).
+- **Sonuç:** 96 kurulumda v5.7.1'e göre ortalama fark salon -0,16, temel ekipman +0,12, ev -0,08. En kötüsü -1,1, en iyisi +2,1. Toparlanma sınırını aşan kas yok, salonda iki düzlem korunuyor.
+
 ## v5.7.1: İkinci görüşün ilk kullanım düzeltmeleri (19.12.2026)
 - **"Nasıl yapılır?" aramaları:** "Frontal flap" alın flebi ameliyatı videoları getiriyordu, "Dirsek destekli curl" düz curl. Uygulamanın Türkçe adları artık İngilizce aranıyor, flap'ler ve pendulum squat için özel arama var (`FIND`). En sık önerilen 33 hareketin sonuçlarına bakıldı, kalan hareketlere bakılmadı.
 - **İlk kayıtta yazılmayan tekrar** sessizce 5 diye kaydoluyordu. Artık sorulur. Önceki kaydı olan harekette boş bırakmak eskisi gibi geçen seferkini yazar.
@@ -7,7 +16,7 @@
 - **Antrenmandaki "Değiştir"** yapıştırılmış ev programında da salon makineleri gösteriyordu, artık `place()` kullanıyor.
 - **"Bana program kur"** önce gün, süre ve yeri soruyor, sistem sonra. Sistemi önceden belliyse yine en üstte.
 - **Hacim açıklamasında** 1,8 gibi sayıların ortalama olduğu yazıyor.
-- **Açık karar:** varsayılan programdan pendulum squat ve flap'ler çıkarılsın mı. Denendi: 9 salon kurulumunun 8'inde puan farkı en çok 1,3, haftada 2 gün 60 dk'da 73,1 > 67,1.
+- **Açık karar (v5.8'de çıkarıldı):** varsayılan programdan pendulum squat ve flap'ler çıkarılsın mı. Denendi: 9 salon kurulumunun 8'inde puan farkı en çok 1,3, haftada 2 gün 60 dk'da 73,1 > 67,1.
 
 ## v5.7: Uygulamayı ilk kez açan biri (19.12.2026)
 Uygulama kayıtsız ve telefon boyutunda baştan sona gezildi, takılan yerler düzeltildi. Puanlama kuralları değişmedi.

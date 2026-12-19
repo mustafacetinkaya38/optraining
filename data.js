@@ -55,12 +55,10 @@ cgpulldown|Close grip lat pulldown|lats:1,biceps:.5,rdelt:.5|9|1|close grip lat 
 sapulldown|Single arm pulldown|lats:1,biceps:.5,rdelt:.5|9|1|single arm pull down,single arm lat pull down,tek kol pull down,tek kol lat pull down,unilateral pull down|
 mpulldown|Machine pulldown (geniş tutuş)|lats:1,biceps:.5,uback:.5|9.5|1|machine pulldown,machine pull down,wide grip machine pulldown,genis tutus machine pulldown,hammer pull down,iso lateral pull down,makine pull down|
 highrow|Machine high row (dar tutuş)|lats:1,uback:.5,rdelt:1,biceps:.5|9.5|1|machine high row,high row,hammer high row,iso high row,yuksek row|
-flapf|Frontal flap|lats:1|10|1|frontal flap,flap,lat flap,cuff pull down,lateral flap,yan flap,keenan flap|
-flaps|Sagittal flap|lats:1,rdelt:1|10|1|sagittal flap,on flap,front flap,cuff pull over|
 pullup|Pull up|lats:1,biceps:.5,uback:.5|8|1.1|pull up,pull ups,barfiks,weighted pull up,agirlikli barfiks,muscle up|
 apullup|Destekli barfiks|lats:1,biceps:.5,uback:.5|8|1|assisted pull up,machine assisted pull up,assisted pull up machine,destekli barfiks,yardimli barfiks,makinede barfiks|
 chinup|Chin up|lats:1,biceps:1,uback:.5,rdelt:.5|7.5|1.1|chin up,chin ups,ters barfiks,weighted chin up|
-pullover|Cable pullover|lats:1,rdelt:.5|6.5|1|pull over,cable pull over,straight arm pull down,lat prayer,duz kol cekis,rope pull over|Ayakta yapılınca yüklenebilirlik düşer, baş üstünde kanadın kaldıracı zayıf|flaps
+pullover|Cable pullover|lats:1,rdelt:.5|6.5|1|pull over,cable pull over,straight arm pull down,lat prayer,duz kol cekis,rope pull over|Ayakta yapılınca yüklenebilirlik düşer, baş üstünde kanadın kaldıracı zayıf|spullover
 spullover|Seated pullover|lats:1,rdelt:.5|9|1|seated pull over,seated cable pull over,machine pull over,makine pull over,top half pull over,incline bench pull over|
 csrow|Chest supported row (geniş tutuş)|uback:1,lats:.5,rdelt:1,biceps:.5,cuff:.5|9.5|1|chest supported row,bench supported row,chest supported t bar row,gogus destekli row,machine row,makine row,seated machine row,chest supported machine row,hammer row,iso row,seal row,wide grip machine row,wide grip chest supported row,wide grip row,genis tutus row,genis tutus machine row|
 csrown|Chest supported row (dar tutuş)|lats:1,uback:.5,rdelt:1,biceps:.5|9.5|1|narrow grip chest supported row,close grip chest supported row,neutral grip chest supported row,narrow grip machine row,close grip machine row,dar tutus machine row,narrow grip row,close grip row,dar tutus row,dar tutus gogus destekli row,dar tutus chest supported row,dar tutus bench supported row,dar tutus makine row|
@@ -129,7 +127,6 @@ wriste|Wrist extension|forearm:1,wrist:1|9|1|wrist extension,reverse wrist curl,
 
 legext|Leg extension|quads:1|10|1|leg extension,leg extensions,bacak acma,diz ekstansiyon,quad extension,bacak uzatma,leg ext,on bacak,on bacak acma,diz acma,bacak extension,bacak uzatis|
 hack|Hack squat|quads:1,glutes:.5,adds:.5|9|1.25|hack squat,hack,machine squat,v squat|
-pendulum|Pendulum squat|quads:1,glutes:.5,adds:.5|9.5|1.25|pendulum squat,pendulum|
 beltsq|Belt squat|quads:1,glutes:.5,adds:.5|9.5|1.2|belt squat,kemerli squat|
 legpress|Leg press|quads:1,glutes:.5,adds:.5|8.5|1.2|leg press,bacak press,45 leg press,bacak itme,bacak itis|
 slegpress|Single leg press|quads:1,glutes:.5,adds:.5|9.5|1.1|single leg press,tek bacak leg press,unilateral leg press|
@@ -180,6 +177,9 @@ oly|Olimpik kaldırış|quads:.5,glutes:.5,uback:.5,fdelt:.5|4|1.5|clean and jer
 mob|Denge ve esneme|abs:0|5|1|dead hang,turkish get up,bird dog,esneme,stretching,mobilite,mobility,foam roller,yoga,pilates,scapular push up,band pull apart|
 cardio|Kardiyo|abs:0|5|1|kardiyo,cardio,kosu,yuruyus,box jump,battle rope,treadmill,bisiklet,eliptik,burpee,ip atlama,jump rope,jumping jack,mountain climber,farmer walk,farmers walk,farmer carry,hiit,yuzme,kosu bandi,eliptik bisiklet,kurek ergometresi|
 # Geniş havuz: aranır, seçilir ve puanlanır ama uygulama kendiliğinden önermez, önerilen programlar yukarıdaki listeden kurulur
+flapf|Frontal flap|lats:1|10|1|frontal flap,flap,lat flap,cuff pull down,lateral flap,yan flap,keenan flap|
+flaps|Sagittal flap|lats:1,rdelt:1|10|1|sagittal flap,on flap,front flap,cuff pull over|
+pendulum|Pendulum squat|quads:1,glutes:.5,adds:.5|9.5|1.25|pendulum squat,pendulum|
 cablepress|Cable chest press|chest:1,uchest:.5,triceps:.5,fdelt:.5|7.5|1|cable press,standing cable press,standing cable chest press,kablo press,kablo gogus press|
 hilofly|High to low cable fly|chest:1|8.5|1|high to low fly,decline cable fly,high cable fly,alt gogus cable fly|
 incdbfly|Incline dumbbell fly|uchest:1,chest:.5,fdelt:.5|6.5|1.1|incline dumbbell flye,egimli dumbbell fly|Kısa kas boyunda direnç neredeyse sıfırlanır|inccfly
@@ -194,7 +194,7 @@ ugpulldown|Underhand lat pulldown|lats:1,biceps:1,rdelt:.5|8.5|1|reverse grip la
 incdbrow|Chest supported dumbbell row|lats:1,uback:.5,rdelt:1,biceps:.5|8|1|incline dumbbell row,incline bench dumbbell row,helms row,sehpa destekli dumbbell row,gogus destekli dumbbell row|
 kroc|Kroc row|lats:1,uback:.5,rdelt:1,biceps:.5|5.5|1.3|kroc dumbbell row|Gövde savrulur, hedef kasın aldığı yük belirsizleşir|sarow
 smithrow|Smith machine row (geniş tutuş)|uback:1,lats:.5,rdelt:1,biceps:.5,erector:.5,cuff:.5|6.5|1.25|smith machine row,smith row,smith bent over row||csrow
-dbpullover|Dumbbell pullover|lats:1,chest:.5|6|1.05|dumbbell pull over,dambil pull over|Kol yukarıdayken zorlar, aşağı indikçe direnç kaybolur|flaps
+dbpullover|Dumbbell pullover|lats:1,chest:.5|6|1.05|dumbbell pull over,dambil pull over|Kol yukarıdayken zorlar, aşağı indikçe direnç kaybolur|spullover
 oarmkneel|Kneeling lat pulldown|lats:1,biceps:.5,rdelt:.5|8.5|1|half kneeling lat pull down,kneeling single arm lat pull down,diz ustu lat pull down|
 
 bbcl|Behind the back cable lateral raise|sdelt:1|9.5|1|behind back lateral raise,arkadan kablo lateral raise|
@@ -403,7 +403,7 @@ const PRESETS = [
 Machine lateral raise 2x5-8
 Pec deck fly 1x5-8
 Incline machine press 1x5-8
-Frontal flap 1x5-8
+Machine pulldown 1x5-8
 Chest supported row 1x5-8
 Kelso shrug 1x5-8
 Reverse pec deck 1x5-8
@@ -422,8 +422,8 @@ Dinlenme 3 dk` },
   { id: 'ulfb', name: 'Upper, Lower, 2 full body', text:
 `Pazartesi, Perşembe, Cumartesi: Üst
 Machine lateral raise 2x5-8
-Frontal flap 1x5-8
-Sagittal flap 1x5-8
+Machine pulldown 1x5-8
+Machine high row 1x5-8
 Pec deck fly 1x5-8
 Incline machine press 1x5-8
 Cable rear delt fly 1x5-8
@@ -445,7 +445,7 @@ Dinlenme 3 dk` },
 Machine lateral raise 2x5-8
 Pec deck fly 1x5-8
 Incline machine press 1x5-8
-Sagittal flap 1x5-8
+Machine high row 1x5-8
 Chest supported row 1x5-8
 Kelso shrug 1x5-8
 Reverse pec deck 1x5-8
