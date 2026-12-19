@@ -22,7 +22,7 @@ Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu öz
   - Snarr 2017 (15 kişi): pull up'ta orta trapez 61, kanat 80.
   - Pulldown üst sırtı row'un kabaca %60-75'i kadar çalıştırıyor. 0,5 pay bununla uyumlu.
 - **Tutuş:** orta trapez pulldown'da tutuşa göre değişmiyor (Lusk 2010, Andersen 2014, Buonsenso 2025). Dar tutuş, tek kol ve diz üstü pulldown'ın üst sırta 0 yazması bu yüzden tutarsız. Karar kullanıcıda.
-- **Row:** geniş tutuşta trapezin üç bölümü, dar tutuşta kanat daha aktif (Padovan 2025). Dar tutuş üst sırtı yine de belirgin çalıştırıyor, 0,5 düşük tarafta kalmış olabilir. Kürek kemiğini sabit tutmak ya da sıkmak genel aktiviteyi pek değiştirmiyor (Lehman 2004, Padovan 2026).
+- **Row:** geniş tutuşta trapezin üç bölümü, dar tutuşta kanat daha aktif (Padovan 2025). Dar tutuş üst sırtı yine de belirgin çalıştırıyor, 0,5 düşük tarafta kalmış olabilir. Kürek kemiklerini birleştirmeden çekince de orta trapez çalışıyor: Lehman 2004'te omuzlar öne bırakılınca %30, sıkılınca %36, fark anlamlı değil. 30 kişilik bir ön baskıda (2026, hakem onayından geçmemiş) sıkılı tutmak orta trapezi artırdı, sırtı yuvarlak bırakmak kanadı inişte artırdı. Yani lat focused row'da üst sırt payı sıfır değil ama öbür row'lardan az olabilir, 0,5 tahmin olarak kaldı.
 - **Pullover ve flap:** üst sırtı ölçen çalışma bulunamadı, pay 0 kaldı.
 - **Sınır:** hepsi EMG. Pulldown ile row'un üst sırtı ne kadar büyüttüğünü karşılaştıran sonuçlanmış çalışma bulunamadı (NCT07360236 kayıtlı, sonucu yok).
 
@@ -33,6 +33,7 @@ Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu öz
 - [Andersen ve ark. 2014, pulldown'da tutuş genişliği](https://pubmed.ncbi.nlm.nih.gov/24662157/)
 - [Padovan ve ark. 2025, dar ve geniş tutuş seated row](https://pmc.ncbi.nlm.nih.gov/articles/PMC13795292/)
 - [Padovan ve ark. 2026, row'da kürek kemiği](https://pmc.ncbi.nlm.nih.gov/articles/PMC12821611/)
+- [2026, seated row'da üç yapılış (ön baskı)](https://doi.org/10.21203/rs.3.rs-11221301/v1)
 
 ## v5.16: Alt çubuk ve günlükte açı yazısı (20.12.2026)
 - **Alt çubuk:** telefonda Puan'a geçince yarım saniye kayboluyordu. Sağdan gelen plakalar sayfayı 390'dan 438 piksele genişletiyor, sabit çubuk ekranın altına düşüyordu. `main` artık yandan taşanı kesiyor (`overflow-x: clip`).
