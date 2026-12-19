@@ -1,6 +1,6 @@
 # Optraining: modelin notları ve kaynakları
 
-## Güncel model (v5.12)
+## Güncel model (v5.13)
 Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu özet geçerli.
 - **Puan (100):** toparlanabilir hacim 28, frekans 20, haftalık net uyarı 12, tükenişe yakınlık 15, kas kapsamı 10, hareket seçimi 8, tekrar ve dinlenme 7. Puan büyüme tahmini değil, programın bu yaklaşıma uygunluğudur.
 - **Ana ilke:** toparlanma sınırına yaklaş, aşma. Gün aşırı çalışmada sınırlar: göğüs, biceps, triceps 2, kanat 3, ön bacak 3,5 set. Büyük kasta sınırın en az üçte ikisi, küçükte yarısı hedeflenir.
@@ -12,6 +12,11 @@ Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu öz
 - **Program kurma:** gün dağıtımları denenir, en iyisi set ekleyip çıkararak ve hareket değiştirerek iyileştirilir. Başa baş kalan ikinci dağıtım da iyileştirilir. Haftada en az 3 gün full body A / B olabilir, kollar ve büyük kaslar yer oldukça her antrenmanda çalışır.
 - **Hareketler:** yalnızca bilinen ve çoğu salonda bulunan hareketler kendiliğinden önerilir. Geniş havuzdakiler aranınca çıkar. Evde geniş tutuş chest supported row 9,5 yerine 8 puan alır, çünkü makineyle değil dambılla yapılır.
 - **Dayanak:** yönler araştırmadan, sayıların çoğu tercih ya da tahmin. Hangisinin ne olduğu aşağıdaki bölümlerde yazıyor.
+
+## v5.13: Deadlift ön bacağa da yazıyor (20.12.2026)
+- **Deadlift ön bacağa 0,5 set yazar** (önce 0). Dayanak: Martín-Fuentes 2020 derlemesinde ön bacak deadlift'te kalçadan daha aktif. Derleme büyümeyi değil kas aktivasyonunu ölçüyor, 0,5 yine tasarım tahmini. Sumo deadlift de aynı kayıtta.
+- **Tek başına yetmez:** yalnızca deadlift yapan kişide ön bacak "hiç çalışmıyor" yerine "az" görünür, leg extension ve doğrudan hareket hâlâ istenir.
+- **Ölçüm:** 96 kurulum × 2 hız birebir aynı, çünkü deadlift kendiliğinden önerilmiyor. Elle yazılmış 9 programda normal hızda -2,5 ile +4,2. En çok kaybeden, pull gününde deadlift yapıp ertesi gün bacak çalışan PPL ×2 (69,2'den 66,8'e).
 
 ## v5.12: İkinci görüşün v5.11'de bulduğu hatalar (19.12.2026)
 - **Her gün antrenman:** "Döngü: 1 gün" artık haftanın yedi günü olarak okunur. Önce üst üste gün kesintisi uygulanmıyordu, aynı program "Her gün" yazılınca 30, döngüyle yazılınca 37 alıyordu.

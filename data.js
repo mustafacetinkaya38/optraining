@@ -144,7 +144,7 @@ llcurl|Lying leg curl|hams:1|9|1|lying leg curl,lying hamstring curl,prone leg c
 rdl|Romanian deadlift|hams:1,glutes:1,erector:.5,adds:.5|7.5|1.4|romanian deadlift,rdl,stiff deadlift,deadlift romanya,romanya deadlift,stiff leg deadlift,sldl,romen deadlift,dumbbell rdl,smith rdl,stiff leg,dumbbell romanian deadlift,barbell rdl|
 hipext|45° hip extension|hams:1,glutes:1,erector:.5,adds:.5|9.5|1.05|45 hip extension,45 hyper,45 degree hyper,ghd,ghd raise,cable pull through,pull through,single leg back extension,single leg 45 back extension,hip extension,glute ham,hip extension hamstring|
 backext|Back extension|erector:1,glutes:.5,hams:.5|8.5|1.1|back extension,jefferson curl,hyperextension,hiperekstansiyon,bel ekstansiyon,hyper,ters hiper,reverse hyper,sirt extension,superman|
-deadlift|Deadlift|hams:1,glutes:1,erector:1,uback:.5,adds:.5|4.5|1.8|deadlift,sumo deadlift,sumo,conventional deadlift,yerden kaldiris,olu kaldiris|Uyarısına göre yorgunluğu çok yüksek|rdl
+deadlift|Deadlift|hams:1,glutes:1,erector:1,uback:.5,adds:.5,quads:.5|4.5|1.8|deadlift,sumo deadlift,sumo,conventional deadlift,yerden kaldiris,olu kaldiris|Uyarısına göre yorgunluğu çok yüksek|rdl
 rackpull|Rack pull|uback:1,erector:1,glutes:.5,hams:.5|5.5|1.6|rack pull,rack pulls,block pull|Yorgunluğu çok yüksek, sırt için destekli row daha verimli|csrow
 trapdl|Trap bar deadlift|quads:1,glutes:1,hams:.5,adds:.5,erector:.5|5|1.7|trap bar deadlift,hex bar deadlift,trap bar|Uyarısına göre yorgunluğu yüksek|legpress
 gm|Good morning|hams:1,glutes:.5,erector:1,adds:.5|5|1.5|good morning,good mornings|Bel sınırlayıcı olur|rdl

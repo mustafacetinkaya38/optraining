@@ -887,3 +887,9 @@ test('v5.12 yedek: çalışma yeri ve süre saklanır, bozuk ayar alınmaz, payl
   for (const ans of [{ gear: 'toString', time: 60 }, { gear: 'gym', time: 61 }, { gear: 'gym', time: 60, days: 'x' }, null]) assert.ok(!('ans' in sane({ ...mine, ans })));
   assert.equal(run({ ...S, text: 'squat 5x5', guest: { mine: { ...S } } }).mine.text, 'bench 3x8'); assert.equal(sane(run({ ...S, guest: { mine: null } }).mine), null);
 });
+
+test('v5.13 deadlift ön bacağa yarım set yazar ama tek başına onu tam çalıştırmış saydırmaz', () => {
+  assert.equal(D.EX.deadlift.mus.quads, .5); for (const id of ['rdl', 'gm', 'hipext']) assert.ok(!D.EX[id].mus.quads, id);
+  const q = t => E.analyze(E.parse(`Pazartesi, Çarşamba, Cuma: Full body\n${t}\nRIR 1\nDinlenme 3 dk`)).mus.quads, only = q('Deadlift 2x5'); assert.equal(only.weekly, 3); assert.equal(only.state, 'low'); assert.ok(only.gap && !only.direct, 'leg extension ve doğrudan hareket hâlâ istenir');
+  assert.ok(D.EX.deadlift.fit < 7, 'kendiliğinden önerilmez'); assert.equal(E.betterOf('deadlift'), 'rdl');
+});
