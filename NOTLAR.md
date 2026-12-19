@@ -1,5 +1,9 @@
 # Optraining: modelin notları ve kaynakları
 
+## v5.6.2: Evde dumbbell fly uyarısı (19.12.2026)
+- **"Daha iyi seçeneği olan hareketler" uyarısı** evde, uygulamanın kendi kurduğu programdaki dumbbell fly için de çıkıyordu. Tam aramada fly bilerek kalıyor: yerine bench konunca triceps toparlanma sınırını aşıyor (3 gün 75 dk ve 90 dk, 4 gün 75 dk ve 90 dk). Seçenek yalnızca eldeki alete göre bulunduysa ve değişince toparlanamayan kas artıyorsa hareket artık zayıf sayılmaz (`weakOf`).
+- **Hızlı öneri kartı** ince ayarı atladığı için fly'ı gereksiz yere bırakıyordu. Puanı artırıyorsa bench ile değişir.
+
 ## v5.6.1: Göğüs ayrımının inceleme düzeltmeleri (19.12.2026)
 - **Kanat tek düzlem denemesi** artık geride kalan kas olmasa da çalışır. Erken çıkışların arkasında kaldığı için atlanıyordu. Karşılaştırılan 78 kurulumun hiçbirinde puan değişmedi.
 - **Evde orta-alt göğüs önerisi** dumbbell fly (6/10) yerine dumbbell bench press (7/10). Önce fly eklenip hemen ardından bench ile değiştirilmesi öneriliyordu. Program kurulurken arama yine izole hareketten başlar: bench'ten başlayınca evde 3 gün 60 dk 85,1'den 82,2'ye düşüyordu.

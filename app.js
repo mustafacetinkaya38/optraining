@@ -11,7 +11,7 @@ const dayShort = (i, L) => L === 7 ? SHORT[i] : `${i + 1}`;
 const STATE = { over: $t`Sınırını aşan`, low: $t`Yetersiz`, none: $t`Hiç çalışmıyor`, good: $t`İyi durumda`, kept: $t`Korumada`, aux: $t`Puana katılmayanlar` };
 const PLANE = { frontal: $t`Kanat (frontal)`, sagittal: $t`Kanat (sagittal)` }; // haritada iki düzlemi gösteren iki parça, listede ve puanda tek Kanat
 const KEY = 'optraining';
-const VERSION = '5.6.1'; // her yayında artır
+const VERSION = '5.6.2'; // her yayında artır
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -43,7 +43,7 @@ function why(id) {
       return b.length ? $t`Hafta boyunca biriken etki düşük: ${names(b)}. Araya giren boş günler kazancın çoğunu geri alıyor.` : (mid => mid.length && mid.every(k => M(k).freq < 2.9) ? $t`Kas kaybını karşılıyor ama hedefin altında kalanlar: ${names(mid)}. Haftada 2 kez çalışan kas, aradaki boş günlerde kazancının bir kısmını geri verir. Set eklemek burada az kazandırır, asıl artış frekanstan gelir.` : mid.some(k => M(k).worn) ? $t`Toparlanmadan çalıştıkları için etkisi düşük kalan kaslar: ${names(mid.filter(k => M(k).worn))}. Araya gün koymak ya da seti azaltmak bu puanı artırır.` : mid.length ? $t`Kas kaybını karşılıyor ama hedefin altında kalanlar: ${names(mid)}. Daha az boş gün ya da toparlanabildiğin kadar ek set bu puanı artırır.` : ks.some(k => !M(k).freq) ? $t`Çalışan kaslarda biriken etki yeterli. Puanı hiç çalışmayanlar düşürüyor: ${names(ks.filter(k => !M(k).freq))}.` : $t`Biriken etki, boş günlerdeki kas kaybını rahatça karşılıyor.`)(ks.filter(k => M(k).freq && M(k).netScore < .85)); }
     case 'rir': return unsaid ? $t`Programda yazmıyor; ${S.rir < 0 ? $t`tükeniş ötesi` : S.rir === 0 ? $t`tükeniş` : $t`${S.rir} tekrar kala`} varsaydım. Yanlışsa Program sekmesindeki ayarlardan değiştir.` : $t`En iyisi 1-2 tekrar kala bitirmek. Her seti tükenişe götürmek toparlanmayı uzatır, tükenişten uzak biten set ise kası daha az büyütür.`;
     case 'fit': { const used = [...new Set(S.prog.sessions.flatMap(s => s.items.map(i => i.ex)))].filter(e => EX[e] && !EX[e].neutral);
-      const w = used.filter(e => betterOf(e, place())), mid = used.filter(e => EX[e].fit < 9.5).sort((a, b) => EX[a].fit - EX[b].fit);
+      const w = weakOf(S.prog, { ...fb(), gear: place() }).filter(e => used.includes(e)), mid = used.filter(e => EX[e].fit < 9.5).sort((a, b) => EX[a].fit - EX[b].fit);
       return w.length ? $t`Daha iyi seçeneği olan hareketler: ${w.slice(0, 4).map(e => EX[e].name).join(', ')}. Stabil ve hedef kası doğrudan çalıştıran hareketler daha yüksek puan alır.` : $t`Hareketler stabil ve hedef kası doğrudan çalıştırıyor. ${mid.length ? $t`Tam puanın altındakiler: ${mid.slice(0, 3).map(e => `${EX[e].name} (${num(EX[e].fit)})`).join(', ')}.` : ''}`; }
     case 'full': { const m = ks.filter(k => !M(k).freq), h = ks.filter(k => M(k).freq && M(k).net < 1);
       return m.length ? $t`Hiç doğrudan çalışmayan: ${names(m)}.` : h.length ? $t`Ancak koruma düzeyinde kalan: ${names(h)}.` : $t`Büyük kasların hepsi programda.`; }

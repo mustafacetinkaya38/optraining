@@ -697,3 +697,10 @@ test('evde önerilen göğüs hareketi hemen ardından değiştirilmek istenmiyo
   const s = E.suggest(p, { gear: 'home' }).find(x => x.program.sessions.some(s => s.items.some(i => i.ex === 'dbbench'))); assert.ok(s);
   assert.ok(!E.suggest(s.program, { gear: 'home' }).some(x => /Dumbbell (fly|bench)/.test(x.why + x.title) && /değiştir/.test(x.title)));
 });
+
+test('uygulama kendi kurduğu ev programındaki harekete zayıf demiyor', () => {
+  const home = { gear: 'home' }, ids = p => p.sessions.flatMap(s => s.items.map(i => i.ex));
+  const full = E.buildPlan({ ...home, days: [0, 2, 4], time: 75 }); assert.ok(ids(full).includes('dbfly'), 'deneme fly içeren programla yapılmalı'); assert.deepEqual(E.weakOf(full, home), []);
+  for (const [days, time] of [[[0, 3], 60], [[0, 2, 4], 60], [[0, 1, 3, 5], 75]]) assert.deepEqual(E.weakOf(E.buildPlan({ ...home, days, time, quick: true }), home), [], days + ' ' + time);
+  const p = E.parse('Pazartesi, Perşembe: A\nDumbbell fly 2x8\nDumbbell row 2x8'); assert.deepEqual(E.weakOf(p, home), ['dbfly'], 'triceps boşsa bench önerilir'); assert.ok(E.weakOf(p, { gear: 'gym' }).includes('dbfly'), 'salonda hep daha iyisi var');
+});

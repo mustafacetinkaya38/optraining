@@ -694,6 +694,14 @@ function betterOf(id, gear = 'gym') {
   const alt = EX[id]?.alt; if (!alt || canDo(alt, gear)) return alt || null;
   const k = MUSCLE_IDS.find(m => isMain(id, m)); return (GEAR_PICKS[gear][k] || []).find(x => x !== id && EX[x].fit >= EX[id].fit + 1) || null;
 }
+/* Hareketi değiştirir; yenisi o antrenmanda zaten varsa setler birleşir. only: yalnızca bu antrenmanda */
+const replaceEx = (p, id, alt, only = null) => { for (const s of p.sessions) if (!only || s === only) s.items = s.items.filter(i => { if (i.ex !== id) return true; const had = s.items.find(x => x !== i && x.ex === alt); if (had) { had.sets = Math.max(had.sets, Math.min(3, had.sets + i.sets)); return false; } i.ex = alt; return true; }); return p; };
+/* Programda gerçekten daha iyi seçeneği olan hareketler. Seçenek yalnızca eldeki alete göre bulunduysa ve yerine konunca toparlanamayan kas artıyorsa (evde fly yerine bench, triceps dolu) zayıf denmez */
+function weakOf(program, opts = {}) {
+  const gear = opts.gear || 'gym', ids = new Set(); eachItem(program, i => { if (betterOf(i.ex, gear)) ids.add(i.ex); });
+  const over = p => { const r = analyze(p, opts); return r.keys.filter(k => r.mus[k].tight || r.mus[k].tired.length).length; }; let now = null;
+  return [...ids].filter(id => { const alt = betterOf(id, gear); return alt === EX[id].alt || over(replaceEx(clone(program), id, alt)) <= (now ??= over(program)); });
+}
 function suggest(program, fallback) {
   const base = analyze(program, fallback); fallback = { ...fallback, none: (fallback?.keep || []).filter(k => !base.mus[k].freq) };
   const out = [], gear = fallback?.gear || 'gym', picks = gear === 'gym' ? BEST : GEAR_PICKS[gear]; // salonda izole hareket: eklenen set başka kası (korumadakini de) çalıştırmasın
@@ -939,6 +947,7 @@ function buildPlan({ days = [0, 2, 4], cycle = 7, time = 60, gear = 'gym', focus
   }
   if (!quick) done = refine(done, { ...fb, gear, cap, picks });
   if (!quick) done = alternate(done, { ...fb, gear, cap, picks });
+  if (quick) done.sessions.forEach((s, n) => { for (const { ex } of [...s.items]) { const alt = betterOf(ex, gear); if (!alt || own.includes(ex)) continue; const t = clone(done); replaceEx(t, ex, alt, t.sessions[n]); if (worthOf(t, { ...fb, gear, picks }) > worthOf(done, { ...fb, gear, picks })) done = t; } }); // ince ayar atlandığı için zayıf hareket burada değişir
   if (analyze(done, fb).keys.some(k => analyze(done, fb).mus[k].tired.length)) { const t = easeOff(done, { ...fb, gear }); if (worthOf(t, { ...fb, gear, picks }) > worthOf(done, { ...fb, gear, picks }) - 3) done = t; } // toparlanamayan kas bırakma
   const order = [...focus, ...Object.keys(PLAN_ORDER)]; for (const s of done.sessions) { const pos = i => { const n = order.findIndex(k => isMain(i.ex, k)); return n < 0 ? 99 : n; }; s.items = s.items.map((x, i) => [x, i]).sort((a, b) => pos(a[0]) - pos(b[0]) || a[1] - b[1]).map(x => x[0]); } // sonradan eklenen hareket kendi kasının yanına gelir
   for (const s of done.sessions) delete s.mus;
@@ -1047,4 +1056,4 @@ const partState = (m, plane) => plane && (plane === latMissing(m) || (latAided(m
 const planesIn = p => new Set(p.sessions.filter(s => s.days.length).flatMap(s => s.items.map(i => LAT_PLANE[i.ex]).filter(Boolean)));
 const planesLost = (p, q) => { const left = planesIn(q); return [...planesIn(p)].filter(x => !left.has(x)); };
 
-if (typeof module !== 'undefined') module.exports = { isolates, betterOf, sideMuscles, restOf, BAR, latSets, latMissing, latAided, planeTip, partState, planesLost, toLang, minutesOf, TIME_SETS, shiftDays, kindOf, systemOf, bestOfSystem, isoParts, applyIso, parse, parseSets, matchExercise, serialize, analyze, suggest, focusCheck, verdict, stimulus, ATROPHY, nearOf, topUp, swapIn, polish, refine, choices, worthOf, nearUp, easeOff, oftenOf, fasterSystems, fillSystem, buildPlan, DAYS_FOR, GEAR_PICKS, canDo, DAYS, CATS };
+if (typeof module !== 'undefined') module.exports = { isolates, betterOf, weakOf, sideMuscles, restOf, BAR, latSets, latMissing, latAided, planeTip, partState, planesLost, toLang, minutesOf, TIME_SETS, shiftDays, kindOf, systemOf, bestOfSystem, isoParts, applyIso, parse, parseSets, matchExercise, serialize, analyze, suggest, focusCheck, verdict, stimulus, ATROPHY, nearOf, topUp, swapIn, polish, refine, choices, worthOf, nearUp, easeOff, oftenOf, fasterSystems, fillSystem, buildPlan, DAYS_FOR, GEAR_PICKS, canDo, DAYS, CATS };
