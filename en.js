@@ -353,6 +353,7 @@ const EN = {
   "{0}, {1} set, yaklaşık {2} dk": "{0}, {1} sets, about {2} min",
   "Başka seç": "Choose another",
   "Cevapları değiştir": "Change answers",
+  "Kullan'a basana kadar şimdiki programın değişmez.": "Your current program stays as it is until you tap Use it.",
   "şu anki": "current",
   "{0} çalışmaz": "would miss {0}",
   "{0} yerine": "Instead of {0}",

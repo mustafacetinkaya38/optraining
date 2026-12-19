@@ -828,3 +828,24 @@ test('önizleme, paylaşım ve yedek: kaydetmeden uygulanmaz, adres ve dil bozul
   const url = new Function('location', 'LANG', 'encodeShare', `return (${app.match(/const shareUrl = (async \(\) => .*);/)[1]})()`);
   return Promise.all([['https://a.b/optraining/index.html?x=1#puan', 'en', 'https://a.b/optraining/en/?p=K#puan'], ['https://a.b/optraining/', 'tr', 'https://a.b/optraining/?p=K#puan']].map(async ([href, lang, want]) => assert.equal(await url({ href }, lang, async () => 'K'), want)));
 });
+
+test('kas payları: kalça açan hareketler iç bacağa, ters tutuş pulldown üst sırta yazar, dumbbell pullover göğüs hareketidir', () => {
+  for (const id of ['rdl', 'hipext', 'deadlift', 'gm']) assert.equal(D.EX[id].mus.adds, .5, id);
+  assert.equal(D.EX.ugpulldown.mus.uback, D.EX.chinup.mus.uback); assert.deepEqual(D.EX.dbpullover.mus, { chest: 1, lats: .5 }); assert.ok(!D.LAT_PLANE.dbpullover, 'yarım set kanadın düzlemini çalışmış saydırmaz');
+  const m = E.analyze(E.parse('Pazartesi, Perşembe: A\nDumbbell pullover 2x8')).mus; assert.ok(m.chest.freq === 2 && !m.lats.planes.length); assert.equal(E.betterOf('dbpullover', 'gym'), 'pecdeck'); assert.equal(E.betterOf('dbpullover', 'home'), 'dbbench');
+});
+
+test('evde iki dambıllı destekli row aynı puanı alır, salonda makine row 9,5 kalır', () => {
+  assert.equal(D.fitOf(D.EX.csrow, 'home'), D.EX.incdbrow.fit); for (const g of ['gym', 'basic', undefined]) assert.equal(D.fitOf(D.EX.csrow, g), 9.5);
+  assert.ok(E.choices({ name: 'Sırt', mus: ['lats', 'uback'] }, 'uback', { gear: 'home' }).includes('csrow'), 'puanı düşse de evde önerilebilir');
+  const p = E.parse('Pazartesi, Perşembe: A\nChest supported row 3x8'), at = gear => E.analyze(p, { gear }).raw; assert.ok(at('home') < at('gym')); assert.equal(at('gym'), E.analyze(p).raw);
+});
+
+test('program arama: her gün tüm vücut kaba puanda geride kalsa da deneniyor', () => {
+  for (const [gear, time, least] of [['basic', 75, 93.5], ['basic', 60, 90], ['home', 75, 92]]) { const r = E.analyze(E.buildPlan({ gear, time, days: [0, 2, 4] }), { gear }); assert.ok(r.raw >= least, `${gear} ${time} ${r.raw}`); }
+});
+
+test('cevaplardan kurulan program: programı olan kişide "Kullan" beklenir, vazgeçince cevaplar da geri alınır', () => {
+  const app = require('fs').readFileSync(`${__dirname}/app.js`, 'utf8');
+  assert.match(app, /D\.preview = D\.asked = D\.had && !S\.demo; touch\(\)/); assert.match(app, /if \(preview\) unask\(before\)/);
+});

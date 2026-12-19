@@ -1,6 +1,6 @@
 # Optraining: modelin notları ve kaynakları
 
-## Güncel model (v5.10)
+## Güncel model (v5.11)
 Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu özet geçerli.
 - **Puan (100):** toparlanabilir hacim 28, frekans 20, haftalık net uyarı 12, tükenişe yakınlık 15, kas kapsamı 10, hareket seçimi 8, tekrar ve dinlenme 7. Puan büyüme tahmini değil, programın bu yaklaşıma uygunluğudur.
 - **Ana ilke:** toparlanma sınırına yaklaş, aşma. Gün aşırı çalışmada sınırlar: göğüs, biceps, triceps 2, kanat 3, ön bacak 3,5 set. Büyük kasta sınırın en az üçte ikisi, küçükte yarısı hedeflenir.
@@ -10,8 +10,20 @@ Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu öz
 - **Set kalitesi:** 1-2 tekrar kala bitirmek, 4-8 tekrar ve 3 dakika dinlenme tam puan. İzole harekette 2,5 dakika yeter. Kısa dinlenme, kasın o günkü ilk tam setinden sonraki bütün setlerini düşürür.
 - **Seans:** 15 setten sonra etki yavaşça azalır. 45 / 60 / 75 / 90 dakikaya en çok 10 / 13 / 17 / 20 set yazılır. Aynı güne iki antrenman yazılmışsa bu sınırı paylaşırlar.
 - **Program kurma:** gün dağıtımları denenir, en iyisi set ekleyip çıkararak ve hareket değiştirerek iyileştirilir. Başa baş kalan ikinci dağıtım da iyileştirilir. Haftada en az 3 gün full body A / B olabilir, kollar ve büyük kaslar yer oldukça her antrenmanda çalışır.
-- **Hareketler:** yalnızca bilinen ve çoğu salonda bulunan hareketler kendiliğinden önerilir. Geniş havuzdakiler aranınca çıkar.
+- **Hareketler:** yalnızca bilinen ve çoğu salonda bulunan hareketler kendiliğinden önerilir. Geniş havuzdakiler aranınca çıkar. Evde geniş tutuş chest supported row 9,5 yerine 8 puan alır, çünkü makineyle değil dambılla yapılır.
 - **Dayanak:** yönler araştırmadan, sayıların çoğu tercih ya da tahmin. Hangisinin ne olduğu aşağıdaki bölümlerde yazıyor.
+
+## v5.11: Kas payları kaynaklarla incelendi (19.12.2026)
+- **Payların büyüklüğü yine tasarım tahmini.** Aşağıdaki çalışmalar hangi kasın çalıştığını gösteriyor. Çoğu EMG ya da model kuvveti ölçüyor, büyümeyi değil. Bazılarının yalnızca özeti okundu.
+- **İç bacak 0,5:** 45° hip extension, deadlift ve good morning, RDL ile aynı payı alır. Adductor magnus'un kalça açma gücü bacak kapama gücünün iki katından fazla (Takahashi 2025), deadlift'te arka parçası en yüksek kuvvet grubunda (Collings 2026). 45° hip extension ve good morning'de iç bacağı doğrudan ölçen çalışma bulunamadı, pay aynı eklem hareketine dayanıyor.
+- **Underhand lat pulldown üst sırta 0,5:** orta trapez ters ve düz tutuşta farklı çıkmadı (Lusk 2010). Chin up'ın 0,5'i kaldı, alt trapez orada da belirgin çalışıyor (Youdas 2010).
+- **Dumbbell pullover artık göğüs hareketi:** göğüs 1, kanat 0,5. Barla yapılan pullover'da göğüs daha çok, kanat straight-arm pulldown'dan çok daha az çalışıyor (Muyor 2022). Dambıl ve bar arasında fark yok (Campos 2017). Yarım set kanadın düzlemini çalışmış saydırmaz.
+- **Değişmeyenler:** RDL, chin up, cable ve seated pullover. Dar tutuş pulldown'ın arka omuz payı (0,5) kullanıcı kararı: Signorile 2002 dar ve geniş tutuş arasında fark bulmadı. Deadlift'te ön bacak payı 0 kaldı, oysa bir derlemede (Martín-Fuentes 2020) ön bacak kalçadan daha aktif. Açık konu.
+- **Evde row:** geniş tutuş chest supported row evde 8 puan, sehpa destekli dumbbell row ile aynı (`homeFit`, `fitOf`). Salonda ve temel ekipmanda 9,5. Evde önerilebilir kalır. Puan bunun için kişinin çalıştığı yeri de bilir (`fb().gear`).
+- **Program arama:** "her gün tüm vücut" dağıtımı kaba elemede ilk beşe giremeyince hiç denenmiyordu. Artık üst üste gün yoksa hep denenir (`buildPlan`, `plans`). Bu düzeltme olmadan yeni paylar temel ekipman 3 gün 75 dakikayı 94,0'dan 90,5'e düşürüyordu.
+- **Sonuç (96 kurulum × 2 hız, v5.10'a göre, iki değişiklik birlikte):** normal hızda salon +0,12, temel +0,21, ev +0,64; yavaşta salon +0,21, temel -0,01, ev -0,01. En kötüsü -1,3 (temel ekipman 3 gün 60 dk, yavaş hız), en iyisi +6,0 (evde 3 gün 75 dk: 87,3'ten 93,3'e). Örnek ve sistemlerde paylar ortalama +0,13 katıyor.
+- **"Bana program kur":** programı olan kişide kurulan program "Kullan" denmeden kaydedilmez. Vazgeçince, Esc'de ya da dışarı dokununca cevaplar, öncelikli ve korumadaki kaslar da eski hâline döner. Programı olmayanda hemen kaydedilir, pencere kapanınca kaybolmasın.
+- **Yapılmadı:** hacim hedefini her günün kendi arasına göre hesaplamak (`dose`). 96 kurulumda ortalama -0,9, en kötüsü -3,3 puan. Toparlanma düzelmiyor, yetersiz kas azalmıyor. Aynı antrenman 2 ve 3 günlük aralarla tekrarlanınca kısa ara sayılmaya devam eder.
 
 ## v5.10: İkinci görüşün bulduğu hatalar (19.12.2026)
 - **Kısa dinlenme cezası** yalnızca aynı satırdaki sonraki setlere işliyordu: 30 saniye dinlenmeyle 3 set bench 4,2 puan kaybederken, aynı setler üç satıra bölününce 0,7 kaybediyordu. Artık kasın o günkü ilk 1 tam seti dinç sayılır (yardımcı set yarım), sonrakilerin hepsi kesinti alır (`analyze`, `fresh`). Örnekte iki yazılış da 2,7 puan kaybeder. Aynı hareketi satırlara bölmek sonucu değiştirmez, önce row yapmak bisepsin uyarısını düşürmez. Hareketlerin sırası, uygunlukları farklıysa kısa dinlenmede küçük bir fark yaratır. Yardımcı kasın kesintisi tek satırda eskisinden biraz yumuşak: iki yarım set bir dinç set eder.
@@ -287,6 +299,14 @@ Maeo ve ark. (2022) overhead extension ile triceps uzun başında %28,5, pushdow
 - [Nunes ve ark. 2021, hareket sırası](https://pubmed.ncbi.nlm.nih.gov/32077380/)
 - [Coratella ve ark. 2023, curl'de tutuş ve biceps](https://pubmed.ncbi.nlm.nih.gov/36976950/)
 - [Maeo ve ark. 2022, triceps](https://pubmed.ncbi.nlm.nih.gov/35819335/)
+- [Takahashi ve ark. 2025, adductor magnus kalçayı açar](https://pubmed.ncbi.nlm.nih.gov/40139264/)
+- [Collings ve ark. 2026, deadlift ve squat'ta iç bacak kuvvetleri](https://pubmed.ncbi.nlm.nih.gov/41931009/)
+- [Martín-Fuentes ve ark. 2020, deadlift derlemesi](https://pubmed.ncbi.nlm.nih.gov/32107499/)
+- [Lusk ve ark. 2010, pulldown'da tutuş](https://pubmed.ncbi.nlm.nih.gov/20543740/)
+- [Signorile ve ark. 2002, pulldown'da el konumu](https://pubmed.ncbi.nlm.nih.gov/12423182/)
+- [Youdas ve ark. 2010, pull up ve chin up](https://pubmed.ncbi.nlm.nih.gov/21068680/)
+- [Muyor ve ark. 2022, pullover ve straight-arm pulldown](https://www.mdpi.com/2076-3417/12/21/11138)
+- [Campos ve ark. 2017, barla ve dambılla pullover](https://www.scielo.br/j/rbme/a/hgLVvr5bbPXfTmnJFrjmDFy/)
 
 ## Bağımsızlık notu
 

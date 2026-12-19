@@ -142,12 +142,12 @@ slcurl|Seated leg curl|hams:1|10|1|seated leg curl,seated hamstring curl,oturara
 nordic|Nordic curl|hams:1|7|1.3|nordic curl,nordic hamstring curl,nordic|
 llcurl|Lying leg curl|hams:1|9|1|lying leg curl,lying hamstring curl,prone leg curl,yatarak leg curl,yuzustu leg curl,yuzustu hamstring curl,standing leg curl|
 rdl|Romanian deadlift|hams:1,glutes:1,erector:.5,adds:.5|7.5|1.4|romanian deadlift,rdl,stiff deadlift,deadlift romanya,romanya deadlift,stiff leg deadlift,sldl,romen deadlift,dumbbell rdl,smith rdl,stiff leg,dumbbell romanian deadlift,barbell rdl|
-hipext|45° hip extension|hams:1,glutes:1,erector:.5|9.5|1.05|45 hip extension,45 hyper,45 degree hyper,ghd,ghd raise,cable pull through,pull through,single leg back extension,single leg 45 back extension,hip extension,glute ham,hip extension hamstring|
+hipext|45° hip extension|hams:1,glutes:1,erector:.5,adds:.5|9.5|1.05|45 hip extension,45 hyper,45 degree hyper,ghd,ghd raise,cable pull through,pull through,single leg back extension,single leg 45 back extension,hip extension,glute ham,hip extension hamstring|
 backext|Back extension|erector:1,glutes:.5,hams:.5|8.5|1.1|back extension,jefferson curl,hyperextension,hiperekstansiyon,bel ekstansiyon,hyper,ters hiper,reverse hyper,sirt extension,superman|
-deadlift|Deadlift|hams:1,glutes:1,erector:1,uback:.5|4.5|1.8|deadlift,sumo deadlift,sumo,conventional deadlift,yerden kaldiris,olu kaldiris|Uyarısına göre yorgunluğu çok yüksek|rdl
+deadlift|Deadlift|hams:1,glutes:1,erector:1,uback:.5,adds:.5|4.5|1.8|deadlift,sumo deadlift,sumo,conventional deadlift,yerden kaldiris,olu kaldiris|Uyarısına göre yorgunluğu çok yüksek|rdl
 rackpull|Rack pull|uback:1,erector:1,glutes:.5,hams:.5|5.5|1.6|rack pull,rack pulls,block pull|Yorgunluğu çok yüksek, sırt için destekli row daha verimli|csrow
 trapdl|Trap bar deadlift|quads:1,glutes:1,hams:.5,adds:.5,erector:.5|5|1.7|trap bar deadlift,hex bar deadlift,trap bar|Uyarısına göre yorgunluğu yüksek|legpress
-gm|Good morning|hams:1,glutes:.5,erector:1|5|1.5|good morning,good mornings|Bel sınırlayıcı olur|rdl
+gm|Good morning|hams:1,glutes:.5,erector:1,adds:.5|5|1.5|good morning,good mornings|Bel sınırlayıcı olur|rdl
 swing|Kettlebell swing|glutes:1,hams:.5,erector:.5|4.5|1.1|kettlebell swing,kb swing,swing,russian swing|Hızlı ve yaylanarak yapılır, kası yeterince yüklemez|hipthrust
 hipthrust|Hip thrust|glutes:1|9.5|1.1|hip thrust,hip thrust machine,machine hip thrust,frog pump,barbell hip thrust,kalca itis,hip bridge,kalca kaldirma,kalca press|
 gbridge|Glute bridge|glutes:1|8.5|1.1|glute bridge,barbell glute bridge,kas glute bridge,kalca kopru,kopru|
@@ -191,10 +191,10 @@ wpushup|Weighted push up|chest:1,uchest:.5,triceps:.5,fdelt:.5|6|1|deficit push 
 dpushup|Diamond push up|triceps:1,chest:1,uchest:.5,fdelt:.5|5.5|1|elmas sinav,close grip push up,dar sinav||mdip
 
 npullup|Neutral grip pull up|lats:1,biceps:.5,uback:.5,rdelt:.5|7.5|1.1|hammer grip pull up,notr tutus barfiks,paralel tutus barfiks|
-ugpulldown|Underhand lat pulldown|lats:1,biceps:1,rdelt:.5|8.5|1|reverse grip lat pull down,reverse grip pull down,underhand pull down,supinated lat pull down,ters tutus lat pull down,ters tutus pull down|
+ugpulldown|Underhand lat pulldown|lats:1,biceps:1,rdelt:.5,uback:.5|8.5|1|reverse grip lat pull down,reverse grip pull down,underhand pull down,supinated lat pull down,ters tutus lat pull down,ters tutus pull down|
 kroc|Kroc row|lats:1,uback:.5,rdelt:1,biceps:.5|5.5|1.3|kroc dumbbell row|Gövde savrulur, hedef kasın aldığı yük belirsizleşir|sarow
 smithrow|Smith machine row (geniş tutuş)|uback:1,lats:.5,rdelt:1,biceps:.5,erector:.5,cuff:.5|6.5|1.25|smith machine row,smith row,smith bent over row||csrow
-dbpullover|Dumbbell pullover|lats:1,chest:.5|6|1.05|dumbbell pull over,dambil pull over|Kol yukarıdayken zorlar, aşağı indikçe direnç kaybolur|spullover
+dbpullover|Dumbbell pullover|chest:1,lats:.5|6|1.05|dumbbell pull over,dambil pull over|Kol yukarıdayken zorlar, aşağı indikçe direnç kaybolur|pecdeck
 oarmkneel|Kneeling lat pulldown|lats:1,biceps:.5,rdelt:.5|8.5|1|half kneeling lat pull down,kneeling single arm lat pull down,diz ustu lat pull down|
 
 bbcl|Behind the back cable lateral raise|sdelt:1|9.5|1|behind back lateral raise,arkadan kablo lateral raise|
@@ -303,6 +303,9 @@ slcalf|Single leg calf raise|calves:1|8|1|tek ayak calf raise,tek bacak calf rai
   };
 }).filter(Boolean);
 const EX = Object.fromEntries(EXERCISES.map(e => [e.id, e]));
+/* Evde (dambıl ve sehpa) makinede yapılamayan hareketin puanı: göğüs destekli row orada dambılla yapılır, öbür dambıllı row ile aynı puanı alır */
+EX.csrow.homeFit = EX.incdbrow.fit;
+const fitOf = (e, gear) => gear === 'home' && e.homeFit || e.fit;
 /* Çok eklemli hareketler: daha çok kas ve nefes yükü, setler arası daha uzun dinlenme ister. Kalanlar izole sayılır */
 const BIG = new Set(('mpress incmpress smithinc smithbench bench incbench dbbench incdb decbench mdecpress dips pushup cablepress larsen sqpress wpushup dpushup pulldown cgpulldown sapulldown mpulldown highrow pullup apullup chinup csrow csrown sarow cablerow cablewrow tbar bbrow tbarn meadows bbrown dbrow invrow ' +
   'npullup ugpulldown incdbrow kroc smithrow oarmkneel upright mohp smithohp dbohp ohp landpress pike arnold seatedohp viking cableohp kbpress mdip jmpress cgbench benchdip smithcg hack pendulum beltsq legpress slegpress smithsq squat bwsquat fsquat goblet bss stepup lunge revhack vlegpress smithsplit rlunge cyclist ssb boxsq zercher sumosq spanish pistol ' +
@@ -534,9 +537,9 @@ Calf raise 4x15` },
    Ekranda Kanat (frontal) ve Kanat (sagittal) diye görünür; toparlanma ve puan için tek kastır */
 const LAT_PLANE = Object.fromEntries([
   ...['pulldown', 'mpulldown', 'flapf', 'pullup', 'apullup'].map(id => [id, 'frontal']),
-  ...['cgpulldown', 'sapulldown', 'flaps', 'chinup', 'pullover', 'spullover', 'csrown', 'sarow', 'cablerow', 'tbarn', 'meadows', 'bbrown', 'dbrow', 'highrow', 'npullup', 'ugpulldown', 'incdbrow', 'kroc', 'dbpullover', 'oarmkneel'].map(id => [id, 'sagittal']),
+  ...['cgpulldown', 'sapulldown', 'flaps', 'chinup', 'pullover', 'spullover', 'csrown', 'sarow', 'cablerow', 'tbarn', 'meadows', 'bbrown', 'dbrow', 'highrow', 'npullup', 'ugpulldown', 'incdbrow', 'kroc', 'oarmkneel'].map(id => [id, 'sagittal']),
 ]);
 /* Hareketin ana hedefi. Row ve sagittal flap arka omza da 1 set yazar ama sırt hareketidir: arka omuz günü hareketi ya da arka omuz seçeneği sayılmaz */
 const aimsAt = (e, k) => e.mus[k] === 1 && !(k === 'rdelt' && Object.entries(e.mus).some(([m, c]) => m !== k && c === 1));
 for (const p of PRESETS) p.name = $n(p.name);
-if (typeof module !== 'undefined') module.exports = { aimsAt, PART_TR, MUSCLES, EXERCISES, POOL, EX, LAT_PLANE, PRESETS, SYSTEMS, PARTS, PART_NAME, systemSessions, systemText };
+if (typeof module !== 'undefined') module.exports = { fitOf, aimsAt, PART_TR, MUSCLES, EXERCISES, POOL, EX, LAT_PLANE, PRESETS, SYSTEMS, PARTS, PART_NAME, systemSessions, systemText };
