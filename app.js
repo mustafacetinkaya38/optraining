@@ -12,7 +12,7 @@ const STATE = { over: $t`Sınırını aşan`, low: $t`Yetersiz`, none: $t`Hiç �
 const PLANE = { frontal: $t`Kanat (frontal)`, sagittal: $t`Kanat (sagittal)` }; // haritada iki düzlemi gösteren iki parça, listede ve puanda tek Kanat
 const PLANE_NOTE = $t`<p class="small">Kanat iki yönden çalışır. Frontal: kol yandan aşağı iner, geniş tutuş pulldown gibi. Sagittal: kol önden geriye çekilir, dar tutuş row gibi.</p>`;
 const KEY = 'optraining';
-const VERSION = '5.16'; // her yayında artır
+const VERSION = '5.17'; // her yayında artır
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -421,7 +421,7 @@ function swapped(p, w, id) {
   return q;
 }
 /* Hareket adı tanıdık gelmeyen için: YouTube araması, yeni sekmede. Uygulamanın Türkçe adlarıyla video çıkmıyor, onlar İngilizce aranır. FIND: düz adı alakasız sonuç veren hareketler */
-const FIND = { flapf: 'keenan flaps frontal plane lats', flaps: 'keenan flaps sagittal plane lats', pendulum: 'pendulum squat guide', spullover: 'seated cable pullover lats' };
+const FIND = { flapf: 'keenan flaps frontal plane lats', flaps: 'keenan flaps sagittal plane lats', pendulum: 'pendulum squat guide', spullover: 'seated cable pullover lats', larow: 'lat focused cable row technique' };
 const howTo = (e, full) => $t`<a class="how" href="https://www.youtube.com/results?search_query=${encodeURIComponent(FIND[e.id] || (EN[e.tr] ? `${EN[e.tr]} exercise` : $t`${e.name} nasıl yapılır`))}" target="_blank" rel="noopener">${full ? $t`${e.name} nasıl yapılır?` : $t`Nasıl yapılır?`}</a>`;
 const gearNow = () => D.a.gear;
 const helps = e => Object.keys(e.mus).filter(k => e.mus[k] >= .5 && !SMALL.includes(k));

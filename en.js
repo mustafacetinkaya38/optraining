@@ -647,6 +647,8 @@ const EN = {
   "Chest supported row (geniş tutuş)": "Chest supported row (wide grip)",
   "Chest supported row (dar tutuş)": "Chest supported row (close grip)",
   "Single arm machine row (dar tutuş)": "Single arm machine row (close grip)",
+  "Lat pulldown (geniş tutuş)": "Lat pulldown (wide grip)",
+  "Lat focused row (dar tutuş)": "Lat focused row (close grip)",
   "Seated cable row (dar tutuş)": "Seated cable row (close grip)",
   "Seated cable row (geniş tutuş)": "Seated cable row (wide grip)",
   "T-bar row (geniş tutuş)": "T-bar row (wide grip)",

@@ -50,7 +50,7 @@ mdecpress|Machine decline press|chest:1,triceps:.5|9|1|machine decline press,dec
 dips|Dips|chest:1,triceps:1,fdelt:.5|7|1.2|dips,dip,triceps dips,tricep dips,paralel,weighted dips,paralel bar|
 pushup|Push up|chest:1,uchest:.5,triceps:.5,fdelt:.5|5|1|push up,push ups,sinav,snav|Yük artırmak zor, tükeniş yüksek tekrara kayar|mpress
 
-pulldown|Lat pulldown|lats:1,biceps:.5,uback:.5|8.5|1|lat pull down,lat pulley,wide grip lat pull down,wide grip pull down,pull down,lat cekis,kanat cekis,lat machine,one cekis,onde cekis,enseye cekis,yukaridan cekis,asagi cekis|
+pulldown|Lat pulldown (geniş tutuş)|lats:1,biceps:.5,uback:.5|8.5|1|lat pull down,lat pulley,wide grip lat pull down,wide grip pull down,pull down,lat cekis,kanat cekis,lat machine,one cekis,onde cekis,enseye cekis,yukaridan cekis,asagi cekis|
 cgpulldown|Close grip lat pulldown|lats:1,biceps:.5,rdelt:.5|9|1|close grip lat pull down,close grip pull down,neutral grip lat pull down,neutral grip pull down,dar tutus lat pull down,dar tutus pull down,v bar pull down|
 sapulldown|Single arm pulldown|lats:1,biceps:.5,rdelt:.5|9|1|single arm pull down,single arm lat pull down,tek kol pull down,tek kol lat pull down,unilateral pull down|
 mpulldown|Machine pulldown (geniş tutuş)|lats:1,biceps:.5,uback:.5|9.5|1|machine pulldown,machine pull down,wide grip machine pulldown,genis tutus machine pulldown,hammer pull down,iso lateral pull down,makine pull down|
@@ -192,6 +192,7 @@ dpushup|Diamond push up|triceps:1,chest:1,uchest:.5,fdelt:.5|5.5|1|elmas sinav,c
 
 npullup|Neutral grip pull up|lats:1,biceps:.5,uback:.5,rdelt:.5|7.5|1.1|hammer grip pull up,notr tutus barfiks,paralel tutus barfiks|
 ugpulldown|Underhand lat pulldown|lats:1,biceps:1,rdelt:.5,uback:.5|8.5|1|reverse grip lat pull down,reverse grip pull down,underhand pull down,supinated lat pull down,ters tutus lat pull down,ters tutus pull down|
+larow|Lat focused row (dar tutuş)|lats:1,uback:.5,rdelt:1,biceps:.5|9|1.05|lat focused row,lat focused cable row,lat focused seated row,lat focused machine row,lat focused single arm row,single arm lat row,lat biased row,lat row,kanat odakli row,kanat row,tek kol lat row|
 kroc|Kroc row|lats:1,uback:.5,rdelt:1,biceps:.5|5.5|1.3|kroc dumbbell row|Gövde savrulur, hedef kasın aldığı yük belirsizleşir|sarow
 smithrow|Smith machine row (geniş tutuş)|uback:1,lats:.5,rdelt:1,biceps:.5,erector:.5,cuff:.5|6.5|1.25|smith machine row,smith row,smith bent over row||csrow
 dbpullover|Dumbbell pullover|chest:1,lats:.5|6|1.05|dumbbell pull over,dambil pull over|Kol yukarıdayken zorlar, aşağı indikçe direnç kaybolur|pecdeck
@@ -308,7 +309,7 @@ EX.csrow.homeFit = EX.incdbrow.fit; EX.ohext.homeFit = EX.dbohext.fit; // overhe
 const fitOf = (e, gear) => gear === 'home' && e.homeFit || e.fit;
 /* Çok eklemli hareketler: daha çok kas ve nefes yükü, setler arası daha uzun dinlenme ister. Kalanlar izole sayılır */
 const BIG = new Set(('mpress incmpress smithinc smithbench bench incbench dbbench incdb decbench mdecpress dips pushup cablepress larsen sqpress wpushup dpushup pulldown cgpulldown sapulldown mpulldown highrow pullup apullup chinup csrow csrown sarow cablerow cablewrow tbar bbrow tbarn meadows bbrown dbrow invrow ' +
-  'npullup ugpulldown incdbrow kroc smithrow oarmkneel upright mohp smithohp dbohp ohp landpress pike arnold seatedohp viking cableohp kbpress mdip jmpress cgbench benchdip smithcg hack pendulum beltsq legpress slegpress smithsq squat bwsquat fsquat goblet bss stepup lunge revhack vlegpress smithsplit rlunge cyclist ssb boxsq zercher sumosq spanish pistol ' +
+  'npullup ugpulldown incdbrow larow kroc smithrow oarmkneel upright mohp smithohp dbohp ohp landpress pike arnold seatedohp viking cableohp kbpress mdip jmpress cgbench benchdip smithcg hack pendulum beltsq legpress slegpress smithsq squat bwsquat fsquat goblet bss stepup lunge revhack vlegpress smithsplit rlunge cyclist ssb boxsq zercher sumosq spanish pistol ' +
   'rdl hipext backext deadlift rackpull trapdl gm swing hipthrust gbridge slrdl slthrust curtsy thruster oly').split(' '));
 EXERCISES.forEach(e => { e.big = BIG.has(e.id); });
 const POOL = EXERCISES.filter(e => !e.wide); // uygulamanın kendiliğinden önerebileceği hareketler
@@ -537,7 +538,7 @@ Calf raise 4x15` },
    Ekranda Kanat (frontal) ve Kanat (sagittal) diye görünür; toparlanma ve puan için tek kastır */
 const LAT_PLANE = Object.fromEntries([
   ...['pulldown', 'mpulldown', 'flapf', 'pullup', 'apullup'].map(id => [id, 'frontal']),
-  ...['cgpulldown', 'sapulldown', 'flaps', 'chinup', 'pullover', 'spullover', 'csrown', 'sarow', 'cablerow', 'tbarn', 'meadows', 'bbrown', 'dbrow', 'highrow', 'npullup', 'ugpulldown', 'incdbrow', 'kroc', 'oarmkneel'].map(id => [id, 'sagittal']),
+  ...['cgpulldown', 'sapulldown', 'flaps', 'chinup', 'pullover', 'spullover', 'csrown', 'sarow', 'cablerow', 'tbarn', 'meadows', 'bbrown', 'dbrow', 'highrow', 'npullup', 'ugpulldown', 'incdbrow', 'larow', 'kroc', 'oarmkneel'].map(id => [id, 'sagittal']),
 ]);
 /* Hareketin ana hedefi. Row ve sagittal flap arka omza da 1 set yazar ama sırt hareketidir: arka omuz günü hareketi ya da arka omuz seçeneği sayılmaz */
 const aimsAt = (e, k) => e.mus[k] === 1 && !(k === 'rdelt' && Object.entries(e.mus).some(([m, c]) => m !== k && c === 1));

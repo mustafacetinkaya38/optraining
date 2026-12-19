@@ -982,6 +982,13 @@ test('v5.16 program kurarken yalnızca seçilen gün sayısına uyan sistemler l
   assert.deepEqual(ids({ days: [0], eod: true }), ['fbeod']); assert.deepEqual([ids({ days: [0] }), ids({ days: [0, 1, 2, 3, 4, 5, 6] })], [[], []]);
 });
 
+test('v5.17 lat focused row kanat hareketidir, lat pulldown eski yazılışlarıyla da okunur', () => {
+  for (const [t, id] of [['Lat focused row', 'larow'], ['Lat-focused cable row', 'larow'], ['Kanat odaklı row', 'larow'], ['Single arm lat row', 'larow'], ['Lat pulldown', 'pulldown'], ['Lat pulldown (geniş tutuş)', 'pulldown'], ['Lat pulldown (wide grip)', 'pulldown'], ['Wide grip lat pulldown', 'pulldown'],
+    ['Dar tutuş lat pulldown', 'cgpulldown'], ['Tek kol lat pulldown', 'sapulldown'], ['Underhand lat pulldown', 'ugpulldown'], ['Machine pulldown', 'mpulldown'], ['Seated cable row', 'cablerow'], ['Single arm row', 'sarow'], ['Row', 'cablerow']]) assert.equal(E.matchExercise(t), id, t);
+  const e = D.EX.larow; assert.ok(D.aimsAt(e, 'lats') && D.LAT_PLANE.larow === 'sagittal' && e.big && e.wide && !D.POOL.includes(e)); assert.ok(E.canDo('larow', 'basic') && !E.canDo('larow', 'home'));
+  const p = E.parse('Pazartesi: Pull\nLat pulldown 3x8\nLat focused row 2x8'); assert.deepEqual(E.parse(E.serialize(p)).sessions[0].items.map(i => [i.ex, i.sets]), [['pulldown', 3], ['larow', 2]]);
+});
+
 test('v5.15 kardiyo ve plank 5-8 tekrara çevrilmez', () => {
   const list = E.suggest(E.parse('Pazartesi, Perşembe: Full body\nBench press 3x12\nSquat 3x12\nPlank 3x60sn\nKoşu bandı 20 dk'), { reps: [8, 12], rir: 1, rest: 120 }); assert.ok(list.length);
   for (const s of list) for (const i of s.program.sessions.flatMap(x => x.items)) if (['plank', 'cardio'].includes(i.ex)) assert.equal(i.reps, null, s.title);

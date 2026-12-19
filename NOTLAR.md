@@ -1,6 +1,6 @@
 # Optraining: modelin notları ve kaynakları
 
-## Güncel model (v5.16)
+## Güncel model (v5.17)
 Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu özet geçerli.
 - **Puan (100):** toparlanabilir hacim 28, frekans 20, haftalık net uyarı 12, tükenişe yakınlık 15, kas kapsamı 10, hareket seçimi 8, tekrar ve dinlenme 7. Puan büyüme tahmini değil, programın bu yaklaşıma uygunluğudur.
 - **Ana ilke:** toparlanma sınırına yaklaş, aşma. Gün aşırı çalışmada sınırlar: göğüs, biceps, triceps 2, kanat 3, ön bacak 3,5 set. Büyük kasta sınırın en az üçte ikisi, küçükte yarısı hedeflenir.
@@ -12,6 +12,27 @@ Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu öz
 - **Program kurma:** gün dağıtımları denenir, en iyisi set ekleyip çıkararak ve hareket değiştirerek iyileştirilir. Başa baş kalan ikinci dağıtım da iyileştirilir. Haftada en az 3 gün full body A / B olabilir, kollar ve büyük kaslar yer oldukça her antrenmanda çalışır.
 - **Hareketler:** yalnızca bilinen ve çoğu salonda bulunan hareketler kendiliğinden önerilir. Geniş havuzdakiler aranınca çıkar. Evde geniş tutuş chest supported row 9,5 yerine 8 puan alır, çünkü makineyle değil dambılla yapılır.
 - **Dayanak:** yönler araştırmadan, sayıların çoğu tercih ya da tahmin. Hangisinin ne olduğu aşağıdaki bölümlerde yazıyor.
+
+## v5.17: Kanat hareketleri üst sırtı çalıştırıyor mu? (20.12.2026)
+- **Yeni hareket:** Lat focused row (dar tutuş), dirsek gövdeye yakın, kalçaya doğru çekiş. Kanat 1, arka omuz 1, üst sırt 0,5, biceps 0,5, yani öbür dar tutuş row'larla aynı pay. Kanat düzlemi sagittal. Uygunluk 9, tasarım tahmini. Geniş havuzda: aranınca ve değiştirme listesinde çıkar, kendiliğinden önerilmez. 12 kurulum v5.16 ile birebir aynı.
+- **Ad:** Lat pulldown artık "Lat pulldown (geniş tutuş)". Eski yazılış yine okunur.
+- **Cevap: evet, çalıştırıyor, row'dan az.** Orta trapez, hareketin en yüksek istemli kasılmaya oranı (%MVC):
+  - Edelburg 2017 (19 erkek, 1 tekrarlık en yüksek ağırlığın %70'i ya da vücut ağırlığı): lat pulldown 61, chin up 60, pull up 80, dar tutuş seated row 99, bent-over row 107. Aynı hareketlerde kanat: 88, 105, 108, 90, 91. Alt trapez pulldown'da 61, seated row'da 47 (tezde pulldown'ın orta ve alt trapez değeri harfi harfine aynı, biri yazım hatası olabilir).
+  - Lehman 2004 (12 erkek, orta trapez ve rhomboid birlikte): pulldown 23, ters tutuş 21, row 30-36. Kanat 26, 22, 30-37.
+  - Snarr 2017 (15 kişi): pull up'ta orta trapez 61, kanat 80.
+  - Pulldown üst sırtı row'un kabaca %60-75'i kadar çalıştırıyor. 0,5 pay bununla uyumlu.
+- **Tutuş:** orta trapez pulldown'da tutuşa göre değişmiyor (Lusk 2010, Andersen 2014, Buonsenso 2025). Dar tutuş, tek kol ve diz üstü pulldown'ın üst sırta 0 yazması bu yüzden tutarsız. Karar kullanıcıda.
+- **Row:** geniş tutuşta trapezin üç bölümü, dar tutuşta kanat daha aktif (Padovan 2025). Dar tutuş üst sırtı yine de belirgin çalıştırıyor, 0,5 düşük tarafta kalmış olabilir. Kürek kemiğini sabit tutmak ya da sıkmak genel aktiviteyi pek değiştirmiyor (Lehman 2004, Padovan 2026).
+- **Pullover ve flap:** üst sırtı ölçen çalışma bulunamadı, pay 0 kaldı.
+- **Sınır:** hepsi EMG. Pulldown ile row'un üst sırtı ne kadar büyüttüğünü karşılaştıran sonuçlanmış çalışma bulunamadı (NCT07360236 kayıtlı, sonucu yok).
+
+- [Edelburg 2017, sekiz sırt hareketi (tez)](https://minds.wisconsin.edu/bitstream/handle/1793/76924/Edelburg_Holly_Thesis.pdf?sequence=1)
+- [Lehman ve ark. 2004, pulldown ve seated row](https://pmc.ncbi.nlm.nih.gov/articles/PMC449729/)
+- [Snarr ve ark. 2017, pull up çeşitleri](https://pmc.ncbi.nlm.nih.gov/articles/PMC5548150/)
+- [Buonsenso ve ark. 2025, pulldown'da yedi tutuş](https://pmc.ncbi.nlm.nih.gov/articles/PMC12452428/)
+- [Andersen ve ark. 2014, pulldown'da tutuş genişliği](https://pubmed.ncbi.nlm.nih.gov/24662157/)
+- [Padovan ve ark. 2025, dar ve geniş tutuş seated row](https://pmc.ncbi.nlm.nih.gov/articles/PMC13795292/)
+- [Padovan ve ark. 2026, row'da kürek kemiği](https://pmc.ncbi.nlm.nih.gov/articles/PMC12821611/)
 
 ## v5.16: Alt çubuk ve günlükte açı yazısı (20.12.2026)
 - **Alt çubuk:** telefonda Puan'a geçince yarım saniye kayboluyordu. Sağdan gelen plakalar sayfayı 390'dan 438 piksele genişletiyor, sabit çubuk ekranın altına düşüyordu. `main` artık yandan taşanı kesiyor (`overflow-x: clip`).
