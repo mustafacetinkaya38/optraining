@@ -1,17 +1,33 @@
 # Optraining: modelin notları ve kaynakları
 
-## Güncel model (v5.13)
+## Güncel model (v5.14)
 Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu özet geçerli.
 - **Puan (100):** toparlanabilir hacim 28, frekans 20, haftalık net uyarı 12, tükenişe yakınlık 15, kas kapsamı 10, hareket seçimi 8, tekrar ve dinlenme 7. Puan büyüme tahmini değil, programın bu yaklaşıma uygunluğudur.
 - **Ana ilke:** toparlanma sınırına yaklaş, aşma. Gün aşırı çalışmada sınırlar: göğüs, biceps, triceps 2, kanat 3, ön bacak 3,5 set. Büyük kasta sınırın en az üçte ikisi, küçükte yarısı hedeflenir.
-- **Frekans:** haftada 1 = 0,25, 2 = 0,80, 3 = 0,96, gün aşırı = 1. Daha sık çalışmak puanı düşürür. Ertesi gün çalışan kasın uyarısının %28'i sayılmaz.
+- **Frekans:** haftada 1 = 0,25, 2 = 0,80, 3 = 0,96, gün aşırı = 1. Daha sık çalışmak puanı düşürür. Ertesi gün çalışan kasın uyarısının %28'i sayılmaz. Tek tam set hiçbir kasta 1,1 günden önce toparlanmış sayılmaz.
 - **Set sayımı:** ana hedefe 1, yardımcı kasa 0,5. Row'lar arka omza 1 yazar ama arka omuz hareketi sayılmaz. Doğrudan hareketi olmayan kas %70 sayılır (ön omuz hariç).
 - **Kaslar:** göğüs iki ayrı kas (orta-alt 0,8, üst 0,6). Kanat tek kas, frontal ve sagittal düzlemin ikisi de çalışmalı. Oblikler, rotator cuff, boyun, bilek ve kalça bükücü gösterilir, puana katılmaz.
-- **Set kalitesi:** 1-2 tekrar kala bitirmek, 4-8 tekrar ve 3 dakika dinlenme tam puan. İzole harekette 2,5 dakika yeter. Kısa dinlenme, kasın o günkü ilk tam setinden sonraki bütün setlerini düşürür.
+- **Set kalitesi:** 1-2 tekrar kala bitirmek, 4-8 tekrar ve 3 dakika dinlenme tam puan. İzole harekette 2,5 dakika yeter. Kısa dinlenme, kasın o günkü ilk tam setinden sonraki bütün setlerini düşürür. Hareketlerin sırası puanı değiştirmez.
 - **Seans:** 15 setten sonra etki yavaşça azalır. 45 / 60 / 75 / 90 dakikaya en çok 10 / 13 / 17 / 20 set yazılır. Aynı güne iki antrenman yazılmışsa bu sınırı paylaşırlar.
 - **Program kurma:** gün dağıtımları denenir, en iyisi set ekleyip çıkararak ve hareket değiştirerek iyileştirilir. Başa baş kalan ikinci dağıtım da iyileştirilir. Haftada en az 3 gün full body A / B olabilir, kollar ve büyük kaslar yer oldukça her antrenmanda çalışır.
 - **Hareketler:** yalnızca bilinen ve çoğu salonda bulunan hareketler kendiliğinden önerilir. Geniş havuzdakiler aranınca çıkar. Evde geniş tutuş chest supported row 9,5 yerine 8 puan alır, çünkü makineyle değil dambılla yapılır.
 - **Dayanak:** yönler araştırmadan, sayıların çoğu tercih ya da tahmin. Hangisinin ne olduğu aşağıdaki bölümlerde yazıyor.
+
+## v5.14: İkinci görüşün v5.12'de bulduğu hatalar (20.12.2026)
+- **Sınırını aşan kas yeşil görünmez:** hafta içindeki uzun ara ortalamayı kurtardığı için pazartesi, çarşamba, cuma 3 set bench yapan kişinin göğsü "iyi durumda" çıkıyordu, oysa sınırı 1,5 set. Artık kas çalıştığı her günden sonra toparlanamıyorsa ya da günlerin yarısından çoğunda gereken dinlenme eldekinin 1,25 katını buluyorsa "sınırını aşan" olur (`m.worn`). Yalnızca durum ve yazılar değişir, puan formülü aynı.
+- **24 saat kuralı bütün kaslarda:** toparlanma çarpanı 0,9 olan kaslar (ön bacak, omuz, üst sırt, baldır) tek seti 0,99 günde atıyor ve her gün çalışınca bile toparlanıyor sayılıyordu. Tek tam set artık hiçbir kasta 1,1 günden önce toparlanmaz (`needDays`, `setsFor`). Gün aşırı sınırlar aynı.
+- **Sıra puanı etkilemez:** izole ve bileşik hareketin dinlenmesi farklıyken sıra değişince puan 1,3-2,4 oynuyordu. Günün dinç payı artık bütün setlere eşit dağıtılır.
+- **Süre başka programa taşınmaz:** "Bana program kur"da seçilen süre paylaşılan programa, örneğe, silinip yeniden girilen ya da hareketlerinin yarısından çoğu değişen programa uygulanmaz (`timed`, `untime`, `kin`). Geri alınca süre de geri gelir.
+- **Paylaşılan programa bakarken program kurmak:** kişinin kendi hareketleri, yeri, toparlanması ve kasları kullanılır. "Kullan" deyince paylaşılan görünüm kapanır, program kişinin olur. Vazgeçince ya da geri alınca paylaşılan program ve kendi programı olduğu gibi durur.
+- **"Bir güne daha ekle"** kasın çalıştığı güne en uzak antrenmanı seçer, ikinci eklemeden sonra üst üste gün vermez.
+- **"Eksik kasları ekle"** korumadaki çalışmayan kası yardımcı olarak programa sokan hareketi seçmez. Verilen örnekte hata çıkmıyordu (pec deck üst göğse yarım set yazıyor), göğüs hiç çalışmayınca çıkıyordu.
+- **Okuma:** "Push 19/12/2026" başlıktır. "Leg extension 3x8, 45° hip extension 3x8" iki harekettir, "3x10, 8, 6" tek hareket kalır. Cable crunches, dumbbell chest fly, incline chest fly, flyes ve bent over dumbbell row doğru harekete gider.
+- **Günlerini kur:** Full body A ve B'den "Full body A B" değil "Full body C" türer. İzole dinlenme ayarı kardiyoya dinlenme yazmaz.
+- **Evde karın:** hanging leg raise ve decline crunch evde önerilmez, yazan normal puanlanır (`BAR`).
+- **Ekranlar:** birkaç kası çalıştıran hareketi bölme önerisi kapalı başlık oldu, kaç set ve dakika uzattığını yazıyor. Renk anahtarı kas çiziminin üstünde. Önizleme setlerin ısınma hariç olduğunu söylüyor, kanat düzlemleri ilk geçtiği antrenmanın altında açıklanıyor. Hacim yazısı seçilen süre doluysa "set ekle" demiyor.
+- **Ölçüm (96 kurulum × 2 hız, v5.13'e göre):** temel ekipman birebir aynı. Salonda yalnızca haftada 5 gün bölgesel program 75 dakikada 62,6'dan 61,5'e indi. Ev ortalama -0,15, en kötüsü -0,3 (karın hareketi değişti). Sistemler listesinin puanları aynı.
+- **Uygulanmayan:** plank'e yazılan izole dinlenme kaldı, plank'in setleri arasında da dinlenilir. Örnek programdayken kurulan program yine hemen kaydedilir, pencere kapanınca kaybolmasın.
+- **Ölçüldü, karar bekliyor:** dar tutuş ve tek kol pulldown'a üst sırt 0,5. Geniş, nötr ve ters tutuş zaten 0,5 yazıyor. Salonda hiçbir kurulum değişmiyor, temel ekipmanda ortalama -0,06, en kötüsü -0,9.
 
 ## v5.13: Deadlift ön bacağa da yazıyor (20.12.2026)
 - **Deadlift ön bacağa 0,5 set yazar** (önce 0). Dayanak: Martín-Fuentes 2020 derlemesinde ön bacak deadlift'te kalçadan daha aktif. Derleme büyümeyi değil kas aktivasyonunu ölçüyor, 0,5 yine tasarım tahmini. Sumo deadlift de aynı kayıtta.

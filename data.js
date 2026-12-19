@@ -34,9 +34,9 @@ const MUSCLES = {
 for (const m of Object.values(MUSCLES)) { m.name = $n(m.name); if (m.about) m.about = $n(m.about); }
 const EXERCISES = `
 pecdeck|Pec deck fly|chest:1,uchest:.5,fdelt:.5|10|1|pec deck,peck deck,pek dek,pekdek,pektek,pec dec,butterfly,kelebek,machine fly,makine fly,chest fly machine|
-cablefly|Cable fly|chest:1,uchest:.5,fdelt:.5|8.5|1|cable fly,cable cross,crossover,cable crossover,kablo fly,fly,chest fly,flye,cable capraz,cable acis|
-inccfly|Incline cable fly|uchest:1,chest:.5,fdelt:.5|9.5|1|incline cable fly,incline bench cable fly,low to high cable fly,low to high fly,low to high seated fly,alt kablo fly,ust gogus cable fly|
-dbfly|Dumbbell fly|chest:1,uchest:.5,fdelt:.5|6|1.1|dumbbell fly,dumbbell flye,dumbbell acis,gogus acis,gogus acma|Kısa kas boyunda direnç neredeyse sıfırlanır|pecdeck
+cablefly|Cable fly|chest:1,uchest:.5,fdelt:.5|8.5|1|cable fly,cable cross,crossover,cable crossover,kablo fly,fly,chest fly,cable capraz,cable acis|
+inccfly|Incline cable fly|uchest:1,chest:.5,fdelt:.5|9.5|1|incline cable fly,incline fly,incline chest fly,incline bench cable fly,low to high cable fly,low to high fly,low to high seated fly,alt kablo fly,ust gogus cable fly|
+dbfly|Dumbbell fly|chest:1,uchest:.5,fdelt:.5|6|1.1|dumbbell fly,dumbbell chest fly,dumbbell acis,gogus acis,gogus acma|Kısa kas boyunda direnç neredeyse sıfırlanır|pecdeck
 mpress|Machine chest press|chest:1,uchest:.5,triceps:.5,fdelt:.5|9.5|1|machine chest press,chest press,makine press,hammer press,makine gogus press,gogus press,seated chest press|
 incmpress|Incline machine press|uchest:1,chest:.5,fdelt:.5,triceps:.5|9.5|1|incline machine press,machine incline press,incline chest press,incline press,incline hammer press,incline makine press,incline gogus press,incline chest press machine|
 smithinc|Smith machine incline press|uchest:1,chest:.5,fdelt:.5,triceps:.5|9|1.05|smith incline press,smith machine incline press,incline smith press,smith incline|
@@ -71,7 +71,7 @@ tbarn|T-bar row (dar tutuş)|lats:1,uback:.5,biceps:.5,rdelt:1,erector:.5|7|1.2|
 meadows|Meadows row (dar tutuş)|lats:1,uback:.5,rdelt:1,biceps:.5|7.5|1.15|meadows row,landmine row,single arm landmine row|
 bbrown|Barbell row (dar tutuş)|lats:1,uback:.5,biceps:.5,rdelt:1,erector:.5|5|1.4|narrow grip barbell row,close grip barbell row,dar tutus barbell row,dar tutus bent over row,dar tutus pendlay row,underhand barbell row,ters tutus barbell row|Bel ve denge, sırttan önce yorulur|csrown
 incdbrow|Chest supported dumbbell row|lats:1,uback:.5,rdelt:1,biceps:.5|8|1|incline dumbbell row,incline bench dumbbell row,helms row,sehpa destekli dumbbell row,gogus destekli dumbbell row|
-dbrow|Dumbbell row|lats:1,uback:.5,rdelt:1,biceps:.5|6|1.1|dumbbell row,single arm dumbbell row,one arm dumbbell row,tek kol dumbbell row,dumbbell kurek,one arm row,dar tutus dumbbell row,renegade row|Gövde stabil değil, ağırlık çabuk yetersiz kalır|sarow
+dbrow|Dumbbell row|lats:1,uback:.5,rdelt:1,biceps:.5|6|1.1|dumbbell row,bent over dumbbell row,dumbbell bent over row,single arm dumbbell row,one arm dumbbell row,tek kol dumbbell row,dumbbell kurek,one arm row,dar tutus dumbbell row,renegade row|Gövde stabil değil, ağırlık çabuk yetersiz kalır|sarow
 invrow|Inverted row (geniş tutuş)|uback:1,lats:.5,biceps:.5,rdelt:1,cuff:.5|6|1|inverted row,australian pull up,body weight row,avustralya barfiks|Ek yük eklemek zor|csrow
 kelso|Kelso shrug|uback:1|10|1|kelso shrug,kelso,chest supported shrug|
 shrug|Shrug|uback:.5|7|1|shrug,shrugs,dumbbell shrug,barbell shrug,trap bar shrug,omuz silkme,trapez,cable shrug,smith shrug,smith machine shrug|Üst trapezi çalıştırır, orta ve alt trapezi atlar|kelso
@@ -183,7 +183,7 @@ flaps|Sagittal flap|lats:1,rdelt:1|10|1|sagittal flap,on flap,front flap,cuff pu
 pendulum|Pendulum squat|quads:1,glutes:.5,adds:.5|9.5|1.25|pendulum squat,pendulum|
 cablepress|Cable chest press|chest:1,uchest:.5,triceps:.5,fdelt:.5|7.5|1|cable press,standing cable press,standing cable chest press,kablo press,kablo gogus press|
 hilofly|High to low cable fly|chest:1|8.5|1|high to low fly,decline cable fly,high cable fly,alt gogus cable fly|
-incdbfly|Incline dumbbell fly|uchest:1,chest:.5,fdelt:.5|6.5|1.1|incline dumbbell flye,egimli dumbbell fly|Kısa kas boyunda direnç neredeyse sıfırlanır|inccfly
+incdbfly|Incline dumbbell fly|uchest:1,chest:.5,fdelt:.5|6.5|1.1|incline dumbbell chest fly,egimli dumbbell fly|Kısa kas boyunda direnç neredeyse sıfırlanır|inccfly
 larsen|Larsen press|chest:1,uchest:.5,triceps:.5,fdelt:.5|7|1.1|larsen bench press|
 sqpress|Dumbbell squeeze press|chest:1,uchest:.5,triceps:.5,fdelt:.5|5.5|1|squeeze press,hex press,crush press||mpress
 svend|Svend press|chest:1,uchest:.5,fdelt:.5|4|1|plate squeeze press|Yük artırmak zor, kası yeterince zorlamaz|cablefly
