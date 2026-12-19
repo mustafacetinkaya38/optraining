@@ -704,9 +704,9 @@ test('uygulama kendi kurduğu ev programındaki harekete zayıf demiyor', () => 
   const home = { gear: 'home' };
   const day = (days, t) => ({ name: 'Full body', days, items: t.split(' ').map(x => ({ ex: x.slice(0, -1), sets: +x.slice(-1), reps: [5, 8], rir: null, rest: null })) });
   const full = { cycle: 7, def: { rir: 1, rest: 180 }, notes: [], sessions: [day([0, 4], 'dbbench1 incdb2 csrown2 kelso2 bss1 rdl2 copen1 dblateral2 scalf2 deccrunch2'), day([2], 'dbfly1 dbrow2 kelso2 dblateral3 ohext2 inccurl1')] };
-  assert.equal(E.betterOf('dbfly', 'home'), 'dbbench'); assert.deepEqual(E.weakOf(full, home), [], 'bench gelirse triceps sınırını aşar'); assert.deepEqual(E.weakOf(E.buildPlan({ ...home, days: [0, 2, 4], time: 75 }), home), []);
-  for (const [days, time] of [[[0, 3], 60], [[0, 2, 4], 60], [[0, 1, 3, 5], 75]]) assert.deepEqual(E.weakOf(E.buildPlan({ ...home, days, time, quick: true }), home), [], days + ' ' + time);
-  const p = E.parse('Pazartesi, Perşembe: A\nDumbbell fly 2x8\nDumbbell row 2x8'); assert.deepEqual(E.weakOf(p, home), ['dbfly'], 'triceps boşsa bench önerilir'); assert.ok(E.weakOf(p, { gear: 'gym' }).includes('dbfly'), 'salonda hep daha iyisi var');
+  assert.equal(E.betterOf('dbfly', 'home'), 'dbbench'); assert.ok(!E.weakOf(full, home).includes('dbfly'), 'bench gelirse triceps sınırını aşar'); assert.ok(E.weakOf(full, home).includes('dbrow'), 'sehpa destekli row yok, daha iyisi önerilir'); assert.deepEqual(E.weakOf(E.buildPlan({ ...home, days: [0, 2, 4], time: 75 }), home), []);
+  for (const [days, time] of [[[0, 3], 60], [[0, 2, 4], 60], [[0, 1, 3, 5], 75]]) for (const quick of [true, false]) assert.deepEqual(E.weakOf(E.buildPlan({ ...home, days, time, quick }), home), [], days + ' ' + time + ' ' + quick);
+  const p = E.parse('Pazartesi, Perşembe: A\nDumbbell fly 2x8\nDumbbell row 2x8'); assert.deepEqual(E.weakOf(p, home), ['dbfly', 'dbrow'], 'triceps boşsa bench, sehpa destekli row yoksa o önerilir'); assert.ok(E.weakOf(p, { gear: 'gym' }).includes('dbfly'), 'salonda hep daha iyisi var');
 });
 
 test('kısa antrenmanda günler arası takas daha iyi programı buluyor', () => {
@@ -777,4 +777,12 @@ test('dil: İngilizce açılan uygulama ikinci açılışta da İngilizce', () =
 test('satır ortasındaki açıklama arkasındaki kodu yutmuyor', () => {
   for (const f of ['app.js', 'kayit.js', 'engine.js', 'log.js', 'data.js', 'dil.js', 'hesap.js']) require('fs').readFileSync(`${__dirname}/${f}`, 'utf8').split(/\r?\n/).forEach((l, i) => {
     const c = l.match(/(?:^|[\s;{}),])\/\/ (?![^`]*`[^`]*$)(.*)$/); if (c) assert.ok(!/(;|\{|; \})\s*$/.test(c[1]), `${f}:${i + 1} ${c[1].slice(0, 80)}`); });
+});
+
+test('evde ve temel ekipmanda yapılabilen kanat hareketleri öneriliyor, kemerli squat gibi az bulunanlar önerilmiyor', () => {
+  for (const id of ['beltsq', 'cuffl', 'dcalf']) { assert.ok(D.EX[id].wide, id); assert.equal(E.parse('Pazartesi: A\n' + D.EX[id].tr + ' 2x8').sessions[0].items[0].ex, id); }
+  assert.ok(E.choices({ name: 'Full body', mus: Object.keys(D.MUSCLES) }, 'quads', { gear: 'gym' }).slice(0, 4).includes('hack'));
+  assert.ok(!D.EX.incdbrow.wide && E.canDo('incdbrow', 'home') && !E.canDo('csrown', 'basic') && !E.canDo('csrown', 'home') && E.canDo('csrow', 'home'));
+  const ids = p => p.sessions.flatMap(s => s.items.map(i => i.ex)), home = E.buildPlan({ days: [0, 1, 3, 4], time: 60, gear: 'home' }); assert.ok(ids(home).includes('incdbrow') && !ids(home).includes('csrown'));
+  for (const time of [60, 75]) assert.equal(E.analyze(E.buildPlan({ days: [0, 3], time, gear: 'basic' }), {}).mus.lats.planes.length, 2, 'temel ekipmanda iki düzlem');
 });

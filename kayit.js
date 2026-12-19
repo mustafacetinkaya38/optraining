@@ -164,6 +164,7 @@ function initLog({ $, S, esc, num, low, title, work, fb, toast, apply, show, SPE
     import: () => $('lfile').click(), unit: u => { L.unit = u; save(); draw(); }, old: () => restore(V.prog), more: () => { if (L.now?.rest) { L.now.rest.until = Math.max(Date.now(), L.now.rest.until) + 3e4; L.now.rest.total = Math.max(L.now.rest.total, (L.now.rest.until - Date.now()) / 1000); L.now.rest.told = false; save(); beat(); } }, pass: () => { stopRest(); save(); },
   };
   document.addEventListener('click', e => { const t = e.target.closest('[data-log]'); if (!t) return; const [a, ...v] = t.dataset.log.split(','); ACT[a]?.(...v); });
+  document.addEventListener('click', () => { if (L.now?.rest && !audio) sound(); }); // sayfa yenilenince ses kapanır: sayaç sürerken ilk dokunuş (+30, -30, herhangi bir yer) geri açar
   const box = $('t-kayit');
   box.addEventListener('input', e => { const d = e.target.dataset.v; if (!d || !L.now) return; const [x, i, k] = d.split(','), s = L.now.items[x].sets[i]; s[k] = e.target.value.trim(); e.target.removeAttribute('aria-invalid'); if (s.done && (readNum(s.w) == null || !readNum(s.r))) { s.done = false; $(`set-${x}-${i}`).classList.remove('done'); $(`t-${x}-${i}`).setAttribute('aria-pressed', 'false'); $('lbar').innerHTML = bar(); $('lcount').textContent = count(); } save(); });
   box.addEventListener('focusin', e => { if (e.target.dataset.v) e.target.select(); });

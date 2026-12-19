@@ -11,7 +11,7 @@ const dayShort = (i, L) => L === 7 ? SHORT[i] : `${i + 1}`;
 const STATE = { over: $t`Sınırını aşan`, low: $t`Yetersiz`, none: $t`Hiç çalışmıyor`, good: $t`İyi durumda`, kept: $t`Korumada`, aux: $t`Puana katılmayanlar` };
 const PLANE = { frontal: $t`Kanat (frontal)`, sagittal: $t`Kanat (sagittal)` }; // haritada iki düzlemi gösteren iki parça, listede ve puanda tek Kanat
 const KEY = 'optraining';
-const VERSION = '5.9'; // her yayında artır
+const VERSION = '5.9.1'; // her yayında artır
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -393,7 +393,7 @@ function swapped(p, w, id) {
   return q;
 }
 /* Hareket adı tanıdık gelmeyen için: YouTube araması, yeni sekmede. Uygulamanın Türkçe adlarıyla video çıkmıyor, onlar İngilizce aranır. FIND: düz adı alakasız sonuç veren hareketler */
-const FIND = { flapf: 'keenan flaps frontal plane lats', flaps: 'keenan flaps sagittal plane lats', pendulum: 'pendulum squat guide' };
+const FIND = { flapf: 'keenan flaps frontal plane lats', flaps: 'keenan flaps sagittal plane lats', pendulum: 'pendulum squat guide', spullover: 'seated cable pullover lats' };
 const howTo = (e, full) => $t`<a class="how" href="https://www.youtube.com/results?search_query=${encodeURIComponent(FIND[e.id] || (EN[e.tr] ? `${EN[e.tr]} exercise` : $t`${e.name} nasıl yapılır`))}" target="_blank" rel="noopener">${full ? $t`${e.name} nasıl yapılır?` : $t`Nasıl yapılır?`}</a>`;
 const gearNow = () => D.a.gear;
 const helps = e => Object.keys(e.mus).filter(k => e.mus[k] >= .5 && !SMALL.includes(k));
@@ -422,7 +422,7 @@ const go = v => { D.trail.push(D.view); D.view = v; dialog(); $('dlg').querySele
 
 function openDialog(i, view = 'list', k, sys, item, program) {
   if (D) return; // kapanmakta olan pencere bitmeden yenisi açılmasın
-  D = { p: work(), i, view, q: '', sys, trail: [], sets: S.sets, before: { ...snap(), ans: clone(S.ans), focus: [...S.focus], keep: [...S.keep] }, score: S.res.total, had: S.res.sets > 0, dirty: false, a: { ...clone(S.ans), gear: place(), focus: [...S.focus], keep: [...S.keep] } }; if (view === 'own') openOwn(D.p); if (view === 'ask') { D.a.sys = ''; const on = [...new Set(S.prog.sessions.flatMap(s => s.days))].sort((x, y) => x - y); if (D.had && !S.demo && S.prog.cycle === 7 && on.length) Object.assign(D.a, { days: on, eod: false }); } D.k = k || (ses() ? order(ses())[0] : 'chest'); // sistem kilitli gelmez, gün sorusu kişinin şimdiki günleriyle açılır
+  D = { p: work(), i, view, q: '', sys, trail: [], sets: S.sets, before: { ...snap(), ans: clone(S.ans), focus: [...S.focus], keep: [...S.keep] }, score: S.res.total, had: S.res.sets > 0, dirty: false, a: { ...clone(S.ans), gear: place(), focus: [...S.focus], keep: [...S.keep] } }; if (view === 'own') openOwn(D.p); if (view === 'ask') { D.a.sys = ''; const on = [...new Set(S.prog.sessions.flatMap(s => s.days))].sort((x, y) => x - y); if (D.had && !S.demo && S.prog.cycle === 7 && on.length) Object.assign(D.a, { days: on, eod: false }); else if (D.had && !S.demo && S.prog.cycle === 2 && S.prog.sessions.length === 1) D.a.eod = true; } D.k = k || (ses() ? order(ses())[0] : 'chest'); // sistem kilitli gelmez, gün sorusu kişinin şimdiki günleriyle açılır
   if (program) { D.p = clone(program); D.preview = D.built = true; touch(); }
   if (view === 'swap') D.w = { from: 'page', si: i, i: item, ex: ses().items[item].ex, all: false, y: 0 };
   dialog(); $('dlg').showModal(); document.documentElement.classList.add('modal');

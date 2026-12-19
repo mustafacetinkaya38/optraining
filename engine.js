@@ -711,11 +711,11 @@ function betterOf(id, gear = 'gym') {
 }
 /* Hareketi değiştirir; yenisi o antrenmanda zaten varsa setler birleşir. only: yalnızca bu antrenmanda */
 const replaceEx = (p, id, alt, only = null) => { for (const s of p.sessions) if (!only || s === only) s.items = s.items.filter(i => { if (i.ex !== id) return true; const had = s.items.find(x => x !== i && x.ex === alt); if (had) { had.sets = Math.max(had.sets, Math.min(3, had.sets + i.sets)); return false; } i.ex = alt; return true; }); return p; };
-/* Programda gerçekten daha iyi seçeneği olan hareketler. Seçenek yalnızca eldeki alete göre bulunduysa ve yerine konunca toparlanamayan kas artıyorsa (evde fly yerine bench, triceps dolu) zayıf denmez */
+/* Programda gerçekten daha iyi seçeneği olan hareketler. Seçenek yalnızca eldeki alete göre bulunduysa ve yerine konunca toparlanamayan kas artıyorsa (evde fly yerine bench, triceps dolu), puan düşüyorsa ya da zaten programdaysa (evde iki ayrı row) zayıf denmez */
 function weakOf(program, opts = {}) {
-  const gear = opts.gear || 'gym', ids = new Set(); eachItem(program, i => { if (betterOf(i.ex, gear)) ids.add(i.ex); });
-  const over = p => { const r = analyze(p, opts); return r.keys.filter(k => r.mus[k].tight || r.mus[k].tired.length).length; }; let now = null;
-  return [...ids].filter(id => { const alt = betterOf(id, gear); return alt === EX[id].alt || over(replaceEx(clone(program), id, alt)) <= (now ??= over(program)); });
+  const gear = opts.gear || 'gym', ids = new Set(), used = new Set(); eachItem(program, i => { used.add(i.ex); if (betterOf(i.ex, gear)) ids.add(i.ex); });
+  const over = p => { const r = analyze(p, opts); return [r.keys.filter(k => r.mus[k].tight || r.mus[k].tired.length).length, r.raw]; }; let now = null;
+  return [...ids].filter(id => { const alt = betterOf(id, gear); if (alt === EX[id].alt) return true; if (used.has(alt)) return false; now ??= over(program); const then = over(replaceEx(clone(program), id, alt)); return then[0] <= now[0] && then[1] >= now[1]; });
 }
 function suggest(program, fallback) {
   const base = analyze(program, fallback); fallback = { ...fallback, none: (fallback?.keep || []).filter(k => !base.mus[k].freq) };
@@ -871,17 +871,17 @@ function focusCheck(program, fallback, k) {
 /* ---------- sorulara göre program kurma ---------- */
 const GEAR_PICKS = { // ekipmana göre kas başına en uygun hareketler
   gym: { ...BEST, lats: ['mpulldown', 'csrown'], uback: ['csrow', 'kelso'] },
-  basic: { chest: ['cablefly', 'dbbench'], uchest: ['incdb', 'inccfly'], lats: ['pulldown', 'sapulldown'], uback: ['csrow', 'kelso'], sdelt: ['clateral'], rdelt: ['crear'], biceps: ['escurl', 'ccurl'], triceps: ['pushdown', 'ohext'],
+  basic: { chest: ['cablefly', 'dbbench'], uchest: ['incdb', 'inccfly'], lats: ['pulldown', 'cablerow'], uback: ['csrow', 'kelso'], sdelt: ['clateral'], rdelt: ['crear'], biceps: ['escurl', 'ccurl'], triceps: ['pushdown', 'ohext'],
     quads: ['bss', 'squat'], hams: ['hipext', 'rdl'], glutes: ['hipthrust'], calves: ['scalf'], abs: ['crunch'], adds: ['cadd'], fdelt: ['dbohp'] },
-  home: { chest: ['dbbench', 'dbfly'], uchest: ['incdb'], lats: ['dbrow'], uback: ['csrow'], sdelt: ['dblateral'], rdelt: ['dbrear'], biceps: ['inccurl', 'dbcurl'], triceps: ['ohext', 'skull'],
+  home: { chest: ['dbbench', 'dbfly'], uchest: ['incdb'], lats: ['incdbrow', 'dbrow'], uback: ['kelso'], sdelt: ['dblateral'], rdelt: ['dbrear'], biceps: ['inccurl', 'dbcurl'], triceps: ['ohext', 'skull'],
     quads: ['bss'], hams: ['rdl'], glutes: ['hipthrust'], calves: ['scalf'], abs: ['situp'], adds: ['copen'], fdelt: ['dbohp'] },
 };
 const NEEDS = { // hangi hareket hangi ortamda yapılamaz
-  basic: 'apullup pecdeck mpress incmpress mdecpress smithinc smithbench mpulldown highrow flapf flaps sarow mlateral mohp smithohp revpec mdip legext hack pendulum beltsq legpress slegpress smithsq slcurl llcurl dcalf secalf abductor adductor gkick smithskull mcrunch smithrow viking smithcg neckmach rotary mhipflex slegext revhack vlegpress smithsplit sslcurl'.split(' '),
+  basic: 'apullup pecdeck mpress incmpress mdecpress smithinc smithbench mpulldown highrow flapf flaps csrown sarow mlateral mohp smithohp revpec mdip legext hack pendulum beltsq legpress slegpress smithsq slcurl llcurl dcalf secalf abductor adductor gkick smithskull mcrunch smithrow viking smithcg neckmach rotary mhipflex slegext revhack vlegpress smithsplit sslcurl'.split(' '),
   home: 'spullover cadd cfraise cablefly inccfly cuffl bench incbench decbench pulldown cgpulldown sapulldown pullover cablerow cablewrow tbar tbarn meadows bbrow bbrown facepull clateral ohp landpress crear rearpull escurl preacher prehammer ccurl bayesian ezcurl bbcurl rhammer pushdown xbodytri jmpress cgbench squat fsquat deadlift rackpull trapdl gm crunch chop pallof hipext backext pullup chinup dips invrow nordic cablepress hilofly npullup ugpulldown oarmkneel bbcl lyinglat leancable cyraise seatedohp cableohp sfacepull lyingcurl highcurl dragcurl crevcurl prevcurl saohext cskull ckick rgpush cwristf bbwrist wroller cerot irot csidebend rcsidebend ctwist lmtwist hobraise lsit chipflex revsquat ssb boxsq zercher spanish cabd larsen'.split(' '),
 };
 const BAR = ['pullup', 'chinup', 'dips', 'invrow', 'nordic', 'npullup', 'hobraise', 'lsit']; // evde bar, istasyon ya da ayak sabitleyici ister: önerilmez, ama yazan kişinin evde çalışmadığını da göstermez
-const COMPACT = { gym: [['chest', 'mpress'], ['lats', 'mpulldown'], ['quads', 'legpress'], ['hams', 'rdl']], basic: [['chest', 'dbbench'], ['lats', 'pulldown'], ['quads', 'squat'], ['hams', 'rdl']], home: [['chest', 'dbbench'], ['lats', 'dbrow'], ['quads', 'bss'], ['hams', 'rdl']] }; // tek sette birkaç kas
+const COMPACT = { gym: [['chest', 'mpress'], ['lats', 'mpulldown'], ['quads', 'legpress'], ['hams', 'rdl']], basic: [['chest', 'dbbench'], ['lats', 'pulldown'], ['quads', 'squat'], ['hams', 'rdl']], home: [['chest', 'dbbench'], ['lats', 'incdbrow'], ['quads', 'bss'], ['hams', 'rdl']] }; // tek sette birkaç kas
 const canDo = (id, gear) => gear === 'gym' || !(NEEDS.basic.includes(id) || (gear === 'home' && NEEDS.home.includes(id)));
 const TIME_SETS = { 45: 10, 60: 13, 75: 17, 90: 20 }; // minutesOf ile aynı hesap: hareket sayısı set sayısına yakınken bu kadar set sığar
 const minutesOf = s => { const n = s.items.reduce((a, i) => a + i.sets, 0); return n ? Math.round((n * 3.6 + s.items.length * .6 + 6) / 5) * 5 : 0; }; // 3 dk dinlenmeyle bir set ~3,6 dk, her hareket için alet değiştirme, başta ısınma

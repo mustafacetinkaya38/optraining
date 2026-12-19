@@ -70,6 +70,7 @@ bbrow|Barbell row (geniş tutuş)|uback:1,lats:.5,biceps:.5,rdelt:1,erector:.5,c
 tbarn|T-bar row (dar tutuş)|lats:1,uback:.5,biceps:.5,rdelt:1,erector:.5|7|1.2|narrow grip t bar row,close grip t bar row,dar tutus t bar row,v bar t bar row|
 meadows|Meadows row (dar tutuş)|lats:1,uback:.5,rdelt:1,biceps:.5|7.5|1.15|meadows row,landmine row,single arm landmine row|
 bbrown|Barbell row (dar tutuş)|lats:1,uback:.5,biceps:.5,rdelt:1,erector:.5|5|1.4|narrow grip barbell row,close grip barbell row,dar tutus barbell row,dar tutus bent over row,dar tutus pendlay row,underhand barbell row,ters tutus barbell row|Bel ve denge, sırttan önce yorulur|csrown
+incdbrow|Chest supported dumbbell row|lats:1,uback:.5,rdelt:1,biceps:.5|8|1|incline dumbbell row,incline bench dumbbell row,helms row,sehpa destekli dumbbell row,gogus destekli dumbbell row|
 dbrow|Dumbbell row|lats:1,uback:.5,rdelt:1,biceps:.5|6|1.1|dumbbell row,single arm dumbbell row,one arm dumbbell row,tek kol dumbbell row,dumbbell kurek,one arm row,dar tutus dumbbell row,renegade row|Gövde stabil değil, ağırlık çabuk yetersiz kalır|sarow
 invrow|Inverted row (geniş tutuş)|uback:1,lats:.5,biceps:.5,rdelt:1,cuff:.5|6|1|inverted row,australian pull up,body weight row,avustralya barfiks|Ek yük eklemek zor|csrow
 kelso|Kelso shrug|uback:1|10|1|kelso shrug,kelso,chest supported shrug|
@@ -78,7 +79,6 @@ yraise|Y raise|uback:.5|8|1|y raise,incline y raise,trx y raise|Yalnızca alt tr
 facepull|Face pull|rdelt:1,uback:.5,cuff:.5|6.5|1|face pull,face pulls,yuze cekis,yuz cekis|Yüklenmesi zor, hedef kas dağınık|revpec
 
 mlateral|Machine lateral raise|sdelt:1|10|1|machine lateral raise,lateral raise machine,makine lateral raise,seated machine lateral raise,makine yana acis|
-cuffl|Cuffed cable lateral raise|sdelt:1|10|1|cuffed cable lateral raise,cuff lateral raise,cable lateral raise cuff,cuffed lateral raise|
 clateral|Cable lateral raise|sdelt:1|9|1|cable lateral raise,cable lateral,kablo lateral raise,kablo yana acis,single arm cable lateral raise|
 cslateral|Chest supported lateral raise|sdelt:1|9|1|chest supported lateral raise,incline lateral raise|
 dblateral|Dumbbell lateral raise|sdelt:1|8.5|1|dumbbell lateral raise,lateral raise,lateral raises,lateral,side raise,yana acis,yan kaldiris,yan kaldirma,yan acis,yan omuz,omuz acis,dumbbell lateral,yana acma,yana kaldiris,yana kaldirma,lat raise|
@@ -127,7 +127,6 @@ wriste|Wrist extension|forearm:1,wrist:1|9|1|wrist extension,reverse wrist curl,
 
 legext|Leg extension|quads:1|10|1|leg extension,leg extensions,bacak acma,diz ekstansiyon,quad extension,bacak uzatma,leg ext,on bacak,on bacak acma,diz acma,bacak extension,bacak uzatis|
 hack|Hack squat|quads:1,glutes:.5,adds:.5|9|1.25|hack squat,hack,machine squat,v squat|
-beltsq|Belt squat|quads:1,glutes:.5,adds:.5|9.5|1.2|belt squat,kemerli squat|
 legpress|Leg press|quads:1,glutes:.5,adds:.5|8.5|1.2|leg press,bacak press,45 leg press,bacak itme,bacak itis|
 slegpress|Single leg press|quads:1,glutes:.5,adds:.5|9.5|1.1|single leg press,tek bacak leg press,unilateral leg press|
 smithsq|Smith machine squat|quads:1,glutes:.5,adds:.5|8.5|1.25|smith squat,smith machine squat|
@@ -158,7 +157,6 @@ adductor|Hip adductor|adds:1|10|1|hip adductor,adductor,hip adduction,adduction,
 cadd|Cable hip adduction|adds:1|8|1|cable hip adduction,cable adduction,cable adductor,cable hip adductor|
 copen|Copenhagen plank|adds:1,obliques:.5|6.5|1|copenhagen plank,copenhagen,copenhagen adduction|
 scalf|Standing calf raise|calves:1|9.5|1|standing calf raise,calf raise,calf raises,calf,calves,leg press calf raise,baldir,calf press,smith calf raise,machine calf raise|
-dcalf|Donkey calf raise|calves:1|9.5|1|donkey calf raise,donkey calf|
 secalf|Seated calf raise|calves:1|6|1|seated calf raise,oturarak calf raise,oturarak baldir|Diz bükülüyken baldırın büyük kısmı az çalışır|scalf
 tib|Tibialis raise|calves:0|7|1|tibialis raise,tibialis,tib raise|
 crunch|Cable crunch|abs:1|9.5|1|cable crunch,rope crunch,kablo crunch,weighted crunch,kablo mekik|
@@ -177,6 +175,9 @@ oly|Olimpik kaldırış|quads:.5,glutes:.5,uback:.5,fdelt:.5|4|1.5|clean and jer
 mob|Denge ve esneme|abs:0|5|1|dead hang,turkish get up,bird dog,esneme,stretching,mobilite,mobility,foam roller,yoga,pilates,scapular push up,band pull apart|
 cardio|Kardiyo|abs:0|5|1|kardiyo,cardio,kosu,yuruyus,box jump,battle rope,treadmill,bisiklet,eliptik,burpee,ip atlama,jump rope,jumping jack,mountain climber,farmer walk,farmers walk,farmer carry,hiit,yuzme,kosu bandi,eliptik bisiklet,kurek ergometresi|
 # Geniş havuz: aranır, seçilir ve puanlanır ama uygulama kendiliğinden önermez, önerilen programlar yukarıdaki listeden kurulur
+cuffl|Cuffed cable lateral raise|sdelt:1|10|1|cuffed cable lateral raise,cuff lateral raise,cable lateral raise cuff,cuffed lateral raise|
+beltsq|Belt squat|quads:1,glutes:.5,adds:.5|9.5|1.2|belt squat,kemerli squat|
+dcalf|Donkey calf raise|calves:1|9.5|1|donkey calf raise,donkey calf|
 flapf|Frontal flap|lats:1|10|1|frontal flap,flap,lat flap,cuff pull down,lateral flap,yan flap,keenan flap|
 flaps|Sagittal flap|lats:1,rdelt:1|10|1|sagittal flap,on flap,front flap,cuff pull over|
 pendulum|Pendulum squat|quads:1,glutes:.5,adds:.5|9.5|1.25|pendulum squat,pendulum|
@@ -191,7 +192,6 @@ dpushup|Diamond push up|triceps:1,chest:1,uchest:.5,fdelt:.5|5.5|1|elmas sinav,c
 
 npullup|Neutral grip pull up|lats:1,biceps:.5,uback:.5,rdelt:.5|7.5|1.1|hammer grip pull up,notr tutus barfiks,paralel tutus barfiks|
 ugpulldown|Underhand lat pulldown|lats:1,biceps:1,rdelt:.5|8.5|1|reverse grip lat pull down,reverse grip pull down,underhand pull down,supinated lat pull down,ters tutus lat pull down,ters tutus pull down|
-incdbrow|Chest supported dumbbell row|lats:1,uback:.5,rdelt:1,biceps:.5|8|1|incline dumbbell row,incline bench dumbbell row,helms row,sehpa destekli dumbbell row,gogus destekli dumbbell row|
 kroc|Kroc row|lats:1,uback:.5,rdelt:1,biceps:.5|5.5|1.3|kroc dumbbell row|Gövde savrulur, hedef kasın aldığı yük belirsizleşir|sarow
 smithrow|Smith machine row (geniş tutuş)|uback:1,lats:.5,rdelt:1,biceps:.5,erector:.5,cuff:.5|6.5|1.25|smith machine row,smith row,smith bent over row||csrow
 dbpullover|Dumbbell pullover|lats:1,chest:.5|6|1.05|dumbbell pull over,dambil pull over|Kol yukarıdayken zorlar, aşağı indikçe direnç kaybolur|spullover

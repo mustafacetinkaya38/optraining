@@ -1,6 +1,6 @@
 # Optraining: modelin notları ve kaynakları
 
-## Güncel model (v5.9)
+## Güncel model (v5.9.1)
 Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu özet geçerli.
 - **Puan (100):** toparlanabilir hacim 28, frekans 20, haftalık net uyarı 12, tükenişe yakınlık 15, kas kapsamı 10, hareket seçimi 8, tekrar ve dinlenme 7. Puan büyüme tahmini değil, programın bu yaklaşıma uygunluğudur.
 - **Ana ilke:** toparlanma sınırına yaklaş, aşma. Gün aşırı çalışmada sınırlar: göğüs, biceps, triceps 2, kanat 3, ön bacak 3,5 set. Büyük kasta sınırın en az üçte ikisi, küçükte yarısı hedeflenir.
@@ -12,6 +12,16 @@ Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu öz
 - **Program kurma:** gün dağıtımları denenir, en iyisi set ekleyip çıkararak ve hareket değiştirerek iyileştirilir. Başa baş kalan ikinci dağıtım da iyileştirilir. Haftada en az 3 gün full body A / B olabilir, kollar ve büyük kaslar yer oldukça her antrenmanda çalışır.
 - **Hareketler:** yalnızca bilinen ve çoğu salonda bulunan hareketler kendiliğinden önerilir. Geniş havuzdakiler aranınca çıkar.
 - **Dayanak:** yönler araştırmadan, sayıların çoğu tercih ya da tahmin. Hangisinin ne olduğu aşağıdaki bölümlerde yazıyor.
+
+## v5.9.1: Evde gerçekten yapılabilen hareketler (19.12.2026)
+- **Geniş havuza geçenler:** Belt squat, Cuffed cable lateral raise ve Donkey calf raise. Aranınca çıkar, kendiliğinden önerilmez. Salonda puan farkı ortalama +0,02. Hack squat artık aramanın denediği ilk dört ön bacak hareketinde.
+- **Ev:** kanatta ilk tercih sehpa destekli dumbbell row (`incdbrow`, 8/10), ikinci tek kol dumbbell row (6/10). Makine isteyen dar tutuş chest supported row evde ve temel ekipmanda önerilmez. Üst sırtta ilk tercih kelso shrug.
+- **Temel ekipman:** kanatta lat pulldown ve seated cable row. Önceki ikinci tercih (tek kol pulldown) kalsaydı 3 kurulumda kanat tek düzlemde kalıyordu.
+- **Geniş tutuş chest supported row evde kaldı:** çıkarılınca puan iki toparlanma hızında da biraz daha düşük (ev -0,36 ve -0,26, kalınca -0,19 ve -0,15). Toparlanma değişmiyor. Sehpa ve dambılla da yapılabiliyor.
+- **Sonuç (28 ev ve temel kurulum × 2 hız):** v5.9'a göre temel -0,06 ve -0,09, ev -0,19 ve -0,15, en kötüsü -1,4. Düşüşün bir kısmı, eski ev programının evde yapılamayan 9,5'lik makine row'uyla puan almasından.
+- **"Daha iyi seçeneği var" uyarısı**, daha iyisi zaten programdaysa (evde iki ayrı row) ya da değişince puan düşüyorsa çıkmaz.
+- **Sayaç sesi:** sayfa yenilenince tarayıcı sesi kapatıyordu. Sayaç sürerken ilk dokunuş sesi geri açar.
+- **"Bana program kur"** gün aşırı çalışan programda "Gün aşırı" seçili gelir.
 
 ## v5.9: Sayaç, yedek hatırlatması ve arama düzeltmeleri (19.12.2026)
 - **Dinlenme sayacı:** -30 sn ve ses düğmesi. Süre en fazla 0'a iner, uyarısını verir. Ses tercihi kayıtta `mute` olarak saklanır, sessizde ses hiç açılmaz, titreşim sürer.
