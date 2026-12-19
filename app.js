@@ -11,7 +11,7 @@ const dayShort = (i, L) => L === 7 ? SHORT[i] : `${i + 1}`;
 const STATE = { over: $t`Sınırını aşan`, low: $t`Yetersiz`, none: $t`Hiç çalışmıyor`, good: $t`İyi durumda`, kept: $t`Korumada`, aux: $t`Puana katılmayanlar` };
 const PLANE = { frontal: $t`Kanat (frontal)`, sagittal: $t`Kanat (sagittal)` }; // haritada iki düzlemi gösteren iki parça, listede ve puanda tek Kanat
 const KEY = 'optraining';
-const VERSION = '5.6.2'; // her yayında artır
+const VERSION = '5.6.3'; // her yayında artır
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}

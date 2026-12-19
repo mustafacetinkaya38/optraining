@@ -888,6 +888,28 @@ function alternate(program, opts) {
   return worthOf(t, opts) > worthOf(program, opts) + .3 ? t : program;
 }
 
+/* Son arama: tırmanma yalnızca tek antrenmanın içinde adım attığı için günler arası takası bulamaz. Antrenmanlar arasında hareket takası, bir hareketi ya da bir kasın bütün
+   hareketlerini çıkarma denenir. Hepsi bir kez puanlanır, yalnızca en iyi 8'i tırmandırılır. Puanı düşüren ya da sınırını aşan kas sayısını artıran program alınmaz. SHAKE hesap sınırıdır: süreye değil sayıya bakar, sonuç her cihazda aynı çıkar */
+const SHAKE = 3000;
+function shake(program, opts = {}) {
+  const fixed = [...(opts.keep || []), ...(opts.focus || [])], mains = id => Object.keys(MUSCLES).filter(k => isMain(id, k)), free = i => EX[i.ex] && !mains(i.ex).some(k => fixed.includes(k));
+  const size = s => s.items.reduce((a, i) => a + i.sets, 0), top = program.sessions.map(s => Math.max(opts.cap || 20, size(s))), seen = new Map(), start = analyze(program, opts), floor = start.raw, over = r => r.keys.filter(k => r.mus[k].tight || r.mus[k].tired.length).length; let best = program, now = worthOf(program, opts), n = 0;
+  const fits = (s, id) => mains(id).every(k => suits(s, k)), one = ex => ({ ex, raw: '', sets: 1, reps: [5, 8], rir: null, rest: null });
+  const trade = (p, si, out, add) => { const s = p.sessions[si], had = s.items.find(i => i.ex === out); if (had.sets > 1) had.sets--; else s.items = s.items.filter(i => i !== had); const same = s.items.find(i => i.ex === add); if (same) same.sets++; else s.items.push(one(add)); return (!same || same.sets <= 3) && mains(add).every(k => s.items.filter(i => isMain(i.ex, k)).length <= MAX_EX); };
+  const drop = (p, test) => { const q = clone(p); q.sessions.forEach((s, si) => { s.items = s.items.filter(i => !free(i) || !test(i.ex, si)); }); return q; };
+  for (let turn = 0; turn < 3; turn++) { const from = best, tries = [];
+    from.sessions.forEach((a, i) => { if (!a.days.length) return; for (const x of a.items) if (free(x)) tries.push(drop(from, (ex, si) => si === i && ex === x.ex));
+      from.sessions.forEach((b, j) => { if (i === j || !b.days.length) return; for (const x of a.items) for (const y of b.items) { if (x.ex === y.ex || !free(x) || !free(y) || !fits(a, y.ex)) continue;
+        const q = clone(from); if (!trade(q, i, x.ex, y.ex)) continue; tries.push(q); if (i < j && fits(b, x.ex)) { const t = clone(q); if (trade(t, j, y.ex, x.ex)) tries.push(t); } } }); });
+    for (const k of Object.keys(BEST)) if (!fixed.includes(k) && from.sessions.some(s => s.items.some(i => isMain(i.ex, k)))) tries.push(drop(from, ex => isMain(ex, k)));
+    const list = tries.filter(q => q.sessions.every(s => s.items.length)).map(q => [q, worthOf(q, opts)]).sort((a, b) => b[1] - a[1]).slice(0, 8); n += tries.length;
+    for (const [q] of list) { if (n + seen.size > SHAKE) return best; const c = climb(q, opts, seen), v = worthOf(c, opts); if (v <= now + .02 || !c.sessions.every((s, i) => s.items.length && size(s) <= top[i])) continue;
+      const r = analyze(c, opts); if (r.raw >= floor - .005 && over(r) <= over(start)) { best = c; now = v; } }
+    if (best === from) break;
+  }
+  return best;
+}
+
 /* sessions verilirse o sistemin antrenmanlarını ve günlerini olduğu gibi doldurur. Verilmezse:
    Gidilebilen günlere tüm vücut / üst / alt dağıtımlarını dener, her birini puanı en çok artıran seti ekleyerek süre dolana kadar doldurur, en iyisini verir */
 function buildPlan({ days = [0, 2, 4], cycle = 7, time = 60, gear = 'gym', focus = [], keep = [], recovery = 1, sessions = null, own = [], none = [], quick = false, mix = null } = {}) { // quick: öneri kartı için, ince ayar aramasını atlar
@@ -946,7 +968,7 @@ function buildPlan({ days = [0, 2, 4], cycle = 7, time = 60, gear = 'gym', focus
     if (q.sessions.every(s => s.items.length)) { const t = polish(easeOff(nearUp(topUp(q, all).program, all).program, all), all); const tr = analyze(t, fb); if (rate(t) > rate(done) + 3 && now.keys.every(k => !now.mus[k].freq || tr.mus[k].freq) && t.sessions.every(s => size(s) <= cap)) done = t; }
   }
   if (!quick) done = refine(done, { ...fb, gear, cap, picks });
-  if (!quick) done = alternate(done, { ...fb, gear, cap, picks });
+  if (!quick) { const turned = alternate(done, { ...fb, gear, cap, picks }); done = shake(turned, { ...fb, gear, cap, picks, ab: turned !== done }); }
   if (quick) done.sessions.forEach((s, n) => { for (const { ex } of [...s.items]) { const alt = betterOf(ex, gear); if (!alt || own.includes(ex)) continue; const t = clone(done); replaceEx(t, ex, alt, t.sessions[n]); if (worthOf(t, { ...fb, gear, picks }) > worthOf(done, { ...fb, gear, picks })) done = t; } }); // ince ayar atlandığı için zayıf hareket burada değişir
   if (analyze(done, fb).keys.some(k => analyze(done, fb).mus[k].tired.length)) { const t = easeOff(done, { ...fb, gear }); if (worthOf(t, { ...fb, gear, picks }) > worthOf(done, { ...fb, gear, picks }) - 3) done = t; } // toparlanamayan kas bırakma
   const order = [...focus, ...Object.keys(PLAN_ORDER)]; for (const s of done.sessions) { const pos = i => { const n = order.findIndex(k => isMain(i.ex, k)); return n < 0 ? 99 : n; }; s.items = s.items.map((x, i) => [x, i]).sort((a, b) => pos(a[0]) - pos(b[0]) || a[1] - b[1]).map(x => x[0]); } // sonradan eklenen hareket kendi kasının yanına gelir
@@ -1056,4 +1078,4 @@ const partState = (m, plane) => plane && (plane === latMissing(m) || (latAided(m
 const planesIn = p => new Set(p.sessions.filter(s => s.days.length).flatMap(s => s.items.map(i => LAT_PLANE[i.ex]).filter(Boolean)));
 const planesLost = (p, q) => { const left = planesIn(q); return [...planesIn(p)].filter(x => !left.has(x)); };
 
-if (typeof module !== 'undefined') module.exports = { isolates, betterOf, weakOf, sideMuscles, restOf, BAR, latSets, latMissing, latAided, planeTip, partState, planesLost, toLang, minutesOf, TIME_SETS, shiftDays, kindOf, systemOf, bestOfSystem, isoParts, applyIso, parse, parseSets, matchExercise, serialize, analyze, suggest, focusCheck, verdict, stimulus, ATROPHY, nearOf, topUp, swapIn, polish, refine, choices, worthOf, nearUp, easeOff, oftenOf, fasterSystems, fillSystem, buildPlan, DAYS_FOR, GEAR_PICKS, canDo, DAYS, CATS };
+if (typeof module !== 'undefined') module.exports = { isolates, betterOf, weakOf, shake, sideMuscles, restOf, BAR, latSets, latMissing, latAided, planeTip, partState, planesLost, toLang, minutesOf, TIME_SETS, shiftDays, kindOf, systemOf, bestOfSystem, isoParts, applyIso, parse, parseSets, matchExercise, serialize, analyze, suggest, focusCheck, verdict, stimulus, ATROPHY, nearOf, topUp, swapIn, polish, refine, choices, worthOf, nearUp, easeOff, oftenOf, fasterSystems, fillSystem, buildPlan, DAYS_FOR, GEAR_PICKS, canDo, DAYS, CATS };

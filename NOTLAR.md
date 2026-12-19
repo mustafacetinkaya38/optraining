@@ -1,5 +1,12 @@
 # Optraining: modelin notları ve kaynakları
 
+## v5.6.3: Günler arası takas (19.12.2026)
+- **Sorun:** ince ayar (`climb`) her adımda tek bir antrenmanı değiştiriyordu. A günündeki bir hareketi B günündekiyle takas ederek varılan daha iyi programlar bulunamıyordu. En çok kısa antrenmanda kaybettiriyordu.
+- **Çözüm (`shake`):** antrenmanlar arasında hareket takası, bir hareketi çıkarma ve bir kasın bütün hareketlerini çıkarma denenir. Hepsi bir kez puanlanır, en iyi 8'i ince ayardan geçer, en çok 3 tur. Puanı düşüren ya da sınırını aşan kas sayısını artıran program alınmaz. Öncelikli ve korumadaki kasların hareketleri takas edilmez.
+- **Sonuç:** 119 kurulumun 45'inde puan arttı, hiçbirinde düşmedi. Salon 3 gün 45 dk 80,6'dan 81,5'e, 3 gün 75 dk 93,7'den 95,3'e, temel ekipman 4 gün 45 dk 83,3'ten 86,1'e, kalça ve iç bacak korumadayken 3 gün 60 dk 83,7'den 89,9'a. Puanlama kuralları değişmedi.
+- **Süre:** program kurmak bilgisayarda 0,4-1 saniye uzadı. Sınır süreye değil hesap sayısına konur (`SHAKE`), sonuç her cihazda aynı çıkar.
+- **Seçilmeyen program:** salon 3 gün 45 dk için 84,0 alan bir program var ama A gününde doğrudan triceps, B gününde doğrudan biceps hareketi yok. A / B'de kollar her gün kendi hareketini alır kuralı (v4.2) yüzünden seçilmez.
+
 ## v5.6.2: Evde dumbbell fly uyarısı (19.12.2026)
 - **"Daha iyi seçeneği olan hareketler" uyarısı** evde, uygulamanın kendi kurduğu programdaki dumbbell fly için de çıkıyordu. Tam aramada fly bilerek kalıyor: yerine bench konunca triceps toparlanma sınırını aşıyor (3 gün 75 dk ve 90 dk, 4 gün 75 dk ve 90 dk). Seçenek yalnızca eldeki alete göre bulunduysa ve değişince toparlanamayan kas artıyorsa hareket artık zayıf sayılmaz (`weakOf`).
 - **Hızlı öneri kartı** ince ayarı atladığı için fly'ı gereksiz yere bırakıyordu. Puanı artırıyorsa bench ile değişir.

@@ -699,8 +699,17 @@ test('evde önerilen göğüs hareketi hemen ardından değiştirilmek istenmiyo
 });
 
 test('uygulama kendi kurduğu ev programındaki harekete zayıf demiyor', () => {
-  const home = { gear: 'home' }, ids = p => p.sessions.flatMap(s => s.items.map(i => i.ex));
-  const full = E.buildPlan({ ...home, days: [0, 2, 4], time: 75 }); assert.ok(ids(full).includes('dbfly'), 'deneme fly içeren programla yapılmalı'); assert.deepEqual(E.weakOf(full, home), []);
+  const home = { gear: 'home' };
+  const day = (days, t) => ({ name: 'Full body', days, items: t.split(' ').map(x => ({ ex: x.slice(0, -1), sets: +x.slice(-1), reps: [5, 8], rir: null, rest: null })) });
+  const full = { cycle: 7, def: { rir: 1, rest: 180 }, notes: [], sessions: [day([0, 4], 'dbbench1 incdb2 csrown2 kelso2 bss1 rdl2 copen1 dblateral2 scalf2 deccrunch2'), day([2], 'dbfly1 dbrow2 kelso2 dblateral3 ohext2 inccurl1')] };
+  assert.equal(E.betterOf('dbfly', 'home'), 'dbbench'); assert.deepEqual(E.weakOf(full, home), [], 'bench gelirse triceps sınırını aşar'); assert.deepEqual(E.weakOf(E.buildPlan({ ...home, days: [0, 2, 4], time: 75 }), home), []);
   for (const [days, time] of [[[0, 3], 60], [[0, 2, 4], 60], [[0, 1, 3, 5], 75]]) assert.deepEqual(E.weakOf(E.buildPlan({ ...home, days, time, quick: true }), home), [], days + ' ' + time);
   const p = E.parse('Pazartesi, Perşembe: A\nDumbbell fly 2x8\nDumbbell row 2x8'); assert.deepEqual(E.weakOf(p, home), ['dbfly'], 'triceps boşsa bench önerilir'); assert.ok(E.weakOf(p, { gear: 'gym' }).includes('dbfly'), 'salonda hep daha iyisi var');
+});
+
+test('kısa antrenmanda günler arası takas daha iyi programı buluyor', () => {
+  for (const [gear, days, least] of [['gym', [0, 2, 4], 81], ['basic', [0, 1, 3, 5], 85]]) { const p = E.buildPlan({ gear, days, time: 45 }), r = E.analyze(p, { gear }); assert.ok(r.raw >= least, gear + ' ' + r.raw);
+    for (const s of p.sessions) assert.ok(s.items.reduce((a, i) => a + i.sets, 0) <= E.TIME_SETS[45] && s.items.every(i => i.sets <= 4), gear + ' ' + s.name); }
+  const o = { gear: 'gym', focus: ['lats'], keep: ['chest'], cap: 12 }, p = E.parse('Pazartesi: Full body A\nFrontal flap 2x8\nPec deck fly 1x8\nLeg press 3x8\nPushdown 2x8\nPerşembe: Full body B\nLat pulldown 2x8\nMachine chest press 1x8\nSeated leg curl 3x8\nMachine lateral raise 3x8');
+  const q = E.shake(p, o), at = (n, id) => q.sessions[n].items.find(i => i.ex === id)?.sets || 0; assert.ok(at(0, 'flapf') >= 2 && at(1, 'pulldown') >= 2, 'öncelikli kasın hareketi yerinde kalır, seti artabilir'); assert.ok(at(0, 'pecdeck') === 1 && at(1, 'mpress') === 1, 'korumadaki kasa dokunulmaz'); assert.ok(E.analyze(q, o).raw >= E.analyze(p, o).raw - .01);
 });
