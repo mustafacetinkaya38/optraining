@@ -1,6 +1,6 @@
 # Optraining: modelin notları ve kaynakları
 
-## Güncel model (v5.15)
+## Güncel model (v5.16)
 Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu özet geçerli.
 - **Puan (100):** toparlanabilir hacim 28, frekans 20, haftalık net uyarı 12, tükenişe yakınlık 15, kas kapsamı 10, hareket seçimi 8, tekrar ve dinlenme 7. Puan büyüme tahmini değil, programın bu yaklaşıma uygunluğudur.
 - **Ana ilke:** toparlanma sınırına yaklaş, aşma. Gün aşırı çalışmada sınırlar: göğüs, biceps, triceps 2, kanat 3, ön bacak 3,5 set. Büyük kasta sınırın en az üçte ikisi, küçükte yarısı hedeflenir.
@@ -12,6 +12,12 @@ Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu öz
 - **Program kurma:** gün dağıtımları denenir, en iyisi set ekleyip çıkararak ve hareket değiştirerek iyileştirilir. Başa baş kalan ikinci dağıtım da iyileştirilir. Haftada en az 3 gün full body A / B olabilir, kollar ve büyük kaslar yer oldukça her antrenmanda çalışır.
 - **Hareketler:** yalnızca bilinen ve çoğu salonda bulunan hareketler kendiliğinden önerilir. Geniş havuzdakiler aranınca çıkar. Evde geniş tutuş chest supported row 9,5 yerine 8 puan alır, çünkü makineyle değil dambılla yapılır.
 - **Dayanak:** yönler araştırmadan, sayıların çoğu tercih ya da tahmin. Hangisinin ne olduğu aşağıdaki bölümlerde yazıyor.
+
+## v5.16: Alt çubuk ve günlükte açı yazısı (20.12.2026)
+- **Alt çubuk:** telefonda Puan'a geçince yarım saniye kayboluyordu. Sağdan gelen plakalar sayfayı 390'dan 438 piksele genişletiyor, sabit çubuk ekranın altına düşüyordu. `main` artık yandan taşanı kesiyor (`overflow-x: clip`).
+- **Program kurma:** "Haftada 3 gün" diyene 6 günlük sistemler de öneriliyordu, seçince gün cevabı sessizce düşüyordu. Artık yalnızca o kadar günlük sistemler listelenir, gün aşırı diyene gün aşırı full body (`suits`). 1 ve 7 günde uyan sistem olmadığı için soru çıkmaz. Sistemler sekmesinden gelen kişi yine hepsini görür.
+- **Okuma:** günlükte "45 derece hip extension 20x10, 20x9, 20x8" 3 yerine 1 set okunuyordu, "45°" ve "45" yazınca doğruydu. Dört yazılış da artık aynı (`fromLog`).
+- İkinci görüş v5.15'te başka hata bulmadı. Puan formülü ve kas payları değişmedi.
 
 ## v5.15: İkinci görüşün v5.14'te bulduğu hatalar (20.12.2026)
 - **Tükenişe yakınlık:** "tükenişe 1-2 tekrar kala" tükeniş (RIR 0) okunuyordu, artık 1,5. Aynı yazı programın altında ayar satırı olunca bütün tekrarları 1-2 yapıyordu, o da düzeldi. "2 tekrar kala" ve "1-2 reps in reserve" de okunur.

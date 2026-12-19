@@ -122,7 +122,7 @@ const LOG_PAIR = /(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(?:kg|kilo)?\s*x\s*(\d+)(?![\d.
 const isLoad = w => /[.,]/.test(w) ? !/^[0-5][.,]5$/.test(w) : +w > 30; // 27.5x6 ya da 80x9 ancak kilo olabilir, 2.5x8 ise iki buçuk settir
 const load = p => /k/.test(p[0]) || isLoad(p[1]);
 function fromLog(text) {
-  const lines = String(text).split(/\r?\n/).map(l => l.replace(/^[\s•·▪●\-–>#]+/, '').replace(/^\d+[.)]\s+(?=\D)/, m => /g[uü]n/i.test(l) ? m : '').trim());
+  const lines = String(text).split(/\r?\n/).map(l => l.replace(/^[\s•·▪●\-–>#]+/, '').replace(/^\d+[.)]\s+(?=\D)/, m => /g[uü]n/i.test(l) ? m : '').trim().replace(/^45\s*(?:°|derece|degrees?)\s*/i, '45 ')); // açı yazısı baştan kısalır, yoksa çiftlerin yeri kayar
   const pairs = lines.map(l => [...norm(l).matchAll(LOG_PAIR)]), first = pairs.filter(p => p.length).map(p => p[0]);
   const loads = first.filter(p => load(p)).length;
   if (!loads || first.filter(p => +p[1] <= 6 && !load(p)).length > loads) return null;
@@ -130,7 +130,7 @@ function fromLog(text) {
   const run = (n, ps) => { let c = ps.length ? 1 : 0; while (c < ps.length && /^[\s,;/]*$/.test(n.slice(ps[c - 1].index + ps[c - 1][0].length, ps[c].index))) c++; return c; }; // "60x10 70x8 80x6" = 3 set
   const out = []; let last = null, assumed = 0, combo = false;
   lines.forEach((line, i) => {
-    line = line.replace(/^45\s*(?:°|derece|degrees?)\s*/i, '45 '); const angle = /^45 (?=hip|hyper|leg|back|side)/.test(norm(line)) ? 3 : 0; // "45° hip extension 20x10": baştaki sayı kilo değil sehpanın açısı
+    const angle = /^45 (?=hip|hyper|leg|back|side)/.test(norm(line)) ? 3 : 0; // "45° hip extension 20x10": baştaki sayı kilo değil sehpanın açısı
     const n = norm(line), t = toks(line), day = t[0] in DAY_WORDS || /^(?:gun|day)\s*\d|^\d+\s*\.?\s*gun\b|\beod\b|gun asiri|gunde bir|^dongu|^cycle/.test(n);
     if (!line || day || /^(isinma|warm ?up|soguma)/.test(n)) { out.push(line); if (day) last = null; return; }
     const light = pairs[i].filter(p => !load(p)), std = light.length === 1 && +light[0][1] <= 6 ? light[0] : null, sets = bare(n).match(XN) || bare(n).match(/\b(\d)\s*set\b/), listed = marks ? 1 : Math.max(1, run(n, pairs[i]));

@@ -12,7 +12,7 @@ const STATE = { over: $t`Sınırını aşan`, low: $t`Yetersiz`, none: $t`Hiç �
 const PLANE = { frontal: $t`Kanat (frontal)`, sagittal: $t`Kanat (sagittal)` }; // haritada iki düzlemi gösteren iki parça, listede ve puanda tek Kanat
 const PLANE_NOTE = $t`<p class="small">Kanat iki yönden çalışır. Frontal: kol yandan aşağı iner, geniş tutuş pulldown gibi. Sagittal: kol önden geriye çekilir, dar tutuş row gibi.</p>`;
 const KEY = 'optraining';
-const VERSION = '5.15'; // her yayında artır
+const VERSION = '5.16'; // her yayında artır
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -341,12 +341,14 @@ function readText() {
 const PLACES = { gym: $t`Makineli salon`, basic: $t`Kablo, dambıl, barbell`, home: $t`Evde dambıl ve sehpa` };
 const FOCUSABLE = Object.keys(BEST);
 const opt = (kind, v, label, on) => `<button id="o-${kind}-${v}" data-opt="${kind},${v}" aria-pressed="${!!on}">${label}</button>`;
+const suits = (x, a) => a.eod ? x.cycle === 2 : perWeek(x) === a.days.length; // sistem, kişinin gidebildiği gün sayısına uyuyor mu
 function askView() {
   const a = D.a, mine = a.sys === 'own', s = !mine && sysBy(a.sys), has = S.guest ? !!S.guest.mine?.text : S.res.sets > 0;
   D.sysTop ??= !!a.sys; // sistemi önceden belliyse en üstte, değilse sorular bitince sorulur
-  const which = $t`<h3><label for="asys">${D.sysTop ? $t`Hangi sistemle?` : $t`Belirli bir sistem istiyor musun?`}</label></h3>
-    <select id="asys"><option value="">En iyisini sen seç</option>${D.ownFill ? $t`<option value="own" ${mine ? 'selected' : ''}>Kurduğum günler</option>` : ''}${[2, 3, 4, 5, 6, 0].map(n => `<optgroup label="${n ? $t`Haftada ${n} gün` : $t`Günleri kayan`}">${SYSTEMS.filter(x => perWeek(x) === n).map(x => `<option value="${x.id}" ${x.id === a.sys ? 'selected' : ''}>${x.name}</option>`).join('')}</optgroup>`).join('')}</select>
-    ${s ? $t`<p class="small">${s.note} Bu sistemin olabilecek en iyi hâlini kurarım.</p>${sysStrip(s, 'sys')}${DRAG}` : mine ? $t`<p class="small">Günlerin kurduğun gibi kalır, her antrenmanı en iyi hâliyle doldururum.</p>` : $t`<p class="small">Günlerine en çok puanı getiren dağılımı ben bulurum.</p>`}`;
+  const able = D.sysTop ? SYSTEMS : SYSTEMS.filter(x => suits(x, a)); // gün sorusundan sonra yalnızca o kadar günlük sistemler
+  const which = !able.length ? '' : $t`<h3><label for="asys">${D.sysTop ? $t`Hangi sistemle?` : $t`Belirli bir sistem istiyor musun?`}</label></h3>
+    <select id="asys"><option value="">En iyisini sen seç</option>${D.ownFill ? $t`<option value="own" ${mine ? 'selected' : ''}>Kurduğum günler</option>` : ''}${[2, 3, 4, 5, 6, 0].filter(n => able.some(x => perWeek(x) === n)).map(n => `<optgroup label="${n ? $t`Haftada ${n} gün` : $t`Günleri kayan`}">${able.filter(x => perWeek(x) === n).map(x => `<option value="${x.id}" ${x.id === a.sys ? 'selected' : ''}>${x.name}</option>`).join('')}</optgroup>`).join('')}</select>
+    ${s ? $t`<p class="small">${s.note} Bu sistemin olabilecek en iyi hâlini kurarım.</p>${sysStrip(s, 'sys')}${DRAG}` : mine ? $t`<p class="small">Günlerin kurduğun gibi kalır, her antrenmanı en iyi hâliyle doldururum.</p>` : $t`<p class="small">Günlerine en çok puanı getiren dağılımı ben bulurum.${D.sysTop ? '' : $t` Listede yalnızca seçtiğin gün sayısına uyan sistemler var.`}</p>`}`;
   $('dlg').innerHTML = $t`<header><h2>Sana program kurayım</h2><button data-cancel>Vazgeç</button></header><div class="body asks">
     ${D.sysTop ? which : ''}${!s && !mine ? $t`<h3>Haftada kaç gün gidebilirsin?</h3><div class="opts">${[1, 2, 3, 4, 5, 6, 7].map(n => opt('n', n, n, !a.eod && a.days.length === n)).join('')}${opt('n', 'eod', $t`Gün aşırı`, a.eod)}</div>
     ${a.eod ? $t`<p class="small">Bir gün antrenman, bir gün dinlenme. Günler her hafta kayar.</p>` : $t`<p class="small">Günlerin farklıysa dokunup değiştir.</p><div class="days">${DAYS.map((d, i) => `<button id="o-d-${i}" data-opt="d,${i}" aria-pressed="${a.days.includes(i)}" aria-label="${d}">${SHORT[i]}</button>`).join('')}</div>`}` : ''}

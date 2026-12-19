@@ -967,6 +967,21 @@ test('v5.15 günlükte 45 derece hareketler, tek satırda drop set', () => {
   assert.deepEqual(ex('Pazartesi: Bench press 3x8 + Squat 3x5').map(x => x[0]), ['bench', 'squat']);
 });
 
+test('v5.16 günlükte açının yazılışı set sayısını değiştirmez', () => {
+  for (const a of ['45°', '45 derece', '45 degrees', '45']) for (const [log, n] of [['20x10, 20x9, 20x8', 3], ['20x10 20x9', 2], ['20x10 a 20x9', 1]]) {
+    const i = E.parse(`Pazartesi\nLeg extension 80x9 80x8\n${a} hip extension ${log}\nBench press 80x8`).sessions[0].items[1]; assert.deepEqual([i.ex, i.sets], ['hipext', n], `${a} ${log}`);
+  }
+});
+
+test('v5.16 sağdan gelen plakalar sayfayı genişletmez', () => assert.match(require('fs').readFileSync(`${__dirname}/style.css`, 'utf8'), /^main\{overflow-x:clip;/m));
+
+test('v5.16 program kurarken yalnızca seçilen gün sayısına uyan sistemler listelenir', () => {
+  const app = require('fs').readFileSync(`${__dirname}/app.js`, 'utf8'), suits = new Function(`${app.match(/const perWeek = .*/)[0]}\n${app.match(/const suits = .*/)[0]}\nreturn suits;`)();
+  const ids = a => D.SYSTEMS.filter(x => suits(x, a)).map(x => x.id);
+  assert.deepEqual(ids({ days: [1, 3, 5] }), ['fb3', 'ulf', 'ppl1', 'bro3']); assert.deepEqual(ids({ days: [0, 1, 2, 3, 4, 5] }), ['ppl', 'arnold', 'ul3']);
+  assert.deepEqual(ids({ days: [0], eod: true }), ['fbeod']); assert.deepEqual([ids({ days: [0] }), ids({ days: [0, 1, 2, 3, 4, 5, 6] })], [[], []]);
+});
+
 test('v5.15 kardiyo ve plank 5-8 tekrara çevrilmez', () => {
   const list = E.suggest(E.parse('Pazartesi, Perşembe: Full body\nBench press 3x12\nSquat 3x12\nPlank 3x60sn\nKoşu bandı 20 dk'), { reps: [8, 12], rir: 1, rest: 120 }); assert.ok(list.length);
   for (const s of list) for (const i of s.program.sessions.flatMap(x => x.items)) if (['plank', 'cardio'].includes(i.ex)) assert.equal(i.reps, null, s.title);
