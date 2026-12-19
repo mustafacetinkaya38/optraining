@@ -1,17 +1,29 @@
 # Optraining: modelin notları ve kaynakları
 
-## Güncel model (v5.9.1)
+## Güncel model (v5.10)
 Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu özet geçerli.
 - **Puan (100):** toparlanabilir hacim 28, frekans 20, haftalık net uyarı 12, tükenişe yakınlık 15, kas kapsamı 10, hareket seçimi 8, tekrar ve dinlenme 7. Puan büyüme tahmini değil, programın bu yaklaşıma uygunluğudur.
 - **Ana ilke:** toparlanma sınırına yaklaş, aşma. Gün aşırı çalışmada sınırlar: göğüs, biceps, triceps 2, kanat 3, ön bacak 3,5 set. Büyük kasta sınırın en az üçte ikisi, küçükte yarısı hedeflenir.
 - **Frekans:** haftada 1 = 0,25, 2 = 0,80, 3 = 0,96, gün aşırı = 1. Daha sık çalışmak puanı düşürür. Ertesi gün çalışan kasın uyarısının %28'i sayılmaz.
 - **Set sayımı:** ana hedefe 1, yardımcı kasa 0,5. Row'lar arka omza 1 yazar ama arka omuz hareketi sayılmaz. Doğrudan hareketi olmayan kas %70 sayılır (ön omuz hariç).
 - **Kaslar:** göğüs iki ayrı kas (orta-alt 0,8, üst 0,6). Kanat tek kas, frontal ve sagittal düzlemin ikisi de çalışmalı. Oblikler, rotator cuff, boyun, bilek ve kalça bükücü gösterilir, puana katılmaz.
-- **Set kalitesi:** 1-2 tekrar kala bitirmek, 4-8 tekrar ve 3 dakika dinlenme tam puan. İzole harekette 2,5 dakika yeter.
-- **Seans:** 15 setten sonra etki yavaşça azalır. 45 / 60 / 75 / 90 dakikaya en çok 10 / 13 / 17 / 20 set yazılır.
+- **Set kalitesi:** 1-2 tekrar kala bitirmek, 4-8 tekrar ve 3 dakika dinlenme tam puan. İzole harekette 2,5 dakika yeter. Kısa dinlenme, kasın o günkü ilk tam setinden sonraki bütün setlerini düşürür.
+- **Seans:** 15 setten sonra etki yavaşça azalır. 45 / 60 / 75 / 90 dakikaya en çok 10 / 13 / 17 / 20 set yazılır. Aynı güne iki antrenman yazılmışsa bu sınırı paylaşırlar.
 - **Program kurma:** gün dağıtımları denenir, en iyisi set ekleyip çıkararak ve hareket değiştirerek iyileştirilir. Başa baş kalan ikinci dağıtım da iyileştirilir. Haftada en az 3 gün full body A / B olabilir, kollar ve büyük kaslar yer oldukça her antrenmanda çalışır.
 - **Hareketler:** yalnızca bilinen ve çoğu salonda bulunan hareketler kendiliğinden önerilir. Geniş havuzdakiler aranınca çıkar.
 - **Dayanak:** yönler araştırmadan, sayıların çoğu tercih ya da tahmin. Hangisinin ne olduğu aşağıdaki bölümlerde yazıyor.
+
+## v5.10: İkinci görüşün bulduğu hatalar (19.12.2026)
+- **Kısa dinlenme cezası** yalnızca aynı satırdaki sonraki setlere işliyordu: 30 saniye dinlenmeyle 3 set bench 4,2 puan kaybederken, aynı setler üç satıra bölününce 0,7 kaybediyordu. Artık kasın o günkü ilk 1 tam seti dinç sayılır (yardımcı set yarım), sonrakilerin hepsi kesinti alır (`analyze`, `fresh`). Örnekte iki yazılış da 2,7 puan kaybeder. Aynı hareketi satırlara bölmek sonucu değiştirmez, önce row yapmak bisepsin uyarısını düşürmez. Hareketlerin sırası, uygunlukları farklıysa kısa dinlenmede küçük bir fark yaratır. Yardımcı kasın kesintisi tek satırda eskisinden biraz yumuşak: iki yarım set bir dinç set eder.
+- **Ölçüm:** 96 kurulum × 2 toparlanma hızının hepsi v5.9.1 ile aynı, çünkü kurulan programlar 3 dakika dinlenir. Örnekler ve sistemlerde ortalama fark: 2 dakikada -0,01, 75 saniyede -0,4, 45 saniyede -1,7, 30 saniyede -3,3.
+- **Aynı güne iki antrenman** (`ulfb` örneği, perşembe Üst + Alt): biri yapılınca sırada öbürü çıkar (`nextUp`). Döngülü programda ikinci antrenmandan sonra aynı yerde takılma da düzeldi. Süre sınırı gün başına tutulur (`dayLoad`): 45 dakikada gün 19 set yerine 10 set. Bu yüzden `ulfb`'nin en iyi hâli 45 dakikada 95,7 yerine 79,9, 60'ta 90,0, 75'te 94,7, 90'da yine 95,7.
+- **Günlük okuma:** "5x12 5x11" 5 set değil, 5 kiloyla iki set okunur. Satırda tek hafif çift varsa ("3x12") yine set x tekrardır.
+- **Toparlanma hızı (`recoveryOf`)** saat farkına değil gün sayısına bakar. Akşam, sabah, akşam çalışan kişi yanlışlıkla hızlı çıkıyordu. Yardımcı olarak en az 1 set alan kas da o gün çalışmış sayılır.
+- **Önizleme:** "Programı göster" ve "Frekansı artır" ile açılan program "Kullan" denmeden kaydedilmez. Dışarı dokunmak, Esc ve geri tuşu eski programı bırakır. Cevaplardan kurulan program eskisi gibi hemen kaydedilir.
+- **"Frekansı artır"** kişinin söylediği süreye göre kurar (önce hep 75 dakikaydı).
+- **Paylaşım:** adresin sonunda `index.html` varsa bağlantı bozuluyordu. **Yedek:** dil de yedeğe girer, başka dildeki yedek yüklenince program çevrilir, uygulamanın dili değişmez.
+- **Yazılar:** haritanın altında renklerin anlamı var. Frontal ve sagittal, adlarının geçtiği ekranlarda açıklanıyor. Günlerin arası farklıysa kas ayrıntısı en kısa arayı söylüyor. Süre dolduğu için set eklenmediyse "daha fazlası katmıyor" yerine süre yazıyor. Yardımcı setin yarım sayıldığı hacim açıklamasında da yazıyor.
+- **Açık kalan:** hacim hesabındaki hedef hâlâ en kısa araya göre (`dose`), yalnızca yazısı düzeldi. Bazı hareketlerin kas payları (RDL, 45° hip extension, deadlift, chin up, pullover'lar) kaynağa bakılarak ayrıca konuşulacak.
 
 ## v5.9.1: Evde gerçekten yapılabilen hareketler (19.12.2026)
 - **Geniş havuza geçenler:** Belt squat, Cuffed cable lateral raise ve Donkey calf raise. Aranınca çıkar, kendiliğinden önerilmez. Salonda puan farkı ortalama +0,02. Hack squat artık aramanın denediği ilk dört ön bacak hareketinde.

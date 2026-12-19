@@ -407,7 +407,7 @@ test('gün kısaltmaları, aralıklar ve tek satırlık programlar okunuyor', ()
 test('üst üste gün kası yetersiz yapmaz, kısa dinlenme ilk seti cezalandırmaz, uzun antrenman kaybettirir', () => {
   const body = ['Pec deck fly', 'Frontal flap', 'Chest supported row', 'Leg extension', 'Seated leg curl', 'Hip thrust', 'Hip adductor', 'Machine lateral raise', 'Reverse pec deck', 'Triceps pushdown', 'Preacher curl', 'Standing calf raise', 'Cable crunch'], run = (d, n, rest = 180) => E.analyze(E.parse(`${d}: Full body\n${body.map(x => `${x} ${n}x6`).join('\n')}\nRIR 1\nDinlenme ${rest} sn`)), three = 'Pazartesi, Çarşamba, Cuma', every = 'Her gün';
   for (const n of [1, 3]) assert.ok(run(every, n).scored.every(k => run(every, n).mus[k].state !== 'low'), 'her gün çalışan kas az çalışıyor denmez');
-  assert.ok(run(three, 5).scored.every(k => run(three, 5).mus[k].state !== 'low')); assert.ok(run(three, 1, 30).mus.biceps.volScore >= run(three, 1).mus.biceps.volScore - 1e-9);
+  assert.ok(run(three, 5).scored.every(k => run(three, 5).mus[k].state !== 'low')); for (const k of ['chest', 'quads', 'calves']) assert.ok(run(three, 1, 30).mus[k].volScore >= run(three, 1).mus[k].volScore - 1e-9, k); // tek seti olan kas. Biceps burada row'dan da yarım set alır, o yarım set kesinti görür
   assert.ok(run(three, 1).total > run('Pazartesi, Salı, Çarşamba', 1).total); assert.ok(run(three, 2, 30).total >= run(three, 1).total - 3, '30 saniye dinlenmeyle 26 set, dinç 13 setten belirgin kötü de iyi de değil'); assert.ok(run(three, 5).total < 55 && run(three, 5).total < run(three, 2).total - 30, 'antrenman başına 65 set optimalden uzak');
 });
 
@@ -785,4 +785,46 @@ test('evde ve temel ekipmanda yapılabilen kanat hareketleri öneriliyor, kemerl
   assert.ok(!D.EX.incdbrow.wide && E.canDo('incdbrow', 'home') && !E.canDo('csrown', 'basic') && !E.canDo('csrown', 'home') && E.canDo('csrow', 'home'));
   const ids = p => p.sessions.flatMap(s => s.items.map(i => i.ex)), home = E.buildPlan({ days: [0, 1, 3, 4], time: 60, gear: 'home' }); assert.ok(ids(home).includes('incdbrow') && !ids(home).includes('csrown'));
   for (const time of [60, 75]) assert.equal(E.analyze(E.buildPlan({ days: [0, 3], time, gear: 'basic' }), {}).mus.lats.planes.length, 2, 'temel ekipmanda iki düzlem');
+});
+
+test('kısa dinlenme: setleri ayrı satırlara ya da hareketlere bölmek cezadan kurtarmaz', () => {
+  const raw = (body, rest) => E.analyze(E.parse(`Pazartesi, Çarşamba, Cuma: Full body\n${body}\nRIR 1\nDinlenme ${rest}`)).raw, near = (a, b, t) => assert.ok(Math.abs(a - b) < t, `${a} ${b}`);
+  const one = 'Bench press 3x6', split = Array(3).fill('Bench press 1x6').join('\n'), mixed = 'Bench press 1x6\nMachine chest press 1x6\nSmith machine bench press 1x6';
+  near(raw(one, '30 sn'), raw(split, '30 sn'), 1e-6); near(raw(one, '3 dk'), raw(split, '3 dk'), 1e-6);
+  const lost = body => raw(body, '3 dk') - raw(body, '30 sn'); assert.ok(lost(one) > 2); near(lost(mixed), lost(one), .3); // farklı hareketler de aynı kası yorar, tek satırla aynı puanı kaybettirir
+  const arm = body => E.analyze(E.parse(`Pazartesi, Çarşamba, Cuma: Full body\n${body}\nRIR 1\nDinlenme 30 sn`)).mus.biceps.net; assert.ok(arm('Chest supported row 3x6\nPreacher curl 1x6') > arm('Preacher curl 1x6'), 'önce row yapmak bisepsin uyarısını düşürmez');
+  near(arm('Chest supported row 3x6\nPreacher curl 1x6'), arm('Preacher curl 1x6\nChest supported row 3x6'), .2); // sıra az fark eder: yalnızca hareketlerin uygunluğu kadar
+  near(raw('Bench press 1x6\nLeg press 1x6\nLat pulldown 1x6', '30 sn') - raw('Bench press 1x6\nLeg press 1x6\nLat pulldown 1x6', '3 dk'), raw('Bench press 1x6', '30 sn') - raw('Bench press 1x6', '3 dk'), 1.5); // farklı kasların ilk seti dinç kalır
+});
+
+test('aynı güne iki antrenman: ikisi de sırayla önerilir, süreyi paylaşırlar', () => {
+  const K = require('./log.js'), p = E.parse(textOf('ulfb')), at = (day, h) => new Date(2026, 11, 14 + day, h).getTime(), name = i => p.sessions[i].name; // 14 Aralık 2026 pazartesi
+  const did = (day, h, i) => ({ id: at(day, h), name: name(i), key: name(i), day, items: [{ ex: 'bench', sets: [{ w: 50, r: 8 }] }] }), next = (list, day, h) => { const x = K.nextUp(list, p, at(day, h)); return [x.i, x.d, x.today]; };
+  assert.deepEqual(next([did(3, 9, 0)], 3, 18), [1, 3, true]); assert.deepEqual(next([did(3, 9, 1)], 3, 18), [0, 3, true]);
+  assert.deepEqual(next([did(3, 9, 0), did(3, 17, 1)], 3, 18), [0, 5, false], 'ikisi de bitince sıradaki gün'); assert.deepEqual(next([did(0, 9, 0)], 0, 18), [1, 1, false]);
+  const ring = E.parse('Döngü: 3 gün\nGün 1: Upper\nbench 2x8\nGün 1: Lower\nsquat 2x8\nGün 2: Arms\ncurl 2x8'), r = i => ({ id: at(0, 9), name: ring.sessions[i].name, key: ring.sessions[i].name, day: ring.sessions[i].days[0], items: [] });
+  assert.deepEqual([0, 1, 2].map(i => K.nextUp([r(i)], ring).i), [1, 2, 0], 'döngüde de ikinci antrenman takılmaz');
+  for (const time of [45, 60, 75]) { const q = E.bestOfSystem(p, { time }); for (const s of q.sessions) assert.ok(E.dayLoad(q, s) <= E.TIME_SETS[time], `${time} dk, ${E.dayLoad(q, s)} set`); assert.ok(q.sessions.length === 2 && q.sessions.every(s => s.items.length > 2), 'iki antrenman da dolu'); }
+});
+
+test('antrenman günlüğü: "5x12 5x11" 5 set değil, 5 kiloyla iki set', () => {
+  const items = t => E.parse(t).sessions[0].items.map(i => [i.sets, i.reps]);
+  assert.deepEqual(items('Pazartesi, Perşembe: Upper\nBench press 60x8 60x7\nLat pulldown 55x10 55x9\nLateral raise 5x12 5x11\nRear delt fly 6x12 6x10'), [[2, [7, 8]], [2, [9, 10]], [2, [11, 12]], [2, [10, 12]]]);
+  assert.deepEqual(items('Pazartesi: Upper\nBench press 60x8 60x7\nLat pulldown 55x10\nLateral raise 3x12')[2], [3, [12, 12]], 'tek çift set x tekrar kalır');
+});
+
+test('toparlanma hızı: saat değil gün sayılır, yardımcı çalışan kas da çalışmış sayılır', () => {
+  const K = require('./log.js'), ex = ['pecdeck', 'pushdown', 'legext'], now = new Date(2026, 11, 19).getTime();
+  const log = (hours, weight = w => 60 + w) => { const out = []; for (let w = 0; w < 5; w++) [0, 2, 4].forEach((d, j) => out.push({ id: new Date(2026, 10, 16 + 7 * w + d, hours[j]).getTime(), name: 'F', items: ex.map(ex => ({ ex, sets: Array(2).fill({ w: weight(w, j), r: 8 }) })) })); return out; };
+  assert.equal(K.recoveryOf(log([18, 18, 18]), now), 1); assert.equal(K.recoveryOf(log([20, 9, 20]), now), 1, 'akşam, sabah, akşam'); assert.equal(K.recoveryOf(log([9, 21, 9]), now), 1);
+  const slow = (w, j) => (60 + w) * [1, .97, .95][j]; assert.equal(K.recoveryOf(log([18, 18, 18], slow), now), 1.5);
+  const arms = log([18, 18, 18], slow).map(x => ({ ...x, items: [['pushdown', 1], ['ohext', 1], ['ccurl', 2]].map(([ex, n]) => ({ ex, sets: x.items[0].sets.concat(x.items[0].sets).slice(0, n) })) })), heavy = ['bench', 'pulldown'].map(ex => ({ ex, sets: Array(2).fill({ w: 80, r: 8 }) }));
+  assert.equal(K.recoveryOf(arms, now), 1.5); assert.equal(K.recoveryOf(arms.flatMap(x => [x, { id: x.id + 864e5, name: 'Y', items: heavy }]), now), null, 'araya kolu yardımcı çalıştıran gün girince 2 gün dinlenmiş sayılmaz');
+});
+
+test('önizleme, paylaşım ve yedek: kaydetmeden uygulanmaz, adres ve dil bozulmaz', () => {
+  const src = f => require('fs').readFileSync(`${__dirname}/${f}`, 'utf8'), app = src('app.js');
+  assert.match(app, /function touch\(\)[^\n]*\r?\n\s*if \(D\.preview\) return;/);
+  const url = new Function('location', 'LANG', 'encodeShare', `return (${app.match(/const shareUrl = (async \(\) => .*);/)[1]})()`);
+  return Promise.all([['https://a.b/optraining/index.html?x=1#puan', 'en', 'https://a.b/optraining/en/?p=K#puan'], ['https://a.b/optraining/', 'tr', 'https://a.b/optraining/?p=K#puan']].map(async ([href, lang, want]) => assert.equal(await url({ href }, lang, async () => 'K'), want)));
 });

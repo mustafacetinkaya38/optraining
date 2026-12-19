@@ -2,7 +2,7 @@
    Kayıt: { id: başlangıç zamanı, end, name, key: programdaki adı, day: haftanın ya da döngünün günü, items: [{ ex, sets: [{ w: kilo, r: tekrar }] }] } */
 if (typeof require !== 'undefined' && typeof analyze === 'undefined') Object.assign(globalThis, require('./engine.js'), require('./data.js'));
 
-const DAY_MS = 864e5, WATCH = 21; // ilerleme son 21 güne bakılarak değerlendirilir
+const DAY_MS = 864e5, midnight = t => new Date(t).setHours(0, 0, 0, 0), WATCH = 21; // ilerleme son 21 güne bakılarak değerlendirilir
 const BODY = 70; // vücut ağırlığıyla yapılan harekette varsayılan ağırlık: 0 kg ile 10 kg ek ağırlık aynı çizgide kıyaslanabilsin
 
 const HELP = ['apullup']; // yazılan kilo destektir: azaldıkça hareket zorlaşır
@@ -35,9 +35,12 @@ function goalOf(list, ex, reps, sets, until, lb) {
 function nextUp(list, program, now = Date.now()) {
   const seq = program.sessions.flatMap((s, i) => s.items.some(x => x.ex) ? s.days.map(d => ({ i, d })) : []).sort((a, b) => a.d - b.d); if (!seq.length) return null;
   const last = list[list.length - 1], same = x => program.sessions[x.i].name === (last.key ?? last.name);
-  if ((program.cycle || 7) !== 7) { let at = last ? seq.findIndex(x => x.d === last.day) : -1; if (last && at < 0) at = seq.findIndex(same); return { ...seq[(at + 1) % seq.length], today: false }; }
+  if ((program.cycle || 7) !== 7) { let at = last ? seq.findIndex(x => x.d === last.day && same(x)) : -1; if (last && at < 0) at = seq.findIndex(x => x.d === last.day); if (last && at < 0) at = seq.findIndex(same); return { ...seq[(at + 1) % seq.length], today: false }; }
   const today = (new Date(now).getDay() + 6) % 7, done = last && new Date(last.id).toDateString() === new Date(now).toDateString();
-  const midnight = t => new Date(t).setHours(0, 0, 0, 0), ago = last ? Math.round((midnight(now) - midnight(last.id)) / DAY_MS) : 99;
+  if (done) { // bugüne iki antrenman yazılmış ve biri yapılmışsa sırada öbürü var
+    const did = list.filter(x => new Date(x.id).toDateString() === new Date(now).toDateString()).map(x => x.key ?? x.name), plan = seq.filter(x => x.d === today);
+    const left = plan.filter(x => { const n = did.indexOf(program.sessions[x.i].name); if (n >= 0) did.splice(n, 1); return n < 0; }); if (left.length && left.length < plan.length) return { ...left[0], today: true }; }
+  const ago = last ? Math.round((midnight(now) - midnight(last.id)) / DAY_MS) : 99;
   for (let k = done ? 1 : 0, skip = false; ; k++) for (const x of seq.filter(x => x.d === (today + k) % 7)) {
     if (!skip && last && same(x)) { // gününden önce yapılan antrenman bir daha önerilmez
       skip = true; const before = Math.min(...seq.filter(same).map(y => (today - ago - y.d + 700) % 7)); if (k + ago < before) continue; }
@@ -61,7 +64,8 @@ function stuckMuscles(list, program) {
 }
 const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 /* Kayıttan toparlanma hızı (ayardaki çarpan): .8 hızlı, 1 normal, 1.5 yavaş, null karar için erken.
-   Her harekette bu antrenmanın en iyi seti bir öncekiyle, aynı kasın son çalıştığı günden beri geçen süreye göre kıyaslanır. Tek kötü gün değil, son 8 haftanın ortancası konuşur.
+   Her harekette bu antrenmanın en iyi seti bir öncekiyle, aynı kasın son çalıştığı günden beri geçen gün sayısına göre kıyaslanır. Saate bakılmaz: akşamdan iki gün sonraki sabaha da 2 gün denir.
+   Yardımcı olarak en az 1 set alan kas da çalışmış sayılır. Tek kötü gün değil, son 8 haftanın ortancası konuşur.
    Yalnızca kasın önceki antrenmanda 2-3 set aldığı günler sayılır, ayardaki soru gibi: 1 set her hızda toparlanır, 5 set kimsede 2 günde toparlanmaz.
    Hareketin kendi önceki kaydı 14 günden eskiyse o süre toparlanma değil, uzun ara demektir.
    Eşikler tercih: bir aralıkta en az 6 kıyas ve 3 hareket, en az 3 haftalık kayıt */
@@ -73,8 +77,9 @@ function recoveryOf(list, now = Date.now()) {
     const hit = new Set();
     for (const i of x.items) { const e = EX[i.ex]; if (!e || e.neutral || !i.sets.length) continue;
       const ks = Object.keys(MUSCLES).filter(k => aimsAt(e, k)), seen = ks.map(k => last[k]).filter(Boolean), body = HELP.includes(i.ex) ? -1 : list.some(y => y.items.some(z => z.ex === i.ex && z.sets.some(s => !s.w))) ? 1 : 0, top = Math.max(...i.sets.map(s => oneRM(s, body)));
-      if (seen.length && best[i.ex] && x.id - best[i.ex].t <= 14 * DAY_MS) { const at = Math.max(...seen), gap = !ks.every(k => last[k] !== at || vol[k] >= 2 && vol[k] <= 3.5) ? Infinity : (x.id - at) / DAY_MS, to = gap < 1.6 ? 'one' : gap < 2.6 ? 'two' : gap < 5 ? 'long' : null; if (to) got[to].push({ ex: i.ex, d: top / best[i.ex].top - 1 }); }
+      if (seen.length && best[i.ex] && x.id - best[i.ex].t <= 14 * DAY_MS) { const at = Math.max(...seen), gap = !ks.every(k => last[k] !== at || vol[k] >= 2 && vol[k] <= 3.5) ? Infinity : Math.round((midnight(x.id) - midnight(at)) / DAY_MS), to = gap === 1 ? 'one' : gap === 2 ? 'two' : gap === 3 || gap === 4 ? 'long' : null; if (to) got[to].push({ ex: i.ex, d: top / best[i.ex].top - 1 }); }
       best[i.ex] = { top, t: x.id }; ks.forEach(k => hit.add(k)); }
+    for (const k in MUSCLES) if (load(x, k) >= 1) hit.add(k);
     hit.forEach(k => { last[k] = x.id; vol[k] = load(x, k); });
   }
   const mid = a => a.length >= 6 && new Set(a.map(x => x.ex)).size >= 3 ? median(a.map(x => x.d)) : null, one = mid(got.one), two = mid(got.two), long = mid(got.long);

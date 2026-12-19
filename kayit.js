@@ -133,8 +133,10 @@ function initLog({ $, S, esc, num, low, title, work, fb, toast, apply, show, SPE
       <details><summary>Birim ve yedek</summary><p class="row" role="group" aria-label="Ağırlık birimi"><span>Ağırlık birimi</span>${['kg', 'lb'].map(u => `<button data-log="unit,${u}" id="u-${u}" aria-pressed="${L.unit === u}">${u}</button>`).join('')}</p><p>Kayıtların yalnızca bu cihazda durur. Telefon değiştirirsen ya da tarayıcı verisini silersen kaybolur, arada bir yedek indir.</p><div class="row">${L.list.length ? $t`<button data-log="export">Yedek indir</button>` : ''}<button data-log="import">Yedek yükle</button></div></details>`;
   }
   /* Yedek: program ve ayarlar da içinde. Yalnızca tanınan ve türü doğru alanlar geri yüklenir */
-  const SHAPE = { text: x => typeof x === 'string' && x.trim() && x.length < 2e4, cyc: Number.isInteger, rir: Number.isFinite, rest: Number.isFinite, restIso: x => x === null || Number.isFinite(x), recovery: Number.isFinite, recSaid: x => typeof x === 'boolean', reps: x => Array.isArray(x) && x.length === 2 && x.every(Number.isFinite), focus: Array.isArray, keep: Array.isArray, heads: x => x === 1 };
-  const mine = () => ({ ...Object.fromEntries(Object.keys(SHAPE).map(k => [k, S[k]])), heads: 1 }), sane = x => x && SHAPE.text(x.text) ? Object.fromEntries(Object.entries(SHAPE).filter(([k, ok]) => ok(x[k])).map(([k]) => [k, x[k]])) : null;
+  const SHAPE = { lang: x => x in LANGS, text: x => typeof x === 'string' && x.trim() && x.length < 2e4, cyc: Number.isInteger, rir: Number.isFinite, rest: Number.isFinite, restIso: x => x === null || Number.isFinite(x), recovery: Number.isFinite, recSaid: x => typeof x === 'boolean', reps: x => Array.isArray(x) && x.length === 2 && x.every(Number.isFinite), focus: Array.isArray, keep: Array.isArray, heads: x => x === 1 };
+  const mine = () => ({ ...Object.fromEntries(Object.keys(SHAPE).map(k => [k, S[k]])), lang: LANG, heads: 1 }), sane = x => x && SHAPE.text(x.text) ? Object.fromEntries(Object.entries(SHAPE).filter(([k, ok]) => ok(x[k])).map(([k]) => [k, x[k]])) : null;
+  /* Yedek başka dilde alınmışsa program uygulamanın diline çevrilir, dil değişmez. Eski yedekte dil yazmaz, o zaman Türkçe sayılır */
+  const ours = p => p && { ...p, text: (p.lang || 'tr') === LANG ? p.text : toLang(p.text), lang: LANG };
   const restore = p => { localStorage.setItem('optraining', JSON.stringify({ ...p, tab: 'kayit' })); location.replace(location.pathname); };
   const apple = /iP(hone|ad|od)/.test(navigator.userAgent) && !navigator.standalone;
   function draw() {
@@ -177,7 +179,7 @@ function initLog({ $, S, esc, num, low, title, work, fb, toast, apply, show, SPE
   });
   $('lfile').addEventListener('change', async e => {
     const file = e.target.files[0]; if (!file) return;
-    { try { const data = JSON.parse(await file.text()), p = sane(data.app), got = cleanLog(data.list), have = new Set(L.list.map(x => x.id)), fresh = got.filter(x => !have.has(x.id)); if (!got.length && !p) throw 0; const all = got.length && L.list.every(x => got.some(g => g.id === x.id)); L.list = cleanLog([...L.list, ...fresh]); if (all) Object.assign(B, { backedAt: Date.now(), backedCount: L.list.length }); // kayıtların hepsi bu dosyada, yeniden yedek istenmez
+    { try { const data = JSON.parse(await file.text()), p = ours(sane(data.app)), got = cleanLog(data.list), have = new Set(L.list.map(x => x.id)), fresh = got.filter(x => !have.has(x.id)); if (!got.length && !p) throw 0; const all = got.length && L.list.every(x => got.some(g => g.id === x.id)); L.list = cleanLog([...L.list, ...fresh]); if (all) Object.assign(B, { backedAt: Date.now(), backedCount: L.list.length }); // kayıtların hepsi bu dosyada, yeniden yedek istenmez
       if (!save()) return;
       if (p && !S.text.trim() && !S.guest) return restore(p); V.prog = p && !S.guest && p.text.trim() !== S.text.trim() ? p : null; draw(); if (!got.length) return; toast(fresh.length ? $t`${fresh.length} antrenman yüklendi.` : $t`Bu yedekteki antrenmanlar zaten kayıtlı.`, null); } catch { toast($t`Bu dosya bir Optraining yedeği değil.`, null); } } e.target.value = '';
   });
