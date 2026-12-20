@@ -624,10 +624,10 @@ function choices(s, k, opts = {}) { // bu antrenmanda bu kas için yapılabilece
 /* Tek hareket, ya da bacakta yalnızca bileşik hareket: leg press ön bacağın kalçadan geçen başını, RDL arka bacağın kısa başını az çalıştırır */
 const oneSided = (k, used, mine = []) => mine.length > 1 && (used.length < 2 || (['quads', 'hams'].includes(k) && mine.some(id => isolates(id, k)) && !used.some(id => isolates(id, k))));
 const worthOf = (p, opts = {}) => { const r = analyze(p, opts), picks = opts.picks || GEAR_PICKS[opts.gear || 'gym'], n = r.keys.filter(k => !(opts.keep || []).includes(k)), all = p.sessions.flatMap(s => s.items), liked = new Set(Object.values(picks).flat());
-  return r.raw - 3 * n.filter(k => r.mus[k].tired.length).length - n.filter(k => r.mus[k].tight).reduce((a, k) => a + (r.mus[k].tired.length ? 2.5 : 4), 0) - n.filter(k => r.mus[k].state === 'low').reduce((a, k) => a + (MUSCLES[k].w === 1 ? 4 : 1.5), 0) - 12 * n.filter(k => !r.mus[k].freq).length - 5 * n.filter(k => r.mus[k].freq && !r.mus[k].direct && k !== 'fdelt').length
+  return r.raw - 3 * n.filter(k => r.mus[k].tired.length).length - n.filter(k => r.mus[k].tight).reduce((a, k) => a + (r.mus[k].tired.length ? 2.5 : 5), 0) - n.filter(k => r.mus[k].state === 'low').reduce((a, k) => a + (MUSCLES[k].w === 1 ? 4.5 : 1.5), 0) - 12 * n.filter(k => !r.mus[k].freq).length - 5 * n.filter(k => r.mus[k].freq && !r.mus[k].direct && (k !== 'fdelt' || (opts.focus || []).includes('fdelt'))).length
     - .7 * n.filter(k => { const m = r.mus[k], times = m.freq * r.cycle / 7; return m.direct && k !== 'fdelt' && m.max >= (MUSCLES[k].w === 1 ? 2 : 3) && m.direct < 2 * times - .01; }).length // yer varken büyük kası 1 doğrudan setle geçiştirme
     - (up => up.length && up.every(i => isRow(i.ex)) ? 1.5 * p.sessions.filter(s => s.items.some(i => isMain(i.ex, 'lats')) && (opts.gear !== 'home' || s.items.some(i => isMain(i.ex, 'uback') && isRow(i.ex)))).length : 0)(all.filter(i => isMain(i.ex, 'lats'))) // kanat bütün programda yalnızca row ile çalışmasın, pulldown gibi bir hareketi de olsun (evde yok). A / B'de bir gün row, bir gün pulldown olabilir
-    - (n.includes('lats') && r.mus.lats.planes.length === 1 && r.mus.lats.max >= 2 ? .8 : 0) // kanat hem frontal hem sagittal çalışsın
+    - (n.includes('lats') && r.mus.lats.planes.length === 1 && r.mus.lats.max >= 2 ? (p.sessions.every(s => !suits(s, 'lats') || suits(s, 'biceps')) ? 3.5 : .8) : 0) // kanat hem frontal hem sagittal çalışsın. Kol ayrı gündeyse (Arnold split) pulldown ile row birlikte bisepsi yorar, orada tek düzlem daha az eksi yazar
     - .8 * n.filter(k => MUSCLES[k].w === 1 && k !== 'sdelt' && r.mus[k].direct >= 2 * r.mus[k].freq * r.cycle / 7 - .01 && oneSided(k, [...new Set(all.map(i => i.ex).filter(id => isMain(id, k)))], picks[k])).length // büyük kasa iki set yazılıyorsa ikisi aynı hareket olmasın
     - (opts.ab ? 9 * n.reduce((a, k) => a + (MUSCLES[k].w >= .8 ? p.sessions.filter(s => suits(s, k) && !s.items.some(i => isMain(i.ex, k))).length : 0), 0) : 0) // A / B'de yalnızca küçük kaslar dönüşümlü çalışır, kol ve büyük kaslar her gün kendi hareketini alır
     - 2 * n.filter(k => MUSCLES[k].w === 1 && r.mus[k].freq >= 2.9 && r.mus[k].weekly < 5 - .01).length // büyük kasa haftada en az 5 set
@@ -1007,16 +1007,16 @@ function buildPlan({ days = [0, 2, 4], cycle = 7, time = 60, gear = 'gym', focus
     return [p, rate(p) - (sessions ? 0 : clash(plan))];
   });
   made.sort((a, b) => b[1] - a[1]);
-  const finish = start => { let done = polish(start, { ...fb, gear, picks });
+  const finish = start => { let done = polish(start, { ...fb, gear, picks }), spare = null;
   /* Süre dolduğu hâlde yetersiz kalan kas varsa aynı sette birkaç kası çalıştıran bileşik hareketlerle de dener, daha iyiyse onu verir */
-  const now = analyze(done, fb);
+  const now = analyze(done, fb), whole = p => { const r = analyze(p, fb); return now.keys.every(k => !now.mus[k].freq || r.mus[k].freq); };
   if (cycle <= 7 && done.sessions.some(s => dayLoad(done, s) >= cap) && now.scored.some(k => ['low', 'none'].includes(now.mus[k].state))) {
     const all = { ...fb, gear, cap, picks, skip: keep }, q = clone(done);
     for (const s of q.sessions) { const has = Object.keys(BEST).filter(k => s.items.some(i => isMain(i.ex, k)));
       s.items = COMPACT[gear in COMPACT ? gear : 'gym'].map(([k, id]) => has.includes(k) && !keep.includes(k) && item(own.filter(x => isMain(x, k) && !isolates(x, k) && EX[x].fit >= 7 && canDo(x, gear)).sort((a, b) => EX[b].fit - EX[a].fit)[0] || id, 1)).filter(Boolean).concat(s.items.filter(i => keep.some(k => isMain(i.ex, k)))); }
-    if (q.sessions.every(s => s.items.length)) { const t = polish(easeOff(nearUp(topUp(q, all).program, all).program, all), all); const tr = analyze(t, fb); if (rate(t) > rate(done) + 3 && now.keys.every(k => !now.mus[k].freq || tr.mus[k].freq) && t.sessions.every(s => dayLoad(t, s) <= cap)) done = t; }
+    if (q.sessions.every(s => s.items.length)) { const t = polish(easeOff(nearUp(topUp(q, all).program, all).program, all), all); if (rate(t) > rate(done) + 3 && t.sessions.every(s => dayLoad(t, s) <= cap)) { if (whole(t)) done = t; else spare = t; } }
   }
-  if (!quick) done = refine(done, { ...fb, gear, cap, picks });
+  if (!quick) { const o = { ...fb, gear, cap, picks }; done = refine(done, o); if (spare) { const x = refine(spare, o); if (whole(x) && worthOf(x, o) > worthOf(done, o) + .1) done = x; } } // bileşik hâl bir kası düşürdüyse hemen atılmaz: ince ayar o kası geri getirebiliyorsa ve sonuç daha iyiyse o kalır
   if (!quick) { const turned = alternate(done, { ...fb, gear, cap, picks }); done = shake(turned, { ...fb, gear, cap, picks, ab: turned !== done }); }
   return done; };
   /* Başka bir dağıtım (Full body ×2 ile Full body + Upper gibi) ince ayardan önce başa baş kaldıysa o da ince ayardan geçer, iyisi kalır */

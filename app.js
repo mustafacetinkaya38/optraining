@@ -12,7 +12,7 @@ const STATE = { over: $t`Sınırını aşan`, low: $t`Yetersiz`, none: $t`Hiç �
 const PLANE = { frontal: $t`Kanat (frontal)`, sagittal: $t`Kanat (sagittal)` }; // haritada iki düzlemi gösteren iki parça, listede ve puanda tek Kanat
 const PLANE_NOTE = $t`<p class="small">Kanat iki yönden çalışır. Frontal: kol yandan aşağı iner, geniş tutuş pulldown gibi. Sagittal: kol önden geriye çekilir, dar tutuş row gibi.</p>`;
 const KEY = 'optraining';
-const VERSION = '5.17'; // her yayında artır
+const VERSION = '5.18'; // her yayında artır
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}

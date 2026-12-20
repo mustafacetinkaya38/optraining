@@ -1,17 +1,30 @@
 # Optraining: modelin notları ve kaynakları
 
-## Güncel model (v5.17)
+## Güncel model (v5.18)
 Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu özet geçerli.
 - **Puan (100):** toparlanabilir hacim 28, frekans 20, haftalık net uyarı 12, tükenişe yakınlık 15, kas kapsamı 10, hareket seçimi 8, tekrar ve dinlenme 7. Puan büyüme tahmini değil, programın bu yaklaşıma uygunluğudur.
 - **Ana ilke:** toparlanma sınırına yaklaş, aşma. Gün aşırı çalışmada sınırlar: göğüs, biceps, triceps 2, kanat 3, ön bacak 3,5 set. Büyük kasta sınırın en az üçte ikisi, küçükte yarısı hedeflenir.
 - **Frekans:** haftada 1 = 0,25, 2 = 0,80, 3 = 0,96, gün aşırı = 1. Daha sık çalışmak puanı düşürür. Ertesi gün çalışan kasın uyarısının %28'i sayılmaz. Tek tam set hiçbir kasta 1,1 günden önce toparlanmış sayılmaz.
-- **Set sayımı:** ana hedefe 1, yardımcı kasa 0,5. Row'lar arka omza 1 yazar ama arka omuz hareketi sayılmaz. Doğrudan hareketi olmayan kas %70 sayılır (ön omuz hariç).
+- **Set sayımı:** ana hedefe 1, yardımcı kasa 0,5. Row'lar arka omza 1 yazar ama arka omuz hareketi sayılmaz. Üst sırta geniş tutuş row ve kelso shrug 1, dar tutuş row 0,5 yazar; pulldown, barfiks ve lat focused row yazmaz. Doğrudan hareketi olmayan kas %70 sayılır (ön omuz hariç).
 - **Kaslar:** göğüs iki ayrı kas (orta-alt 0,8, üst 0,6). Kanat tek kas, frontal ve sagittal düzlemin ikisi de çalışmalı. Oblikler, rotator cuff, boyun, bilek ve kalça bükücü gösterilir, puana katılmaz.
 - **Set kalitesi:** 1-2 tekrar kala bitirmek, 4-8 tekrar ve 3 dakika dinlenme tam puan. İzole harekette 2,5 dakika yeter. Kısa dinlenme, kasın o günkü ilk tam setinden sonraki bütün setlerini düşürür. Hareketlerin sırası puanı değiştirmez.
 - **Seans:** 15 setten sonra etki yavaşça azalır. 45 / 60 / 75 / 90 dakikaya en çok 10 / 13 / 17 / 20 set yazılır. Aynı güne iki antrenman yazılmışsa bu sınırı paylaşırlar.
 - **Program kurma:** gün dağıtımları denenir, en iyisi set ekleyip çıkararak ve hareket değiştirerek iyileştirilir. Başa baş kalan ikinci dağıtım da iyileştirilir. Haftada en az 3 gün full body A / B olabilir, kollar ve büyük kaslar yer oldukça her antrenmanda çalışır.
 - **Hareketler:** yalnızca bilinen ve çoğu salonda bulunan hareketler kendiliğinden önerilir. Geniş havuzdakiler aranınca çıkar. Evde geniş tutuş chest supported row 9,5 yerine 8 puan alır, çünkü makineyle değil dambılla yapılır.
 - **Dayanak:** yönler araştırmadan, sayıların çoğu tercih ya da tahmin. Hangisinin ne olduğu aşağıdaki bölümlerde yazıyor.
+
+## v5.18: Dikey çekişler üst sırta yazmıyor (20.12.2026)
+- **Karar (uygulama sahibi):** bütün pulldown ve barfiks çeşitleriyle lat focused row üst sırta 0 yazar. Önce geniş ve ters tutuş pulldown, dört barfiks ve lat focused row 0,5, dar tutuş, tek kol ve diz üstü pulldown 0 yazıyordu. Dar tutuş row'lar 0,5, geniş tutuş row'lar ve kelso shrug 1 kaldı.
+- **Gerekçe:** Beardsley çizgisi. Orta trapez ve rhomboid'in asıl işi kürek kemiklerini geriye toplamak. Dikey çekişte yük kolu aşağı indirir, lat focused row'da kürek kemikleri bilerek birleştirilmez. Seti kanat bitirir, üst sırt düşük aktivasyonda kalır. Ayrıca tutuş değiştirince üst sırtın seti artık oynamaz.
+- **Karşı kanıt:** v5.17'deki EMG çalışmaları pulldown'da üst sırtın row'un %60-75'i kadar çalıştığını gösteriyor, yani 0 ölçüm değil tercih. Alt trapez (barfikste belirgin çalışıyor, Youdas 2010) bu modelde ayrıca sayılmaz. İki yapılışın üst sırtı ne kadar büyüttüğünü karşılaştıran sonuçlanmış çalışma yok.
+- **Örnekler:** üst sırt `fb3lo`, `fbeodlo` ve `ulrlo`'da "az"a düştü. İlk ikisinde kelso shrug 1'den 2 sete çıktı, `ulrlo`'ya 1 set kelso shrug eklendi. Kelso yalnızca üst sırta yazdığı için başka kasın sınırını zorlamaz (geniş tutuş row bisepsi sınıra dayıyordu). Puanlar: 93,7 → 93,6, 92,3 → 92,1, 90,8 → 90,9. `ulfb` değişmeden iyi kaldı (94,3 → 94,2).
+- **Sistemler listesi:** kıyas metinlerinde üst sırt yalnızca dar tutuş seated cable row'dan pay alıyor, o yüzden puanlar çoğunlukla 1 puan kadar, `fb3`, `ul3` ve `fbeod`'da 3-4 puan düştü. `fbeod`'da üst sırt "hiç çalışmıyor" görünüyor, çünkü antrenman başına yarım set bir çalışma sayılmıyor. Metinler değişmedi.
+- **Program kurma araması** yeni paylara göre düzeltildi (puan formülü aynı). Yalnızca paylar değişince 5 test kaldı, 14 salon ve temel ekipman kurulumunda kanat iki düzlemden teke indi: pulldown üst sırta yardım etmeyince arama onu row ile değiştiriyordu.
+  - Aramanın iç ölçütünde (`worthOf`) kanadın tek düzlemde kalması 0,8 yerine 3,5, büyük kasın az kalması 4 yerine 4,5, sınırı hafif aşma 4 yerine 5 eksi yazar. Kol ayrı gündeyse (Arnold split) tek düzlem yine 0,8, çünkü pulldown ile row birlikte ertesi günün bisepsini yoruyor.
+  - Öncelikli ön omuz doğrudan hareketini kaybetmez.
+  - Bileşik hareketli başlangıç bir kası düşürdü diye hemen atılmaz, önce ince ayardan geçer. 2 gün 60 dakikada kayıp 3,2'den 1,0'a indi.
+  - Değerler ölçümle seçildi, araştırmaya dayanmıyor. Düzlem cezası 5 olunca Arnold'da biseps az kalıyor, büyük kas 5 olunca temel ekipman 3 gün 60 dakikada 90,8'den 88,9'a iniyordu.
+- **Ölçüm (96 kurulum, v5.17'ye göre):** salon ortalama -0,39, en kötüsü -1,5. Temel ekipman -0,38, en kötüsü -2,0 (3 gün 45 dakika). Ev +0,03, en kötüsü -0,1. Sınırını aşan kas yok. Üst sırtı az kalan kurulum 6'dan 9'a çıktı, hepsi haftada 2 gün ya da 45 dakika. Salon ve temel ekipmanda kanadı tek düzlemde kalan kurulum 1'den 3'e çıktı, üçü de gün aşırı 45-60 dakika.
 
 ## v5.17: Kanat hareketleri üst sırtı çalıştırıyor mu? (20.12.2026)
 - **Yeni hareket:** Lat focused row (dar tutuş), dirsek gövdeye yakın, kalçaya doğru çekiş. Kanat 1, arka omuz 1, üst sırt 0,5, biceps 0,5, yani öbür dar tutuş row'larla aynı pay. Kanat düzlemi sagittal. Uygunluk 9, tasarım tahmini. Geniş havuzda: aranınca ve değiştirme listesinde çıkar, kendiliğinden önerilmez. 12 kurulum v5.16 ile birebir aynı.
@@ -20,8 +33,8 @@ Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu öz
   - Edelburg 2017 (19 erkek, 1 tekrarlık en yüksek ağırlığın %70'i ya da vücut ağırlığı): lat pulldown 61, chin up 60, pull up 80, dar tutuş seated row 99, bent-over row 107. Aynı hareketlerde kanat: 88, 105, 108, 90, 91. Alt trapez pulldown'da 61, seated row'da 47 (tezde pulldown'ın orta ve alt trapez değeri harfi harfine aynı, biri yazım hatası olabilir).
   - Lehman 2004 (12 erkek, orta trapez ve rhomboid birlikte): pulldown 23, ters tutuş 21, row 30-36. Kanat 26, 22, 30-37.
   - Snarr 2017 (15 kişi): pull up'ta orta trapez 61, kanat 80.
-  - Pulldown üst sırtı row'un kabaca %60-75'i kadar çalıştırıyor. 0,5 pay bununla uyumlu.
-- **Tutuş:** orta trapez pulldown'da tutuşa göre değişmiyor (Lusk 2010, Andersen 2014, Buonsenso 2025). Dar tutuş, tek kol ve diz üstü pulldown'ın üst sırta 0 yazması bu yüzden tutarsız. Karar kullanıcıda.
+  - Pulldown üst sırtı row'un kabaca %60-75'i kadar çalıştırıyor. 0,5 pay bununla uyumluydu, v5.18'de kullanıcı kararıyla 0 oldu.
+- **Tutuş:** orta trapez pulldown'da tutuşa göre değişmiyor (Lusk 2010, Andersen 2014, Buonsenso 2025). Dar tutuş, tek kol ve diz üstü pulldown'ın üst sırta 0 yazması bu yüzden tutarsızdı. v5.18'de bütün dikey çekişler 0 oldu.
 - **Row:** geniş tutuşta trapezin üç bölümü, dar tutuşta kanat daha aktif (Padovan 2025). Dar tutuş üst sırtı yine de belirgin çalıştırıyor, 0,5 düşük tarafta kalmış olabilir. Kürek kemiklerini birleştirmeden çekince de orta trapez çalışıyor: Lehman 2004'te omuzlar öne bırakılınca %30, sıkılınca %36, fark anlamlı değil. 30 kişilik bir ön baskıda (2026, hakem onayından geçmemiş) sıkılı tutmak orta trapezi artırdı, sırtı yuvarlak bırakmak kanadı inişte artırdı. Yani lat focused row'da üst sırt payı sıfır değil ama öbür row'lardan az olabilir, 0,5 tahmin olarak kaldı.
 - **Pullover ve flap:** üst sırtı ölçen çalışma bulunamadı, pay 0 kaldı.
 - **Sınır:** hepsi EMG. Pulldown ile row'un üst sırtı ne kadar büyüttüğünü karşılaştıran sonuçlanmış çalışma bulunamadı (NCT07360236 kayıtlı, sonucu yok).
@@ -51,7 +64,7 @@ Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu öz
 - **Ekipman:** ab wheel ve stability ball crunch evde önerilmez. 45° hip extension sehpa istediği için "kablo, dambıl, barbell" seçeneğinde önerilmez.
 - **Ölçüm:** evde 32 kurulum birebir aynı. Temel ekipmanda 32 kurulum ortalama +0,17, en kötüsü -0,5 (RDL, 45° hip extension'ın yerine geçti). Salonda kurulan programları değiştiren bir şey yok, ayrıca ölçülmedi.
 - **Uygulanmayan:** tek antrenmanlı kayan döngülerde (gün aşırı gibi) sınırın %12-14 üstünü kırmızı göstermemek. Orada uzun ara olmadığı için küçük aşım da birikir. Evde "overhead extension" 7,5 puanda kaldı, ikinci görüş de onayladı.
-- **Karar bekleyen kas payları:** dar tutuş, tek kol ve diz üstü pulldown'a üst sırt 0,5 (Lusk 2010, Andersen 2014 ve 40 kişilik 2025 çalışması tutuşlar arasında trapez farkı bulmadı, hepsi EMG). Sumo deadlift'i ayrı hareket yapmak: ön bacak 0,5, kalça 1, arka bacak 0,5, iç bacak 1, bel 0,5 (Escamilla 2002 ve 2025 çalışmasında ön bacak sumo'da, arka bacak konvansiyonelde daha aktif; iç bacak payı tahmin). Decline press'lere ön omuz 0,5 (dips ile tutarlılık için, çalışma bulunamadı).
+- **Karar bekleyen kas payları:** dar tutuş, tek kol ve diz üstü pulldown'a üst sırt 0,5 (v5.18'de kapandı, hepsi 0; Lusk 2010, Andersen 2014 ve 40 kişilik 2025 çalışması tutuşlar arasında trapez farkı bulmadı, hepsi EMG). Sumo deadlift'i ayrı hareket yapmak: ön bacak 0,5, kalça 1, arka bacak 0,5, iç bacak 1, bel 0,5 (Escamilla 2002 ve 2025 çalışmasında ön bacak sumo'da, arka bacak konvansiyonelde daha aktif; iç bacak payı tahmin). Decline press'lere ön omuz 0,5 (dips ile tutarlılık için, çalışma bulunamadı).
 
 ## v5.14: İkinci görüşün v5.12'de bulduğu hatalar (20.12.2026)
 - **Sınırını aşan kas yeşil görünmez:** hafta içindeki uzun ara ortalamayı kurtardığı için pazartesi, çarşamba, cuma 3 set bench yapan kişinin göğsü "iyi durumda" çıkıyordu, oysa sınırı 1,5 set. Artık kas çalıştığı her günden sonra toparlanamıyorsa ya da günlerin yarısından çoğunda gereken dinlenme eldekinin 1,25 katını buluyorsa "sınırını aşan" olur (`m.worn`). Yalnızca durum ve yazılar değişir, puan formülü aynı.
@@ -67,7 +80,7 @@ Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu öz
 - **Ekranlar:** birkaç kası çalıştıran hareketi bölme önerisi kapalı başlık oldu, kaç set ve dakika uzattığını yazıyor. Renk anahtarı kas çiziminin üstünde. Önizleme setlerin ısınma hariç olduğunu söylüyor, kanat düzlemleri ilk geçtiği antrenmanın altında açıklanıyor. Hacim yazısı seçilen süre doluysa "set ekle" demiyor.
 - **Ölçüm (96 kurulum × 2 hız, v5.13'e göre):** temel ekipman birebir aynı. Salonda yalnızca haftada 5 gün bölgesel program 75 dakikada 62,6'dan 61,5'e indi. Ev ortalama -0,15, en kötüsü -0,3 (karın hareketi değişti). Sistemler listesinin puanları aynı.
 - **Uygulanmayan:** plank'e yazılan izole dinlenme kaldı, plank'in setleri arasında da dinlenilir. Örnek programdayken kurulan program yine hemen kaydedilir, pencere kapanınca kaybolmasın.
-- **Ölçüldü, karar bekliyor:** dar tutuş ve tek kol pulldown'a üst sırt 0,5. Geniş, nötr ve ters tutuş zaten 0,5 yazıyor. Salonda hiçbir kurulum değişmiyor, temel ekipmanda ortalama -0,06, en kötüsü -0,9.
+- **Ölçüldü, uygulanmadı (bkz. v5.18):** dar tutuş ve tek kol pulldown'a üst sırt 0,5. Geniş, nötr ve ters tutuş zaten 0,5 yazıyor. Salonda hiçbir kurulum değişmiyor, temel ekipmanda ortalama -0,06, en kötüsü -0,9.
 
 ## v5.13: Deadlift ön bacağa da yazıyor (20.12.2026)
 - **Deadlift ön bacağa 0,5 set yazar** (önce 0). Dayanak: Martín-Fuentes 2020 derlemesinde ön bacak deadlift'te kalçadan daha aktif. Derleme büyümeyi değil kas aktivasyonunu ölçüyor, 0,5 yine tasarım tahmini. Sumo deadlift de aynı kayıtta.
@@ -89,7 +102,7 @@ Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu öz
 ## v5.11: Kas payları kaynaklarla incelendi (19.12.2026)
 - **Payların büyüklüğü yine tasarım tahmini.** Aşağıdaki çalışmalar hangi kasın çalıştığını gösteriyor. Çoğu EMG ya da model kuvveti ölçüyor, büyümeyi değil. Bazılarının yalnızca özeti okundu.
 - **İç bacak 0,5:** 45° hip extension, deadlift ve good morning, RDL ile aynı payı alır. Adductor magnus'un kalça açma gücü bacak kapama gücünün iki katından fazla (Takahashi 2025), deadlift'te arka parçası en yüksek kuvvet grubunda (Collings 2026). 45° hip extension ve good morning'de iç bacağı doğrudan ölçen çalışma bulunamadı, pay aynı eklem hareketine dayanıyor.
-- **Underhand lat pulldown üst sırta 0,5:** orta trapez ters ve düz tutuşta farklı çıkmadı (Lusk 2010). Chin up'ın 0,5'i kaldı, alt trapez orada da belirgin çalışıyor (Youdas 2010).
+- **Underhand lat pulldown üst sırta 0,5 (v5.18'de 0 oldu):** orta trapez ters ve düz tutuşta farklı çıkmadı (Lusk 2010). Chin up'ın 0,5'i kaldı, alt trapez orada da belirgin çalışıyor (Youdas 2010).
 - **Dumbbell pullover artık göğüs hareketi:** göğüs 1, kanat 0,5. Barla yapılan pullover'da göğüs daha çok, kanat straight-arm pulldown'dan çok daha az çalışıyor (Muyor 2022). Dambıl ve bar arasında fark yok (Campos 2017). Yarım set kanadın düzlemini çalışmış saydırmaz.
 - **Değişmeyenler:** RDL, chin up, cable ve seated pullover. Dar tutuş pulldown'ın arka omuz payı (0,5) kullanıcı kararı: Signorile 2002 dar ve geniş tutuş arasında fark bulmadı. Deadlift'te ön bacak payı 0 kaldı, oysa bir derlemede (Martín-Fuentes 2020) ön bacak kalçadan daha aktif. Açık konu.
 - **Evde row:** geniş tutuş chest supported row evde 8 puan, sehpa destekli dumbbell row ile aynı (`homeFit`, `fitOf`). Salonda ve temel ekipmanda 9,5. Evde önerilebilir kalır. Puan bunun için kişinin çalıştığı yeri de bilir (`fb().gear`).

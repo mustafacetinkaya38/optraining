@@ -50,14 +50,14 @@ mdecpress|Machine decline press|chest:1,triceps:.5|9|1|machine decline press,dec
 dips|Dips|chest:1,triceps:1,fdelt:.5|7|1.2|dips,dip,triceps dips,tricep dips,paralel,weighted dips,paralel bar|
 pushup|Push up|chest:1,uchest:.5,triceps:.5,fdelt:.5|5|1|push up,push ups,sinav,snav|Yük artırmak zor, tükeniş yüksek tekrara kayar|mpress
 
-pulldown|Lat pulldown (geniş tutuş)|lats:1,biceps:.5,uback:.5|8.5|1|lat pull down,lat pulley,wide grip lat pull down,wide grip pull down,pull down,lat cekis,kanat cekis,lat machine,one cekis,onde cekis,enseye cekis,yukaridan cekis,asagi cekis|
+pulldown|Lat pulldown (geniş tutuş)|lats:1,biceps:.5|8.5|1|lat pull down,lat pulley,wide grip lat pull down,wide grip pull down,pull down,lat cekis,kanat cekis,lat machine,one cekis,onde cekis,enseye cekis,yukaridan cekis,asagi cekis|
 cgpulldown|Close grip lat pulldown|lats:1,biceps:.5,rdelt:.5|9|1|close grip lat pull down,close grip pull down,neutral grip lat pull down,neutral grip pull down,dar tutus lat pull down,dar tutus pull down,v bar pull down|
 sapulldown|Single arm pulldown|lats:1,biceps:.5,rdelt:.5|9|1|single arm pull down,single arm lat pull down,tek kol pull down,tek kol lat pull down,unilateral pull down|
-mpulldown|Machine pulldown (geniş tutuş)|lats:1,biceps:.5,uback:.5|9.5|1|machine pulldown,machine pull down,wide grip machine pulldown,genis tutus machine pulldown,hammer pull down,iso lateral pull down,makine pull down|
+mpulldown|Machine pulldown (geniş tutuş)|lats:1,biceps:.5|9.5|1|machine pulldown,machine pull down,wide grip machine pulldown,genis tutus machine pulldown,hammer pull down,iso lateral pull down,makine pull down|
 highrow|Machine high row (dar tutuş)|lats:1,uback:.5,rdelt:1,biceps:.5|9.5|1|machine high row,high row,hammer high row,iso high row,yuksek row|
-pullup|Pull up|lats:1,biceps:.5,uback:.5|8|1.1|pull up,pull ups,barfiks,weighted pull up,agirlikli barfiks,muscle up|
-apullup|Destekli barfiks|lats:1,biceps:.5,uback:.5|8|1|assisted pull up,machine assisted pull up,assisted pull up machine,destekli barfiks,yardimli barfiks,makinede barfiks|
-chinup|Chin up|lats:1,biceps:1,uback:.5,rdelt:.5|7.5|1.1|chin up,chin ups,ters barfiks,weighted chin up|
+pullup|Pull up|lats:1,biceps:.5|8|1.1|pull up,pull ups,barfiks,weighted pull up,agirlikli barfiks,muscle up|
+apullup|Destekli barfiks|lats:1,biceps:.5|8|1|assisted pull up,machine assisted pull up,assisted pull up machine,destekli barfiks,yardimli barfiks,makinede barfiks|
+chinup|Chin up|lats:1,biceps:1,rdelt:.5|7.5|1.1|chin up,chin ups,ters barfiks,weighted chin up|
 pullover|Cable pullover|lats:1,rdelt:.5|6.5|1|pull over,cable pull over,straight arm pull down,lat prayer,duz kol cekis,rope pull over|Ayakta yapılınca yüklenebilirlik düşer, baş üstünde kanadın kaldıracı zayıf|spullover
 spullover|Seated pullover|lats:1,rdelt:.5|9|1|seated pull over,seated cable pull over,machine pull over,makine pull over,top half pull over,incline bench pull over|
 csrow|Chest supported row (geniş tutuş)|uback:1,lats:.5,rdelt:1,biceps:.5,cuff:.5|9.5|1|chest supported row,bench supported row,chest supported t bar row,gogus destekli row,machine row,makine row,seated machine row,chest supported machine row,hammer row,iso row,seal row,wide grip machine row,wide grip chest supported row,wide grip row,genis tutus row,genis tutus machine row|
@@ -190,9 +190,9 @@ svend|Svend press|chest:1,uchest:.5,fdelt:.5|4|1|plate squeeze press|Yük artır
 wpushup|Weighted push up|chest:1,uchest:.5,triceps:.5,fdelt:.5|6|1|deficit push up,agirlikli sinav,yelekli sinav|
 dpushup|Diamond push up|triceps:1,chest:1,uchest:.5,fdelt:.5|5.5|1|elmas sinav,close grip push up,dar sinav||mdip
 
-npullup|Neutral grip pull up|lats:1,biceps:.5,uback:.5,rdelt:.5|7.5|1.1|hammer grip pull up,notr tutus barfiks,paralel tutus barfiks|
-ugpulldown|Underhand lat pulldown|lats:1,biceps:1,rdelt:.5,uback:.5|8.5|1|reverse grip lat pull down,reverse grip pull down,underhand pull down,supinated lat pull down,ters tutus lat pull down,ters tutus pull down|
-larow|Lat focused row (dar tutuş)|lats:1,uback:.5,rdelt:1,biceps:.5|9|1.05|lat focused row,lat focused cable row,lat focused seated row,lat focused machine row,lat focused single arm row,single arm lat row,lat biased row,lat row,kanat odakli row,kanat row,tek kol lat row|
+npullup|Neutral grip pull up|lats:1,biceps:.5,rdelt:.5|7.5|1.1|hammer grip pull up,notr tutus barfiks,paralel tutus barfiks|
+ugpulldown|Underhand lat pulldown|lats:1,biceps:1,rdelt:.5|8.5|1|reverse grip lat pull down,reverse grip pull down,underhand pull down,supinated lat pull down,ters tutus lat pull down,ters tutus pull down|
+larow|Lat focused row (dar tutuş)|lats:1,rdelt:1,biceps:.5|9|1.05|lat focused row,lat focused cable row,lat focused seated row,lat focused machine row,lat focused single arm row,single arm lat row,lat biased row,lat row,kanat odakli row,kanat row,tek kol lat row|
 kroc|Kroc row|lats:1,uback:.5,rdelt:1,biceps:.5|5.5|1.3|kroc dumbbell row|Gövde savrulur, hedef kasın aldığı yük belirsizleşir|sarow
 smithrow|Smith machine row (geniş tutuş)|uback:1,lats:.5,rdelt:1,biceps:.5,erector:.5,cuff:.5|6.5|1.25|smith machine row,smith row,smith bent over row||csrow
 dbpullover|Dumbbell pullover|chest:1,lats:.5|6|1.05|dumbbell pull over,dambil pull over|Kol yukarıdayken zorlar, aşağı indikçe direnç kaybolur|pecdeck
@@ -409,7 +409,7 @@ Pec deck fly 1x5-8
 Incline machine press 1x5-8
 Machine pulldown 1x5-8
 Chest supported row (dar tutuş) 1x5-8
-Kelso shrug 1x5-8
+Kelso shrug 2x5-8
 Reverse pec deck 1x5-8
 Dirsek destekli curl 1x5-8
 Triceps pushdown 1x5-8
@@ -448,7 +448,7 @@ Pec deck fly 1x5-8
 Incline machine press 1x5-8
 Machine pulldown 1x5-8
 Chest supported row (dar tutuş) 1x5-8
-Kelso shrug 1x5-8
+Kelso shrug 2x5-8
 Reverse pec deck 1x5-8
 Dirsek destekli curl 1x5-8
 Triceps pushdown 1x5-8
@@ -469,6 +469,7 @@ Incline machine press 1x5-8
 Machine pulldown 1x5-8
 Chest supported row (dar tutuş) 1x5-8
 Chest supported row 2x5-8
+Kelso shrug 1x5-8
 Reverse pec deck 1x5-8
 Dirsek destekli curl 2x5-8
 Triceps pushdown 2x5-8

@@ -759,7 +759,7 @@ test('yedek hatırlatması: 8 kayıttan önce susar, yedekten sonra 30 gün ya d
 });
 
 test('düşük hacimli örnekler toparlanabiliyor ve kanadı iki düzlemde çalıştırıyor', () => {
-  for (const id of ['fb3lo', 'ulfb', 'fbeodlo', 'ulrlo']) { const r = E.analyze(E.parse(textOf(id))); assert.deepEqual(r.keys.filter(k => r.mus[k].tired.length), [], id); assert.deepEqual([...r.mus.lats.planes].sort(), ['frontal', 'sagittal'], id); assert.ok(!r.mus.biceps.tight && !r.mus.triceps.tight, id); }
+  for (const id of ['fb3lo', 'ulfb', 'fbeodlo', 'ulrlo']) { const r = E.analyze(E.parse(textOf(id))); assert.deepEqual(r.keys.filter(k => r.mus[k].tired.length), [], id); assert.deepEqual([...r.mus.lats.planes].sort(), ['frontal', 'sagittal'], id); assert.ok(!r.mus.biceps.tight && !r.mus.triceps.tight, id); assert.equal(r.mus.uback.state, 'good', id + ' üst sırt'); }
 });
 
 test('arama: haftada 1 çalışıp geride kalan kas da ceza alıyor, yavaş toparlanan evde kas dışarıda kalmıyor', () => {
@@ -829,9 +829,9 @@ test('önizleme, paylaşım ve yedek: kaydetmeden uygulanmaz, adres ve dil bozul
   return Promise.all([['https://a.b/optraining/index.html?x=1#puan', 'en', 'https://a.b/optraining/en/?p=K#puan'], ['https://a.b/optraining/', 'tr', 'https://a.b/optraining/?p=K#puan']].map(async ([href, lang, want]) => assert.equal(await url({ href }, lang, async () => 'K'), want)));
 });
 
-test('kas payları: kalça açan hareketler iç bacağa, ters tutuş pulldown üst sırta yazar, dumbbell pullover göğüs hareketidir', () => {
+test('kas payları: kalça açan hareketler iç bacağa yazar, dumbbell pullover göğüs hareketidir', () => {
   for (const id of ['rdl', 'hipext', 'deadlift', 'gm']) assert.equal(D.EX[id].mus.adds, .5, id);
-  assert.equal(D.EX.ugpulldown.mus.uback, D.EX.chinup.mus.uback); assert.deepEqual(D.EX.dbpullover.mus, { chest: 1, lats: .5 }); assert.ok(!D.LAT_PLANE.dbpullover, 'yarım set kanadın düzlemini çalışmış saydırmaz');
+  assert.deepEqual(D.EX.dbpullover.mus, { chest: 1, lats: .5 }); assert.ok(!D.LAT_PLANE.dbpullover, 'yarım set kanadın düzlemini çalışmış saydırmaz');
   const m = E.analyze(E.parse('Pazartesi, Perşembe: A\nDumbbell pullover 2x8')).mus; assert.ok(m.chest.freq === 2 && !m.lats.planes.length); assert.equal(E.betterOf('dbpullover', 'gym'), 'pecdeck'); assert.equal(E.betterOf('dbpullover', 'home'), 'dbbench');
 });
 
@@ -980,6 +980,13 @@ test('v5.16 program kurarken yalnızca seçilen gün sayısına uyan sistemler l
   const ids = a => D.SYSTEMS.filter(x => suits(x, a)).map(x => x.id);
   assert.deepEqual(ids({ days: [1, 3, 5] }), ['fb3', 'ulf', 'ppl1', 'bro3']); assert.deepEqual(ids({ days: [0, 1, 2, 3, 4, 5] }), ['ppl', 'arnold', 'ul3']);
   assert.deepEqual(ids({ days: [0], eod: true }), ['fbeod']); assert.deepEqual([ids({ days: [0] }), ids({ days: [0, 1, 2, 3, 4, 5, 6] })], [[], []]);
+});
+
+test('v5.18 dikey çekişler ve lat focused row üst sırta yazmaz, dar tutuş row yarım, geniş tutuş row ve kelso tam yazar', () => {
+  for (const id of ['pulldown', 'mpulldown', 'cgpulldown', 'sapulldown', 'oarmkneel', 'ugpulldown', 'pullup', 'apullup', 'chinup', 'npullup', 'larow']) { assert.ok(!D.EX[id].mus.uback, id); assert.equal(D.EX[id].mus.lats, 1, id); }
+  for (const id of ['highrow', 'csrown', 'sarow', 'cablerow', 'tbarn', 'meadows', 'bbrown', 'incdbrow', 'dbrow']) assert.equal(D.EX[id].mus.uback, .5, id);
+  for (const id of ['csrow', 'cablewrow', 'tbar', 'bbrow', 'invrow', 'smithrow', 'kelso']) assert.equal(D.EX[id].mus.uback, 1, id);
+  assert.equal(E.analyze(E.parse('Pazartesi, Perşembe: Pull\nLat pulldown 3x8\nPull up 3x8\nLat focused row 3x8')).mus.uback.weekly, 0);
 });
 
 test('v5.17 lat focused row kanat hareketidir, lat pulldown eski yazılışlarıyla da okunur', () => {
