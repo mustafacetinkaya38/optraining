@@ -3,6 +3,7 @@ const test = require('node:test'), assert = require('node:assert');
 const D = require('./data.js'), E = require('./engine.js');
 const SAMPLES = [...D.PRESETS, ...D.SYSTEMS.map(s => ({ id: 'sys-' + s.id, text: D.systemText(s) }))], textOf = id => SAMPLES.find(p => p.id === id).text;
 const score = t => E.analyze(E.parse(t)).total;
+const part = (list, k, n) => list.filter((_, i) => i % n === k); // uzun testler parçalara bölünür ki aynı anda koşabilsin
 const one = l => { const s = E.parse(l).sessions[0]; const i = s.items[0]; return [i.ex, i.sets, i.reps, i.rir, i.rest]; };
 
 test('her hareket adı ve takma ad kendisine eşleşir', () => {
@@ -197,10 +198,15 @@ test('puan sıralaması felsefeye uyar', () => {
   assert.ok(score(base.replace('RIR 1', 'RIR 5')) < score(base) - 15);
 });
 
-test('öneriler puanı gerçekten artırır', () => {
-  for (const x of SAMPLES) { const p = E.parse(x.text), b = E.analyze(p).total;
+const gainPart = k => {
+  for (const x of part(SAMPLES, k, 3)) { const p = E.parse(x.text), b = E.analyze(p).total;
     const l = E.suggest(p); console.log(x.id, b, l.map(i => `${i.title} +${i.gain}`));
     for (const i of l) assert.ok(score(E.serialize(i.program)) === i.to && i.to >= b, i.title); }
+};
+test('öneriler puanı gerçekten artırır (1/3)', () => gainPart(0));
+test('öneriler puanı gerçekten artırır (2/3)', () => gainPart(1));
+test('öneriler puanı gerçekten artırır (3/3)', () => gainPart(2));
+test('upper lower ×2 için ilk öneri sistemi korur', () => {
   const top = E.suggest(E.parse(textOf('sys-ul2')))[0]; assert.ok(top.keeps && top.to >= 88 && E.systemOf(top.program).id === 'ul2');
 });
 
@@ -213,9 +219,9 @@ test('seçerek girilen antrenman adı metne yazılıp okununca gün ve hareket k
   }
 });
 
-test('sorulara göre kurulan program günlere ve süreye uyuyor, her kası doğrudan çalıştırıyor', () => {
+const askedPart = gear => {
   const seen = {};
-  for (const gear of ['gym', 'basic', 'home']) for (const n of [1, 2, 3, 4, 5, 6, 7]) for (const time of [45, 60, 90]) {
+  for (const n of [1, 2, 3, 4, 5, 6, 7]) for (const time of [45, 60, 90]) {
     const days = E.DAYS_FOR[n], p = E.buildPlan({ days, gear, time }), r = E.analyze(p), tag = `${gear} ${n} gün ${time} dk`;
     assert.deepEqual([p.cycle, [...new Set(p.sessions.flatMap(s => s.days))].sort()], n === 7 ? [2, [0, 1]] : [7, days], tag); // her gün antrenman: bir gün üst, bir gün alt
     for (const s of p.sessions) assert.ok(s.items.reduce((a, i) => a + i.sets, 0) <= E.TIME_SETS[time], tag);
@@ -224,15 +230,20 @@ test('sorulara göre kurulan program günlere ve süreye uyuyor, her kası doğr
     assert.equal(E.analyze(E.parse(E.serialize(p))).total, r.total, tag);
     seen[`${gear}${n}`] = r.total;
   }
+  console.log(JSON.stringify(seen));
+};
+test('sorulara göre kurulan program günlere ve süreye uyuyor, her kası doğrudan çalıştırıyor (gym)', () => askedPart('gym'));
+test('sorulara göre kurulan program günlere ve süreye uyuyor, her kası doğrudan çalıştırıyor (basic)', () => askedPart('basic'));
+test('sorulara göre kurulan program günlere ve süreye uyuyor, her kası doğrudan çalıştırıyor (home)', () => askedPart('home'));
+test('ekipmana göre ilk tercihler o yerde yapılabiliyor, öncelikli kas başa geliyor', () => {
   for (const g in E.GEAR_PICKS) for (const id of Object.values(E.GEAR_PICKS[g]).flat()) assert.ok(D.EX[id] && E.canDo(id, g), `${g}: ${id}`);
   const f = E.buildPlan({ focus: ['sdelt', 'biceps'] }).sessions[0].items; assert.equal(f[0].ex, 'mlateral');
-  assert.equal(E.buildPlan({ days: [0], cycle: 2 }).cycle, 2); console.log(JSON.stringify(seen));
+  assert.equal(E.buildPlan({ days: [0], cycle: 2 }).cycle, 2);
 });
 
-test('sistemler: günler metinden aynı okunuyor, her sistem doldurulabiliyor', () => {
-  assert.equal(new Set(D.SYSTEMS.map(s => s.id)).size, D.SYSTEMS.length);
+const fillPart = k => {
   const out = {};
-  for (const s of D.SYSTEMS) {
+  for (const s of part(D.SYSTEMS, k, 2)) {
     const p = E.parse(D.systemText(s)), days = x => x.sessions.flatMap(y => y.days).sort((a, b) => a - b);
     assert.equal(p.cycle, s.cycle, s.id); assert.deepEqual(days(p), s.plan.map(x => x[0]), s.id);
     for (const gear of ['gym', 'home']) {
@@ -244,6 +255,11 @@ test('sistemler: günler metinden aynı okunuyor, her sistem doldurulabiliyor', 
     }
   }
   console.log('sistem: [aynı set, doldurulmuş, toparlanamayan]', out);
+};
+test('sistemler: günler metinden aynı okunuyor, her sistem doldurulabiliyor (1/2)', () => fillPart(0));
+test('sistemler: günler metinden aynı okunuyor, her sistem doldurulabiliyor (2/2)', () => fillPart(1));
+test('sistemler: adlar tekrarsız, günsüz yazılan sistem adı da okunuyor', () => {
+  assert.equal(new Set(D.SYSTEMS.map(s => s.id)).size, D.SYSTEMS.length);
   const days = t => E.parse(t).sessions.map(s => s.days);
   assert.deepEqual(days('ULPPL\nUpper\nbench 3x8\nLower\nsquat 3x8\nPush\nbench 3x8\nPull\nrow 3x8\nLegs\nsquat 3x8'), [[0], [1], [2], [4], [5]]);
 });
@@ -283,13 +299,21 @@ test('gün sürükleme: PPLPP tek hareketle PPL, dinlenme, PP olur', () => {
     for (const f of days) for (let x = 0; x < 7; x++) { const r = go(days, f, x); assert.equal(new Set(r).size, days.length); assert.ok(r.every(v => v >= 0 && v < 7) && r[days.indexOf(f)] === x); } }
 });
 
-test('frekansı artır: yalnızca daha sık çalıştıran sistemler, en iyi hâliyle de puanı belirgin düşürmez', () => {
+const fasterPart = k => {
   const log = {};
-  for (const s of D.SYSTEMS) { const p = E.parse(D.systemText(s)), best = E.bestOfSystem(p), { now, list } = E.fasterSystems(best), base = E.analyze(best);
+  for (const s of part(D.SYSTEMS, k, 5)) { const p = E.parse(D.systemText(s)), best = E.bestOfSystem(p), { now, list } = E.fasterSystems(best), base = E.analyze(best);
     log[s.id] = [+now.avg.toFixed(1), ...list.map(x => x.sys.id)].join(' ');
     assert.ok(!list.some(x => x.sys.id === s.id), s.id);
     for (const x of list) { const q = E.fillSystem(x.sys, best), r = E.analyze(q); assert.equal(E.systemOf(q).id, x.sys.id); assert.ok(E.oftenOf(r).avg > now.avg && r.total >= base.total - 3, `${s.id} > ${x.sys.id}: ${base.total} > ${r.total}`); } }
-  console.log(log); assert.ok(log.bro.includes('ul2') && log.fb3 === '3' && Math.abs(E.fasterSystems(E.parse(D.systemText(D.SYSTEMS.find(s => s.id === 'ul2')))).list.find(x => x.sys.id === 'fb3').avg - 3) < .01);
+  console.log(log); if ('bro' in log) assert.ok(log.bro.includes('ul2')); if ('fb3' in log) assert.equal(log.fb3, '3');
+};
+test('frekansı artır: yalnızca daha sık çalıştıran sistemler, en iyi hâliyle de puanı belirgin düşürmez (1/5)', () => fasterPart(0));
+test('frekansı artır: yalnızca daha sık çalıştıran sistemler, en iyi hâliyle de puanı belirgin düşürmez (2/5)', () => fasterPart(1));
+test('frekansı artır: yalnızca daha sık çalıştıran sistemler, en iyi hâliyle de puanı belirgin düşürmez (3/5)', () => fasterPart(2));
+test('frekansı artır: yalnızca daha sık çalıştıran sistemler, en iyi hâliyle de puanı belirgin düşürmez (4/5)', () => fasterPart(3));
+test('frekansı artır: yalnızca daha sık çalıştıran sistemler, en iyi hâliyle de puanı belirgin düşürmez (5/5)', () => fasterPart(4));
+test('frekansı artır: haftada 2 çalışana önerilen full body 3 güne çıkarır', () => {
+  assert.ok(D.SYSTEMS.some(s => s.id === 'bro') && D.SYSTEMS.some(s => s.id === 'fb3')); assert.ok(Math.abs(E.fasterSystems(E.parse(D.systemText(D.SYSTEMS.find(s => s.id === 'ul2')))).list.find(x => x.sys.id === 'fb3').avg - 3) < .01);
   assert.ok(E.suggest(E.parse(D.systemText(D.SYSTEMS[0]))).every(x => !/tüm vücut/i.test(x.title)));
 });
 
