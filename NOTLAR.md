@@ -26,7 +26,7 @@ Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu öz
 ### İtişte triceps, çekişte biceps gerçekten yarım set mi?
 **Karar: 0,5 kaldı, set sayıları değişmedi.**
 - **En güçlü kanıt:** 67 çalışmalık meta-regresyonda yardımcı sete 0, 0,5 ve 1 verilip karşılaştırıldı, verilere en iyi uyan 0,5 çıktı (Pelland 2026).
-- **Biceps:** dumbbell row dirsek bükücülerini %5,2, curl %11,1 büyüttü, yani yaklaşık yarısı (Mannarino 2021, 10 kişi). Pulldown ise curl kadar büyüttü, %6,1 ve %5,8 (Gentil 2015, 29 kişi). İkisi de antrenmansız kişilerde. Pulldown'ın payı 0,5'ten yüksek olabilir, tek çalışmayla değiştirilmedi.
+- **Biceps:** dumbbell row dirsek bükücülerini %5,2, curl %11,1 büyüttü, yani yaklaşık yarısı (Mannarino 2021, 10 kişi). Pulldown ise curl kadar büyüttü, %6,1 ve %5,8 (Gentil 2015, 29 kişi). İkisi de antrenmansız kişilerde. Pulldown'ın payı ayrıca incelendi, aşağıda.
 - **Triceps:** yalnızca bench yapanlarda triceps'in toplam büyümesi anlamlı değildi. Dış baş extension'dan çok, uzun baş az büyüdü (Brandão 2020, 43 kişi). Kasın bir bölümü tam, bir bölümü az çalışıyor, ortalaması yarıma yakın.
 - **Beardsley:** yazılarında bench'in dış başı geliştirdiğini, uzun başı anlamlı büyütmediğini, uzun başın kollar yandayken (pushdown) çalıştığını söylüyor. Çekişlerde bisepsin omuzda ters yöne çalışabileceğini yazıyor. Eski bir yazısında ise 5 set bench ile 5 set omuz presini triceps için 10 set sayıyor. "Yardımcı kas şu kadar sayılır" diyen bir sayısı bulunamadı. Siteleri otomatik okumayı engellediği için yazıların tamamı değil, aramada çıkan bölümleri okundu.
 - **Model zaten gözetiyor:** doğrudan hareketi olmayan kol %70 sayılır, kurulan programlarda kollar kendi hareketini alır.
@@ -39,6 +39,22 @@ Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu öz
 - [Beardsley, triceps brachii](https://www.patreon.com/SandCResearch/posts/triceps-brachii-61681699)
 - [Beardsley, biceps](https://sandcresearch.medium.com/how-should-we-train-the-biceps-e0b3d7dc3816)
 - [Beardsley, bir antrenmanda en çok kaç set](https://sandcresearch.medium.com/what-is-the-maximum-number-of-stimulating-reps-that-we-can-do-in-a-workout-for-a-muscle-group-9379d91bf2c)
+
+### Pulldown'ın biceps payı (20.12.2026, kod değişmedi)
+**Sonuç: düz ve nötr tutuş 0,5 kalsın. Kanıt 0,5'i yanlışlamıyor, daha yüksek bir sayıyı da desteklemiyor.**
+- **Yükselt diyen tek veri:** Gentil 2015. Geniş düz tutuş pulldown +1,94 mm, curl +1,68 mm, haftada 6'şar set. Antrenmansız 29 kişi, tek noktadan ölçüm, ölçenin kör olduğu yazmıyor. Değişimin standart sapması verilmemiş. Makul varsayımlarla hesaplanınca pulldown'ın curl'e oranı kabaca yarısından birkaç katına kadar çıkıyor, yani 0,5 de bu aralıkta ya da sınırında.
+- **Aynı ekibin 2013 çalışması:** pulldown'a 3 set curl eklemek büyümeyi yalnızca %6,5'ten %7,04'e çıkardı. İki çalışmada da 29 kişi var ve pulldown gruplarının güç artışı aynı (%10,40), kişiler ortak olabilir. İki bağımsız kanıt sayılmadı.
+- **0,5 diyen veriler:** Mannarino 2021'de row curl'ün %47'si kadar büyüttü, üstelik avuç yukarı tutuşla, aynı kişinin iki kolunda, üç noktadan ve kör ölçümle. Soares 2015'te antrenmanlı 16 kişide 8 set row'dan sonra dirsek bükme gücü %15,1, 8 set curl'den sonra %26,8 düştü, oran 0,56. İkisi de row, pulldown değil. Pelland 2026'da bütün kaslar birlikte en iyi 0,5 uydu.
+- **Curl'süz büyüme:** Schoenfeld 2019'da antrenmanlı 34 kişi curl yapmadan, yalnızca pulldown ve row ile biceps büyüttü ve set arttıkça büyüme arttı. Pay sıfır değil, ama curl grubu olmadığı için kaç olduğunu söylemiyor.
+- **Ölçüm (96 kurulum × 2 hız):** 0,75'te ortalama puan -0,12 ile +0,13 arası oynuyor, ama yavaş hızda salonda biceps'i toparlanamayan kurulum 1'den 4'e çıkıyor. 1'de salon ve temel ekipmandaki 128 programın hiçbirinde curl kalmıyor (0,5'te 112'sinde var). Ev değişmiyor.
+- **Açık, uygulama sahibine soruldu:** underhand pulldown ve chin up biceps'e 1 yazıyor. Ters tutuş pulldown'da biceps etkinliğini anlamlı artırmıyor (Lehman 2004: %15'e %20, Lusk 2010, Buonsenso 2025). Chin up pull up'tan yüksek (Youdas 2010), ama bunun büyümeye etkisini ölçen yok. İkisini 0,5 yapmak 96 kurulumun, örneklerin ve sistemlerin hiçbirini değiştirmiyor, yalnızca bu hareketleri elle yazanı etkiler.
+- **Sınır:** pulldown ile curl'ü antrenmanlı kişilerde karşılaştıran büyüme çalışması bulunamadı.
+
+- [Gentil ve ark. 2013, pulldown'a curl eklemek](https://pubmed.ncbi.nlm.nih.gov/23537028/)
+- [Soares ve ark. 2015, row ve curl sonrası toparlanma](https://pubmed.ncbi.nlm.nih.gov/25807025/)
+- [Schoenfeld ve ark. 2019, curl'süz programda hacim](https://pmc.ncbi.nlm.nih.gov/articles/PMC6303131/)
+- [Schoenfeld ve ark. 2019, çok eklemli hareketlerde set sayımı](https://pmc.ncbi.nlm.nih.gov/articles/PMC6681288/)
+- [Youdas ve ark. 2010, pull up ve chin up](https://pubmed.ncbi.nlm.nih.gov/21068680/)
 
 ## v5.20: Tek kol row üst sırta yazmıyor (20.12.2026)
 - **Karar (uygulama sahibi):** tek kol machine row (`sarow`) üst sırta 0,5 yerine 0 yazar. Doğru yapılışı dirseği kalçaya çekmek, kürek kemiklerini sıkmamak. Lat focused row ile aynı pay ve aynı ipucu. Tercih, ölçüm değil.
