@@ -62,7 +62,7 @@ pullover|Cable pullover|lats:1,rdelt:.5|6.5|1|pull over,cable pull over,straight
 spullover|Seated pullover|lats:1,rdelt:.5|9|1|seated pull over,seated cable pull over,machine pull over,makine pull over,top half pull over,incline bench pull over|
 csrow|Chest supported row (geniş tutuş)|uback:1,lats:.5,rdelt:1,biceps:.5,cuff:.5|9.5|1|chest supported row,bench supported row,chest supported t bar row,gogus destekli row,machine row,makine row,seated machine row,chest supported machine row,hammer row,iso row,seal row,wide grip machine row,wide grip chest supported row,wide grip row,genis tutus row,genis tutus machine row|
 csrown|Chest supported row (dar tutuş)|lats:1,uback:.5,rdelt:1,biceps:.5|9.5|1|narrow grip chest supported row,close grip chest supported row,neutral grip chest supported row,narrow grip machine row,close grip machine row,dar tutus machine row,narrow grip row,close grip row,dar tutus row,dar tutus gogus destekli row,dar tutus chest supported row,dar tutus bench supported row,dar tutus makine row|
-sarow|Single arm machine row (dar tutuş)|lats:1,uback:.5,rdelt:1,biceps:.5|9.5|1|single arm machine row,single arm row,unilateral machine row,tek kol row,tek kol makine row,single arm cable row,one arm cable row,one arm machine row,tek kol cable row|
+sarow|Single arm machine row (dar tutuş)|lats:1,rdelt:1,biceps:.5|9.5|1|single arm machine row,single arm row,unilateral machine row,tek kol row,tek kol makine row,single arm cable row,one arm cable row,one arm machine row,tek kol cable row|
 cablerow|Seated cable row (dar tutuş)|lats:1,uback:.5,rdelt:1,biceps:.5|8|1.05|seated cable row,cable row,seated row,low row,oturarak row,kurek,kurek cekis,row,narrow grip cable row,close grip cable row,dar tutus cable row,dar tutus seated row,narrow grip seated row,close grip seated row,dar tutus oturarak row|
 cablewrow|Seated cable row (geniş tutuş)|uback:1,lats:.5,rdelt:1,biceps:.5,cuff:.5|8|1.05|wide grip cable row,wide grip seated cable row,wide grip seated row,genis tutus cable row,genis tutus seated row,genis tutus oturarak row|
 tbar|T-bar row (geniş tutuş)|uback:1,lats:.5,biceps:.5,rdelt:1,erector:.5,cuff:.5|7|1.2|t bar row,tbar row,t bar,wide grip t bar row,genis tutus t bar row|
@@ -319,9 +319,8 @@ const POOL = EXERCISES.filter(e => !e.wide); // uygulamanın kendiliğinden öne
 const CUE = Object.fromEntries(`
 csrow cablewrow|Dirseklerini yana aç, kürek kemiklerini birbirine yaklaştır
 csrown cablerow|Dirseklerini gövdene yakın tut, beline doğru çek
-sarow|Dirseğini gövdene yakın tut, gövdeni döndürmeden beline doğru çek
 incdbrow|Göğsünü sehpadan kaldırma, dirseklerini beline doğru çek
-larow|Dirseğini kalçana doğru çek, kürek kemiklerini sıkma
+sarow larow|Dirseğini kalçana doğru çek, kürek kemiklerini sıkma
 kelso|Kollarını bükme, yalnızca kürek kemiklerini birbirine yaklaştır
 pulldown mpulldown|Dirseklerini yanlardan aşağı indir, geriye yaslanma
 spullover|Dirsek açını değiştirme, kollarını kalçana doğru indir

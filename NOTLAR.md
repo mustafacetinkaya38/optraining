@@ -1,11 +1,11 @@
 # Optraining: modelin notları ve kaynakları
 
-## Güncel model (v5.19)
+## Güncel model (v5.20)
 Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu özet geçerli.
 - **Puan (100):** toparlanabilir hacim 28, frekans 20, haftalık net uyarı 12, tükenişe yakınlık 15, kas kapsamı 10, hareket seçimi 8, tekrar ve dinlenme 7. Puan büyüme tahmini değil, programın bu yaklaşıma uygunluğudur.
 - **Ana ilke:** toparlanma sınırına yaklaş, aşma. Gün aşırı çalışmada sınırlar: göğüs, biceps, triceps 2, kanat 3, ön bacak 3,5 set. Büyük kasta sınırın en az üçte ikisi, küçükte yarısı hedeflenir.
 - **Frekans:** haftada 1 = 0,25, 2 = 0,80, 3 = 0,96, gün aşırı = 1. Daha sık çalışmak puanı düşürür. Ertesi gün çalışan kasın uyarısının %28'i sayılmaz. Tek tam set hiçbir kasta 1,1 günden önce toparlanmış sayılmaz.
-- **Set sayımı:** ana hedefe 1, yardımcı kasa 0,5. Row'lar arka omza 1 yazar ama arka omuz hareketi sayılmaz. Üst sırta geniş tutuş row ve kelso shrug 1, dar tutuş row 0,5 yazar; pulldown, barfiks ve lat focused row yazmaz. Doğrudan hareketi olmayan kas %70 sayılır (ön omuz hariç).
+- **Set sayımı:** ana hedefe 1, yardımcı kasa 0,5. Row'lar arka omza 1 yazar ama arka omuz hareketi sayılmaz. Üst sırta geniş tutuş row ve kelso shrug 1, dar tutuş row 0,5 yazar; pulldown, barfiks, lat focused row ve tek kol machine row yazmaz. Doğrudan hareketi olmayan kas %70 sayılır (ön omuz hariç).
 - **Kaslar:** göğüs iki ayrı kas (orta-alt 0,8, üst 0,6). Kanat tek kas, frontal ve sagittal düzlemin ikisi de çalışmalı. Oblikler, rotator cuff, boyun, bilek ve kalça bükücü gösterilir, puana katılmaz.
 - **Set kalitesi:** 1-2 tekrar kala bitirmek, 4-8 tekrar ve 3 dakika dinlenme tam puan. İzole harekette 2,5 dakika yeter. Kısa dinlenme, kasın o günkü ilk tam setinden sonraki bütün setlerini düşürür. Hareketlerin sırası puanı değiştirmez.
 - **Seans:** 15 setten sonra etki yavaşça azalır. 45 / 60 / 75 / 90 dakikaya en çok 10 / 13 / 17 / 20 set yazılır. Aynı güne iki antrenman yazılmışsa bu sınırı paylaşırlar.
@@ -14,12 +14,17 @@ Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu öz
 - **Standart form:** puan ve kas payı, hareketin amaçlanan doğru yapılışına göredir. Kişinin hareketi nasıl yaptığı ölçülmez. Yapılışı puanı en çok etkileyen hareketlerde tek cümlelik ipucu görünür (`CUE`).
 - **Dayanak:** yönler araştırmadan, sayıların çoğu tercih ya da tahmin. Hangisinin ne olduğu aşağıdaki bölümlerde yazıyor.
 
+## v5.20: Tek kol row üst sırta yazmıyor (20.12.2026)
+- **Karar (uygulama sahibi):** tek kol machine row (`sarow`) üst sırta 0,5 yerine 0 yazar. Doğru yapılışı dirseği kalçaya çekmek, kürek kemiklerini sıkmamak. Lat focused row ile aynı pay ve aynı ipucu. Tercih, ölçüm değil.
+- **Değişmeyenler:** tek kolla yapılan dumbbell row, Meadows row ve Kroc row 0,5 yazmaya devam eder.
+- **Ölçüm (96 kurulum × 2 hız, v5.19'a göre):** 192 programın 7'si değişti, hepsi salonda. Puan farkı -0,1 ile +0,2 arası. Sınırını aşan ya da üst sırtı az kalan kurulum sayısı aynı. Örnekler ve sistemler birebir aynı.
+
 ## v5.19: Yapılış ipuçları ve sumo deadlift (20.12.2026)
 - **Standart form ilkesi:** uygunluk ve kas payı, hareketin doğru yapıldığı varsayılarak verilir. Aynı alette başka yapılış başka hareket sayılır: geniş tutuş row üst sırta 1, dar tutuş 0,5, lat focused row 0 yazar.
 - **İpuçları (`CUE`, `data.js`):** 27 hareket için 5-10 kelimelik 22 cümle. Hareket değiştirme penceresinde "nasıl yapılır?" bağlantısının üstünde, canlı antrenmanda hedef tekrarın altında tek satır çıkar. İpucu `note` alanına yazılmaz, çünkü not hareketin kusurudur ve `focusCheck` onu gerekçe olarak gösterir. Cümleler yaygın teknik tarifidir, çalışmaya dayanmıyor.
 - **Sumo deadlift ayrı hareket:** kalça 1, ön bacak, arka bacak, iç bacak ve bel 0,5. Uygunluk 5, yorgunluk 1,7. Geniş havuzda, evde önerilmez. Önce "sumo deadlift" yazan konvansiyonel deadlift'in payını alıyordu: arka bacak ve bel 1, üst sırt 0,5. Eskiden Deadlift olarak kaydedilmiş program ve antrenmanlar öyle kalır.
 - **Decline press ve machine decline press ön omza 0,5 yazar,** dips ile aynı. Tutarlılık için, çalışma bulunamadı.
-- **Tek kol machine row'un üst sırt payı 0,5 kaldı.** Kürek kemiklerini birleştirmeden kalçaya çekilen yapılış ayrı hareket: lat focused row, payı 0.
+- **Tek kol machine row'un üst sırt payı 0,5 kaldı (v5.20'de 0 oldu).** Kürek kemiklerini birleştirmeden kalçaya çekilen yapılış ayrı hareket: lat focused row, payı 0.
 - **Örnekler:** `fb3lo`, `fbeodlo`, `ulfb` ve `ulrlo`'da üst sırt normal hızda iyi durumda. 26 örnek ve sistemin puanı iki toparlanma hızında da v5.18 ile aynı.
 - **Ölçüm, v5.18'e göre (96 kurulum × 2 hız):** normal hızda hepsi birebir aynı. Yavaş toparlanmada 7 salon kurulumu değişti, ortalama +0,01, -0,6 ile +0,4 arası.
 - **Ölçüm, v5.9'a göre (aradaki bütün sürümlerin toplam etkisi):**

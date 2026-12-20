@@ -877,7 +877,6 @@ const EN = {
   "Belirli bir sistem istiyor musun?": "Do you want a specific split?",
   "Dirseklerini yana aç, kürek kemiklerini birbirine yaklaştır": "Flare your elbows out and squeeze your shoulder blades together",
   "Dirseklerini gövdene yakın tut, beline doğru çek": "Keep your elbows close to your body and pull toward your waist",
-  "Dirseğini gövdene yakın tut, gövdeni döndürmeden beline doğru çek": "Keep your elbow close and pull toward your waist without twisting",
   "Göğsünü sehpadan kaldırma, dirseklerini beline doğru çek": "Keep your chest on the bench and pull your elbows toward your waist",
   "Dirseğini kalçana doğru çek, kürek kemiklerini sıkma": "Pull your elbow toward your hip without squeezing your shoulder blades",
   "Kollarını bükme, yalnızca kürek kemiklerini birbirine yaklaştır": "Keep your arms straight and only squeeze your shoulder blades together",

@@ -996,12 +996,12 @@ test('v5.19 yapılış ipuçları: gerçek harekete bağlı, 5-10 kelime, çevri
   assert.ok(ids.length >= 20 && ids.length === src.flatMap(l => l.split('|')[0].split(' ')).length, 'aynı hareket iki kez yazılmaz');
   for (const id of ids) { const n = D.CUE[id].split(' ').length; assert.ok(D.EX[id], id); assert.ok(n >= 5 && n <= 10, `${id}: ${n} kelime`); assert.ok(EN[D.CUE[id]], id); assert.notEqual(D.EX[id].note, D.CUE[id], id); }
   for (const f of ['app.js', 'kayit.js']) assert.match(fs.readFileSync(`${__dirname}/${f}`, 'utf8'), /CUE\[/, f);
-  for (const id of ['csrow', 'larow']) assert.match(D.CUE[id], /kürek kemiklerini/, id); // üst sırt payı 1 olan sıkar, 0 olan sıkmaz
+  assert.equal(D.CUE.sarow, D.CUE.larow); for (const id of ['csrow', 'larow']) assert.match(D.CUE[id], /kürek kemiklerini/, id); // üst sırt payı 1 olan sıkar, 0 olan sıkmaz
 });
 
 test('v5.18 dikey çekişler ve lat focused row üst sırta yazmaz, dar tutuş row yarım, geniş tutuş row ve kelso tam yazar', () => {
-  for (const id of ['pulldown', 'mpulldown', 'cgpulldown', 'sapulldown', 'oarmkneel', 'ugpulldown', 'pullup', 'apullup', 'chinup', 'npullup', 'larow']) { assert.ok(!D.EX[id].mus.uback, id); assert.equal(D.EX[id].mus.lats, 1, id); }
-  for (const id of ['highrow', 'csrown', 'sarow', 'cablerow', 'tbarn', 'meadows', 'bbrown', 'incdbrow', 'dbrow']) assert.equal(D.EX[id].mus.uback, .5, id);
+  for (const id of ['pulldown', 'mpulldown', 'cgpulldown', 'sapulldown', 'oarmkneel', 'ugpulldown', 'pullup', 'apullup', 'chinup', 'npullup', 'larow', 'sarow']) { assert.ok(!D.EX[id].mus.uback, id); assert.equal(D.EX[id].mus.lats, 1, id); }
+  for (const id of ['highrow', 'csrown', 'cablerow', 'tbarn', 'meadows', 'bbrown', 'incdbrow', 'dbrow']) assert.equal(D.EX[id].mus.uback, .5, id);
   for (const id of ['csrow', 'cablewrow', 'tbar', 'bbrow', 'invrow', 'smithrow', 'kelso']) assert.equal(D.EX[id].mus.uback, 1, id);
   assert.equal(E.analyze(E.parse('Pazartesi, Perşembe: Pull\nLat pulldown 3x8\nPull up 3x8\nLat focused row 3x8')).mus.uback.weekly, 0);
 });
