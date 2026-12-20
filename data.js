@@ -57,7 +57,7 @@ mpulldown|Machine pulldown (geniş tutuş)|lats:1,biceps:.5|9.5|1|machine pulldo
 highrow|Machine high row (dar tutuş)|lats:1,rdelt:1,biceps:.5|9.5|1|machine high row,high row,hammer high row,iso high row,yuksek row|
 pullup|Pull up|lats:1,biceps:.5|8|1.1|pull up,pull ups,barfiks,weighted pull up,agirlikli barfiks,muscle up|
 apullup|Destekli barfiks|lats:1,biceps:.5|8|1|assisted pull up,machine assisted pull up,assisted pull up machine,destekli barfiks,yardimli barfiks,makinede barfiks|
-chinup|Chin up|lats:1,biceps:1,rdelt:.5|7.5|1.1|chin up,chin ups,ters barfiks,weighted chin up|
+chinup|Chin up|lats:1,biceps:.5,rdelt:.5|7.5|1.1|chin up,chin ups,ters barfiks,weighted chin up|
 pullover|Cable pullover|lats:1,rdelt:.5|6.5|1|pull over,cable pull over,straight arm pull down,lat prayer,duz kol cekis,rope pull over|Ayakta yapılınca yüklenebilirlik düşer, baş üstünde kanadın kaldıracı zayıf|spullover
 spullover|Seated pullover|lats:1,rdelt:.5|9|1|seated pull over,seated cable pull over,machine pull over,makine pull over,top half pull over,incline bench pull over|
 csrow|Chest supported row (geniş tutuş)|uback:1,lats:.5,rdelt:1,biceps:.5,cuff:.5|9.5|1|chest supported row,bench supported row,chest supported t bar row,gogus destekli row,machine row,makine row,seated machine row,chest supported machine row,hammer row,iso row,seal row,wide grip machine row,wide grip chest supported row,wide grip row,genis tutus row,genis tutus machine row|
@@ -191,7 +191,7 @@ wpushup|Weighted push up|chest:1,uchest:.5,triceps:.5,fdelt:.5|6|1|deficit push 
 dpushup|Diamond push up|triceps:1,chest:1,uchest:.5,fdelt:.5|5.5|1|elmas sinav,close grip push up,dar sinav||mdip
 
 npullup|Neutral grip pull up|lats:1,biceps:.5,rdelt:.5|7.5|1.1|hammer grip pull up,notr tutus barfiks,paralel tutus barfiks|
-ugpulldown|Underhand lat pulldown|lats:1,biceps:1,rdelt:.5|8.5|1|reverse grip lat pull down,reverse grip pull down,underhand pull down,supinated lat pull down,ters tutus lat pull down,ters tutus pull down|
+ugpulldown|Underhand lat pulldown|lats:1,biceps:.5,rdelt:.5|8.5|1|reverse grip lat pull down,reverse grip pull down,underhand pull down,supinated lat pull down,ters tutus lat pull down,ters tutus pull down|
 larow|Lat focused row (dar tutuş)|lats:1,rdelt:1,biceps:.5|9|1.05|lat focused row,lat focused cable row,lat focused seated row,lat focused machine row,lat focused single arm row,single arm lat row,lat biased row,lat row,kanat odakli row,kanat row,tek kol lat row|
 kroc|Kroc row|lats:1,rdelt:1,biceps:.5|5.5|1.3|kroc dumbbell row|Gövde savrulur, hedef kasın aldığı yük belirsizleşir|sarow
 smithrow|Smith machine row (geniş tutuş)|uback:1,lats:.5,rdelt:1,biceps:.5,erector:.5,cuff:.5|6.5|1.25|smith machine row,smith row,smith bent over row||csrow

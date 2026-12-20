@@ -1007,6 +1007,13 @@ test('v5.19 yapılış ipuçları: gerçek harekete bağlı, 5-10 kelime, çevri
   for (const e of D.EXERCISES) if (e.mus.lats === 1 && !e.mus.uback && !/flap|pullover/.test(e.id) && e.mus.biceps) assert.match(D.CUE[e.id] || '', /kürek kemi(klerini|ğini) sıkma/, e.id); for (const id of ['csrow', 'larow']) assert.match(D.CUE[id], /kürek kemiklerini/, id); // üst sırt payı 1 olan sıkar, 0 olan sıkmaz
 });
 
+test('v5.22 bütün pulldown, barfiks ve row hareketleri bisepse yarım set yazar, doğrudan biceps hareketi sayılmaz', () => {
+  for (const e of D.EXERCISES) if ((e.mus.lats || e.mus.uback) && e.mus.biceps) assert.equal(e.mus.biceps, .5, e.id);
+  for (const id of ['ugpulldown', 'chinup', 'pulldown', 'cgpulldown', 'npullup', 'pullup']) assert.equal(D.EX[id].mus.biceps, .5, id);
+  const bi = (ex, more = '') => E.analyze(E.parse(`Pazartesi, Perşembe: Pull\n${ex} 3x8${more}`)).mus.biceps;
+  for (const ex of ['Chin up', 'Underhand lat pulldown']) { assert.equal(bi(ex).weekly, bi('Lat pulldown').weekly, ex); assert.ok(bi(ex, '\nPreacher curl 2x8').weekly > bi(ex).weekly, ex); }
+});
+
 test('v5.21 dikey çekişler ve dar tutuş row üst sırta yazmaz, geniş tutuş row ve kelso tam yazar', () => {
   for (const id of ['pulldown', 'mpulldown', 'cgpulldown', 'sapulldown', 'oarmkneel', 'ugpulldown', 'pullup', 'apullup', 'chinup', 'npullup', 'larow', 'sarow', 'dbrow', 'highrow', 'csrown', 'cablerow', 'tbarn', 'meadows', 'bbrown', 'incdbrow', 'kroc']) { assert.ok(!D.EX[id].mus.uback, id); assert.equal(D.EX[id].mus.lats, 1, id); }
   for (const id of ['csrow', 'cablewrow', 'tbar', 'bbrow', 'invrow', 'smithrow', 'kelso']) assert.equal(D.EX[id].mus.uback, 1, id);

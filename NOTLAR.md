@@ -1,11 +1,11 @@
 # Optraining: modelin notları ve kaynakları
 
-## Güncel model (v5.21)
+## Güncel model (v5.22)
 Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu özet geçerli.
 - **Puan (100):** toparlanabilir hacim 28, frekans 20, haftalık net uyarı 12, tükenişe yakınlık 15, kas kapsamı 10, hareket seçimi 8, tekrar ve dinlenme 7. Puan büyüme tahmini değil, programın bu yaklaşıma uygunluğudur.
 - **Ana ilke:** toparlanma sınırına yaklaş, aşma. Gün aşırı çalışmada sınırlar: göğüs, biceps, triceps 2, kanat 3, ön bacak 3,5 set. Büyük kasta sınırın en az üçte ikisi, küçükte yarısı hedeflenir.
 - **Frekans:** haftada 1 = 0,25, 2 = 0,80, 3 = 0,96, gün aşırı = 1. Daha sık çalışmak puanı düşürür. Ertesi gün çalışan kasın uyarısının %28'i sayılmaz. Tek tam set hiçbir kasta 1,1 günden önce toparlanmış sayılmaz.
-- **Set sayımı:** ana hedefe 1, yardımcı kasa 0,5. Row'lar arka omza 1 yazar ama arka omuz hareketi sayılmaz. Üst sırta geniş tutuş row ve kelso shrug 1 yazar; pulldown, barfiks ve dar tutuş row'lar yazmaz. Doğrudan hareketi olmayan kas %70 sayılır (ön omuz hariç).
+- **Set sayımı:** ana hedefe 1, yardımcı kasa 0,5. Row'lar arka omza 1 yazar ama arka omuz hareketi sayılmaz. Üst sırta geniş tutuş row ve kelso shrug 1 yazar; pulldown, barfiks ve dar tutuş row'lar yazmaz. Bütün çekişler bisepse 0,5 yazar, avuç yukarı tutuş da (v5.22). Doğrudan hareketi olmayan kas %70 sayılır (ön omuz hariç).
 - **Kaslar:** göğüs iki ayrı kas (orta-alt 0,8, üst 0,6). Kanat tek kas, frontal ve sagittal düzlemin ikisi de çalışmalı. Oblikler, rotator cuff, boyun, bilek ve kalça bükücü gösterilir, puana katılmaz.
 - **Set kalitesi:** 1-2 tekrar kala bitirmek, 4-8 tekrar ve 3 dakika dinlenme tam puan. İzole harekette 2,5 dakika yeter. Kısa dinlenme, kasın o günkü ilk tam setinden sonraki bütün setlerini düşürür. Hareketlerin sırası puanı değiştirmez.
 - **Seans:** 15 setten sonra etki yavaşça azalır. 45 / 60 / 75 / 90 dakikaya en çok 10 / 13 / 17 / 20 set yazılır. Aynı güne iki antrenman yazılmışsa bu sınırı paylaşırlar.
@@ -13,6 +13,12 @@ Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu öz
 - **Hareketler:** yalnızca bilinen ve çoğu salonda bulunan hareketler kendiliğinden önerilir. Geniş havuzdakiler aranınca çıkar. Evde geniş tutuş chest supported row 9,5 yerine 8 puan alır, çünkü makineyle değil dambılla yapılır.
 - **Standart form:** puan ve kas payı, hareketin amaçlanan doğru yapılışına göredir. Kişinin hareketi nasıl yaptığı ölçülmez. Yapılışı puanı en çok etkileyen hareketlerde tek cümlelik ipucu görünür (`CUE`).
 - **Dayanak:** yönler araştırmadan, sayıların çoğu tercih ya da tahmin. Hangisinin ne olduğu aşağıdaki bölümlerde yazıyor.
+
+## v5.22: Avuç yukarı çekişler bisepse yarım set yazıyor (20.12.2026)
+- **Karar (uygulama sahibi):** underhand pulldown (`ugpulldown`) ve chin up (`chinup`) bisepse 1 yerine 0,5 yazar. Diğer pulldown ve barfiksler 0,5 kaldı, yani artık bütün çekişler aynı payı yazıyor.
+- **Gerekçe:** avuç yukarı tutuş bisepsi biraz daha fazla çalıştırabilir, ama izole curl'ün yerine geçmez ve doğrudan biceps hareketi sayılmaz. Tutarlılık için tercih, ölçüm değil: tutuşun biceps büyümesine etkisini ölçen çalışma bulunamadı. Kaynaklar v5.21'deki "Pulldown'ın biceps payı" bölümünde.
+- **Kimi etkiler:** yalnızca bu iki hareketi elle yazanı. v5.21'de ölçülen 96 kurulumun, örneklerin ve sistemlerin hiçbiri değişmiyor.
+- **Yan etki:** biceps için yalnızca chin up ya da underhand pulldown yapan programda biceps artık doğrudan hareketi olmayan kas sayılır, setleri yarım yazılır ve %70'i geçerli olur. Curl eklemek bunu giderir.
 
 ## v5.21: Dar tutuş row üst sırta yazmıyor, kol payları incelendi (20.12.2026)
 - **Kural (uygulama sahibi):** kürek kemiklerini birleştirmeden yapılan çekiş üst sırta 0 yazar. Bütün dar tutuş row'lar (chest supported, seated cable, T-bar, barbell, sehpa destekli dumbbell, machine high row), dumbbell row, Meadows row ve Kroc row 0,5'ten 0'a indi. Üst sırtı geniş tutuş row ve kelso shrug çalıştırır. Tercih, ölçüm değil: v5.17'deki EMG çalışmalarında dar tutuş üst sırtı da çalıştırıyor.
@@ -47,7 +53,7 @@ Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu öz
 - **0,5 diyen veriler:** Mannarino 2021'de row curl'ün %47'si kadar büyüttü, üstelik avuç yukarı tutuşla, aynı kişinin iki kolunda, üç noktadan ve kör ölçümle. Soares 2015'te antrenmanlı 16 kişide 8 set row'dan sonra dirsek bükme gücü %15,1, 8 set curl'den sonra %26,8 düştü, oran 0,56. İkisi de row, pulldown değil. Pelland 2026'da bütün kaslar birlikte en iyi 0,5 uydu.
 - **Curl'süz büyüme:** Schoenfeld 2019'da antrenmanlı 34 kişi curl yapmadan, yalnızca pulldown ve row ile biceps büyüttü ve set arttıkça büyüme arttı. Pay sıfır değil, ama curl grubu olmadığı için kaç olduğunu söylemiyor.
 - **Ölçüm (96 kurulum × 2 hız):** 0,75'te ortalama puan -0,12 ile +0,13 arası oynuyor, ama yavaş hızda salonda biceps'i toparlanamayan kurulum 1'den 4'e çıkıyor. 1'de salon ve temel ekipmandaki 128 programın hiçbirinde curl kalmıyor (0,5'te 112'sinde var). Ev değişmiyor.
-- **Açık, uygulama sahibine soruldu:** underhand pulldown ve chin up biceps'e 1 yazıyor. Ters tutuş pulldown'da biceps etkinliğini anlamlı artırmıyor (Lehman 2004: %15'e %20, Lusk 2010, Buonsenso 2025). Chin up pull up'tan yüksek (Youdas 2010), ama bunun büyümeye etkisini ölçen yok. İkisini 0,5 yapmak 96 kurulumun, örneklerin ve sistemlerin hiçbirini değiştirmiyor, yalnızca bu hareketleri elle yazanı etkiler.
+- **Kapandı (v5.22'de ikisi de 0,5 oldu):** underhand pulldown ve chin up biceps'e 1 yazıyordu. Ters tutuş pulldown'da biceps etkinliğini anlamlı artırmıyor (Lehman 2004: %15'e %20, Lusk 2010, Buonsenso 2025). Chin up pull up'tan yüksek (Youdas 2010), ama bunun büyümeye etkisini ölçen yok. İkisini 0,5 yapmak 96 kurulumun, örneklerin ve sistemlerin hiçbirini değiştirmiyor, yalnızca bu hareketleri elle yazanı etkiler.
 - **Sınır:** pulldown ile curl'ü antrenmanlı kişilerde karşılaştıran büyüme çalışması bulunamadı.
 
 - [Gentil ve ark. 2013, pulldown'a curl eklemek](https://pubmed.ncbi.nlm.nih.gov/23537028/)
