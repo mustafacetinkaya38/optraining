@@ -645,7 +645,7 @@ test('kanadın iki düzlemi: yalnızca gösterim, eksik düzlem sarı, kaybolan 
   for (const who of ['erkek', 'kadin']) {
     const front = fig.figure(`${who}-on`, 'x'), back = fig.figure(`${who}-arka`, 'x'), keys = s => [...s.matchAll(/data-m="([^"]+)"/g)].map(x => x[1]);
     for (const x of ['frontal', 'sagittal']) assert.equal(back.split(`data-m="lats" data-plane="${x}"`).length - 1, 1, who + ' ' + x); assert.equal(keys(back).filter(k => k === 'lats').length, 2, who);
-    assert.deepEqual([...new Set([...keys(front), ...keys(back)])].sort(), Object.keys(D.MUSCLES).filter(k => !['wrist', 'hipflex'].includes(k)).sort(), who + ': bilek (ön kolun içinde) ve kalça bükücü (derinde) dışında her kas çizimde var');
+    assert.deepEqual([...new Set([...keys(front), ...keys(back)])].sort(), Object.keys(D.MUSCLES).sort(), who + ': her kas çizimde var');
     for (const [svg, n] of [[front, 'on'], [back, 'arka']]) { const img = [...svg.matchAll(/<image href="([^"]+)"/g)].map(x => x[1]); assert.deepEqual(img, [`vucut/${who}-${n}.webp`]); assert.ok(require('fs').existsSync(`${__dirname}/${img[0]}`), img[0]);
       assert.ok(svg.indexOf('class="ring"') > svg.indexOf('<image'), 'seçim çizgisi resmin üstünde'); assert.ok(!/ d="(undefined)?"/.test(svg)); }
   }
@@ -673,13 +673,13 @@ test('kanadın kendi hareketi yoksa harita iki düzlemi de çalışıyor göster
 });
 
 test('yeni kaslar yalnızca gösterilir: puanı, seti ve seans uzunluğunu değiştirmez', () => {
-  const side = Object.keys(D.MUSCLES).filter(k => D.MUSCLES[k].side); assert.deepEqual(side, ['obliques', 'cuff', 'neck', 'wrist', 'hipflex']);
+  const side = Object.keys(D.MUSCLES).filter(k => D.MUSCLES[k].side); assert.deepEqual(side, ['obliques', 'cuff', 'neck', 'hipflex']);
   for (const k of side) { assert.equal(D.MUSCLES[k].w, 0); assert.ok(D.EXERCISES.filter(e => e.side?.[k] === 1).length >= 4, k); }
   for (const e of D.EXERCISES) assert.ok(Object.keys(e.mus).every(k => !D.MUSCLES[k].side) && Object.keys(e.side || {}).every(k => D.MUSCLES[k].side), e.id);
   const base = E.parse(D.PRESETS[0].text), more = JSON.parse(JSON.stringify(base)); for (const ex of ['erot', 'cerot', 'neck', 'neckext', 'chipflex']) more.sessions[0].items.push({ ex, raw: '', sets: 4, reps: null, rir: null, rest: null });
   const a = E.analyze(base), b = E.analyze(more); assert.deepEqual([b.raw, b.sets, b.longest], [a.raw, a.sets, a.longest]); for (const k of side) assert.ok(!(k in a.mus));
-  const m = E.sideMuscles(E.parse('Pazartesi, Perşembe: A\nCable external rotation 3x12\nChest supported row 2x8\nRussian twist 2x12\nWrist curl 2x12'), {}); assert.deepEqual([m.cuff.freq, m.cuff.weekly, m.obliques.weekly, m.wrist.weekly, m.neck.weekly], [2, 8, 4, 4, 0]);
-  const fig = require('fs').readFileSync(`${__dirname}/figure.js`, 'utf8'); for (const k of ['obliques', 'cuff', 'neck']) assert.ok(fig.includes(`'${k}': 'M`), k);
+  const m = E.sideMuscles(E.parse('Pazartesi, Perşembe: A\nCable external rotation 3x12\nChest supported row 2x8\nRussian twist 2x12'), {}); assert.deepEqual([m.cuff.freq, m.cuff.weekly, m.obliques.weekly, m.neck.weekly], [2, 8, 4, 0]);
+  const fig = require('fs').readFileSync(`${__dirname}/figure.js`, 'utf8'); for (const k of ['obliques', 'cuff', 'neck', 'hipflex']) assert.ok(fig.includes(`'${k}': 'M`), k);
 });
 
 test('geniş havuz seçilir ve puanlanır ama kendiliğinden önerilmez', () => {

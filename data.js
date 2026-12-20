@@ -25,7 +25,6 @@ const MUSCLES = {
   obliques: { name: 'Oblikler',      w: 0, side: true, about: 'Gövdeyi yana büker ve döndürür.' },
   cuff:     { name: 'Rotator cuff',  w: 0, side: true, about: 'Infraspinatus, teres minor ve subscapularis burada. Kolu dışa ve içe döndürür, omzu yerinde tutar.' },
   neck:     { name: 'Boyun',         w: 0, side: true, about: 'Başı öne, arkaya ve yana eğer.' },
-  wrist:    { name: 'Bilek',         w: 0, side: true, about: 'Bileği büken ve açan ön kol kasları.' },
   hipflex:  { name: 'Kalça bükücü',  w: 0, side: true, about: 'Hip flexor. Dizini karnına çeker.' },
 };
 
@@ -122,8 +121,8 @@ kickback|Triceps kickback|triceps:1|5|1|triceps kickback,kickback,kick back,tric
 benchdip|Bench dips|triceps:1,fdelt:.5|5|1|bench dips,bench dip,sehpa dips,triceps dips bench|Yük artırmak zor, omuz sınırlayıcı olabilir|pushdown
 revcurl|Reverse curl|forearm:1,biceps:.5|8|1|reverse curl,ters curl,reverse barbell curl,ez bar reverse curl|
 zottman|Zottman curl|forearm:1,biceps:.5|7.5|1|zottman curl,zottman|
-wristf|Wrist curl|forearm:1,wrist:1|9|1|wrist curl,wrist flexion,bilek curl,wrist curls,forearm curl,on kol|
-wriste|Wrist extension|forearm:1,wrist:1|9|1|wrist extension,reverse wrist curl,supination,wrist rotation,bilek dondurme|
+wristf|Wrist curl|forearm:1|9|1|wrist curl,wrist flexion,bilek curl,wrist curls,forearm curl,on kol|
+wriste|Wrist extension|forearm:1|9|1|wrist extension,reverse wrist curl,supination,wrist rotation,bilek dondurme|
 
 legext|Leg extension|quads:1|10|1|leg extension,leg extensions,bacak acma,diz ekstansiyon,quad extension,bacak uzatma,leg ext,on bacak,on bacak acma,diz acma,bacak extension,bacak uzatis|
 hack|Hack squat|quads:1,glutes:.5,adds:.5|9|1.25|hack squat,hack,machine squat,v squat|
@@ -233,10 +232,10 @@ pjr|PJR pullover|triceps:1|7|1.1|pjr pull over|
 smithcg|Smith close grip bench press|triceps:1,chest:.5,fdelt:.5|8|1.05|smith close grip press,smith machine close grip bench press,smith dar tutus bench|
 bwtri|Bodyweight triceps extension|triceps:1|6.5|1|body weight skull crusher,vucut agirligi triceps extension|
 
-cwristf|Cable wrist curl|forearm:1,wrist:1|9|1|kablo wrist curl,kablo bilek curl|
-bbwrist|Behind the back wrist curl|forearm:1,wrist:1|8.5|1|arkadan wrist curl,arkadan bilek curl|
-wroller|Wrist roller|forearm:1,wrist:1|7|1|bilek rulosu,ip sarma|
-raddev|Radial deviation|forearm:1,wrist:1|7|1|ulnar deviation,bilek yana bukme|
+cwristf|Cable wrist curl|forearm:1|9|1|kablo wrist curl,kablo bilek curl|
+bbwrist|Behind the back wrist curl|forearm:1|8.5|1|arkadan wrist curl,arkadan bilek curl|
+wroller|Wrist roller|forearm:1|7|1|bilek rulosu,ip sarma|
+raddev|Radial deviation|forearm:1|7|1|ulnar deviation,bilek yana bukme|
 gripper|Hand gripper|forearm:1|7|1|gripper,grip trainer,el yayi,plate pinch|
 
 neckext|Neck extension|neck:1|8|1|neck harness,harness neck extension,boyun arkaya,boyun ekstansiyon|
@@ -426,7 +425,7 @@ const FOR_NAME = [
   [/push|itis/, ['chest', 'uchest', 'fdelt', 'sdelt', 'triceps']], [/pull|cekis/, ['lats', 'uback', 'rdelt', 'biceps', 'forearm']],
   [/upper|ust vucut|torso/, ['chest', 'uchest', 'lats', 'uback', 'sdelt', 'rdelt', 'biceps', 'triceps']], [/limb/, ['quads', 'hams', 'glutes', 'biceps', 'triceps', 'calves', 'abs']], [/anterior/, ['chest', 'uchest', 'quads', 'sdelt', 'fdelt', 'triceps', 'abs']], [/posterior/, ['lats', 'uback', 'hams', 'glutes', 'rdelt', 'biceps', 'calves']],
   [/leg|lower|bacak|alt vucut/, ['quads', 'hams', 'glutes', 'calves', 'adds', 'abs', 'hipflex']],
-  [/gogus|chest/, ['chest', 'uchest', 'triceps']], [/sirt|back/, ['lats', 'uback', 'rdelt', 'biceps']], [/omuz|shoulder/, ['sdelt', 'fdelt', 'rdelt', 'uback', 'cuff']], [/\bkol\b|\barms?\b/, ['biceps', 'triceps', 'forearm', 'wrist']],
+  [/gogus|chest/, ['chest', 'uchest', 'triceps']], [/sirt|back/, ['lats', 'uback', 'rdelt', 'biceps']], [/omuz|shoulder/, ['sdelt', 'fdelt', 'rdelt', 'uback', 'cuff']], [/\bkol\b|\barms?\b/, ['biceps', 'triceps', 'forearm']],
 ];
 
 /* Elle yazılmış örnekler. Set sayıları bilerek farklı: düşük hacimliler yaklaşımın hedefi, yüksek hacimliler yaygın hata */

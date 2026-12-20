@@ -46,8 +46,6 @@ const EN = {
   "Infraspinatus, teres minor ve subscapularis burada. Kolu dışa ve içe döndürür, omzu yerinde tutar.": "Includes the infraspinatus, teres minor and subscapularis. Rotates the arm outward and inward and keeps the shoulder in place.",
   "Boyun": "Neck",
   "Başı öne, arkaya ve yana eğer.": "Tilts your head forward, back and sideways.",
-  "Bilek": "Wrist",
-  "Bileği büken ve açan ön kol kasları.": "The forearm muscles that bend and extend the wrist.",
   "Kalça bükücü": "Hip flexors",
   "Hip flexor. Dizini karnına çeker.": "Bring your knee up toward your stomach.",
   "Machine pulldown (geniş tutuş)": "Machine pulldown (wide grip)",

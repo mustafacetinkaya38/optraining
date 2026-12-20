@@ -12,7 +12,7 @@ const STATE = { over: $t`Sınırını aşan`, low: $t`Yetersiz`, none: $t`Hiç �
 const PLANE = { frontal: $t`Kanat (frontal)`, sagittal: $t`Kanat (sagittal)` }; // haritada iki düzlemi gösteren iki parça, listede ve puanda tek Kanat
 const PLANE_NOTE = $t`<p class="small">Kanat iki yönden çalışır. Frontal: kol yandan aşağı iner, geniş tutuş pulldown gibi. Sagittal: kol önden geriye çekilir, dar tutuş row gibi.</p>`;
 const KEY = 'optraining';
-const VERSION = '5.25'; // her yayında artır
+const VERSION = '5.26'; // her yayında artır
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -114,7 +114,7 @@ function body() { // yalnızca seçili çizimin iki resmi yüklenir, bir kez aç
 }
 function muscles() {
   const r = S.res, all = Object.keys(MUSCLES), group = k => S.keep.includes(k) ? 'kept' : MUSCLES[k].w ? r.mus[k].state : 'aux', sel = S.mus;
-  document.querySelectorAll('.m').forEach(p => { const k = p.dataset.m; p.setAttribute('class', `m ${MUSCLES[k].w && !S.keep.includes(k) ? partState(r.mus[k], p.dataset.plane) : ''} ${k === (SAME[sel] || sel) ? 'sel' : ''}`); });
+  document.querySelectorAll('.m').forEach(p => { const k = p.dataset.m; p.setAttribute('class', `m ${MUSCLES[k].w && !S.keep.includes(k) ? partState(r.mus[k], p.dataset.plane) : ''} ${k === sel ? 'sel' : ''}`); });
   document.querySelectorAll('#figs svg').forEach(v => outline(v, sel)); $('figs').classList.toggle('picked', !!document.querySelector('.m.sel'));
   const L = r.cycle, cells = Array.from({ length: L * Math.ceil(6 / L) }, (_, i) => i); // kısa döngüler tekrar edilerek gösterilir
   $('weekh').textContent = L === 7 ? $t`Kasların bu hafta` : $t`Kasların bu döngüde`;

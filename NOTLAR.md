@@ -1,18 +1,23 @@
 # Optraining: modelin notları ve kaynakları
 
-## Güncel model (v5.25)
+## Güncel model (v5.26)
 Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu özet geçerli.
 - **Puan (100):** toparlanabilir hacim 28, frekans 20, haftalık net uyarı 12, tükenişe yakınlık 15, kas kapsamı 10, hareket seçimi 8, tekrar ve dinlenme 7. Puan büyüme tahmini değil, programın bu yaklaşıma uygunluğudur.
 - **Ana ilke:** toparlanma sınırına yaklaş, aşma. Gün aşırı çalışmada sınırlar: göğüs, biceps, triceps 2, kanat 3, ön bacak 3,5 set. Büyük kasta sınırın en az üçte ikisi, küçükte yarısı hedeflenir.
 - **Frekans:** haftada 1 = 0,25, 2 = 0,80, 3 = 0,96, gün aşırı = 1. Daha sık çalışmak puanı düşürür. Ertesi gün çalışan kasın uyarısının %28'i sayılmaz. Tek tam set hiçbir kasta 1,1 günden önce toparlanmış sayılmaz.
 - **Set sayımı:** ana hedefe 1, yardımcı kasa 0,5. Row'lar arka omza 1 yazar ama arka omuz hareketi sayılmaz. Üst sırta geniş tutuş row ve kelso shrug 1 yazar; pulldown, barfiks ve dar tutuş row'lar yazmaz. Bütün çekişler bisepse 0,5 yazar, avuç yukarı tutuş da (v5.22). Doğrudan hareketi olmayan kas %70 sayılır (ön omuz hariç).
-- **Kaslar:** göğüs iki ayrı kas (orta-alt 0,8, üst 0,6). Kanat tek kas, frontal ve sagittal düzlemin ikisi de çalışmalı. Oblikler, rotator cuff, boyun, bilek ve kalça bükücü gösterilir, puana katılmaz.
+- **Kaslar:** göğüs iki ayrı kas (orta-alt 0,8, üst 0,6). Kanat tek kas, frontal ve sagittal düzlemin ikisi de çalışmalı. Oblikler, rotator cuff, boyun ve kalça bükücü gösterilir, puana katılmaz. Bilek ayrı kas değildir, ön kola dahildir.
 - **Set kalitesi:** 1-2 tekrar kala bitirmek, 4-8 tekrar ve 3 dakika dinlenme tam puan. İzole harekette 2,5 dakika yeter. Kısa dinlenme, kasın o günkü ilk tam setinden sonraki bütün setlerini düşürür. Hareketlerin sırası puanı değiştirmez.
 - **Seans:** 15 setten sonra etki yavaşça azalır. 45 / 60 / 75 / 90 dakikaya en çok 10 / 13 / 17 / 20 set yazılır. Aynı güne iki antrenman yazılmışsa bu sınırı paylaşırlar.
 - **Program kurma:** gün dağıtımları denenir, en iyisi set ekleyip çıkararak ve hareket değiştirerek iyileştirilir. Başa baş kalan ikinci dağıtım da iyileştirilir. Haftada en az 3 gün full body A / B olabilir, kollar ve büyük kaslar yer oldukça her antrenmanda çalışır.
 - **Hareketler:** yalnızca bilinen ve çoğu salonda bulunan hareketler kendiliğinden önerilir. Geniş havuzdakiler aranınca çıkar. Evde geniş tutuş chest supported row 9,5 yerine 8 puan alır, çünkü makineyle değil dambılla yapılır.
 - **Standart form:** puan ve kas payı, hareketin amaçlanan doğru yapılışına göredir. Kişinin hareketi nasıl yaptığı ölçülmez. Yapılışı puanı en çok etkileyen hareketlerde tek cümlelik ipucu görünür (`CUE`).
 - **Dayanak:** yönler araştırmadan, sayıların çoğu tercih ya da tahmin. Hangisinin ne olduğu aşağıdaki bölümlerde yazıyor.
+
+## v5.26: Kalça bükücü haritada, bilek ön kola katıldı (20.12.2026)
+- **Kalça bükücü** iki ön çizimde de seçiliyor. Bölge, kasığın hemen altındaki iliopsoas ile uyluğa çapraz inen sartorius'tan oluşur. Kalçanın dış önündeki TFL denendi, kopuk durduğu için alınmadı.
+- **Bilek** ayrı kas olmaktan çıktı (kullanıcı kararı). Bilek hareketleri zaten ön kola 1 yazıyordu, payları ve puan aynı.
+- **Ölçüldü, karar bekliyor:** gün aşırı çalışmada ön bacağa 2 yerine 3 set yazmak. Model 3 seti zaten toparlanabilir sayıyor (sınır leg extension'da 3,5, press ve squat karışınca 3). Kurulan 75 ve 90 dakikalık gün aşırı programlarda üçüncü set, antrenman 15 seti geçtiği için puanı yaklaşık 0,4 düşürüyor. `worthOf`'a 0,8 ve 1,2 puanlık tercih eklemek gün aşırı programların hiçbirini değiştirmedi (72 program).
 
 ## v5.25: Tasarım yenilemesi (20.12.2026)
 - **Alt çubuk** telefonda iki temada da tam siyah (uygulama sahibinin kararı). Seçili sekmeyi beyaz yazı ve üstteki kısa çizgi gösterir. Koyu temada zemin bu yüzden #000 değil #0b0c0e.
