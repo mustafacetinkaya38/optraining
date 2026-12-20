@@ -1,6 +1,6 @@
 # Optraining: modelin notları ve kaynakları
 
-## Güncel model (v5.23)
+## Güncel model (v5.24)
 Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu özet geçerli.
 - **Puan (100):** toparlanabilir hacim 28, frekans 20, haftalık net uyarı 12, tükenişe yakınlık 15, kas kapsamı 10, hareket seçimi 8, tekrar ve dinlenme 7. Puan büyüme tahmini değil, programın bu yaklaşıma uygunluğudur.
 - **Ana ilke:** toparlanma sınırına yaklaş, aşma. Gün aşırı çalışmada sınırlar: göğüs, biceps, triceps 2, kanat 3, ön bacak 3,5 set. Büyük kasta sınırın en az üçte ikisi, küçükte yarısı hedeflenir.
@@ -13,6 +13,11 @@ Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu öz
 - **Hareketler:** yalnızca bilinen ve çoğu salonda bulunan hareketler kendiliğinden önerilir. Geniş havuzdakiler aranınca çıkar. Evde geniş tutuş chest supported row 9,5 yerine 8 puan alır, çünkü makineyle değil dambılla yapılır.
 - **Standart form:** puan ve kas payı, hareketin amaçlanan doğru yapılışına göredir. Kişinin hareketi nasıl yaptığı ölçülmez. Yapılışı puanı en çok etkileyen hareketlerde tek cümlelik ipucu görünür (`CUE`).
 - **Dayanak:** yönler araştırmadan, sayıların çoğu tercih ya da tahmin. Hangisinin ne olduğu aşağıdaki bölümlerde yazıyor.
+
+## v5.24: Kas haritasında boyama düzeltmeleri (20.12.2026)
+- **Taşan renkler:** iki arka çizimde iç bacak artık bacakların arasındaki boşluğu, erkek önde ön bacak parmakları boyamıyor. Bel, kalçanın üstüne değil çizimdeki leğen kemiği çizgisine kadar iniyor.
+- **Boş kalan yerler:** kadın önde arka kol, kadın arkada sağ kalçanın altı ve erkek önde iç bacağın dış kenarı boyanıyor.
+- **Yalnızca çizim:** `figure.js`'teki kas yolları değişti, resimler ve puanlama aynı. Bir test, erkek ve kadın çizimlerinde aynı kasların bulunduğunu denetliyor.
 
 ## v5.23: Dil menüsü, leg press ve iç bacak (20.12.2026)
 - **Dil menüsü:** üst çubukta bayrak ve dil kodu görünür, dokununca diller altında açılır. Yeni dil için `dil.js`'te `LANGS`'e ad, `app.js`'te `FLAGS`'e bayrak ve bir sözlük gerekir. Çeviri kodu şu an yalnızca `en.js`'i tanıyor, üçüncü dil gelince `$t` ve `LOC` de genişletilmeli. Bayraklar SVG, çünkü Windows bayrak emojisini göstermiyor.

@@ -580,6 +580,12 @@ test('leg press bölününce iç bacağın yarım seti kaybolmaz, ayak yukarıda
   assert.deepEqual(D.EX.hlegpress.mus, { glutes: 1, quads: .5, adds: .5 }); assert.ok(D.EX.hlegpress.wide && D.EX.hlegpress.big && !E.canDo('hlegpress', 'home') && !E.canDo('hlegpress', 'basic'));
 });
 
+test('kas haritası: erkek ve kadın çizimlerinde aynı kaslar boyanır (v5.24)', () => {
+  const src = require('fs').readFileSync(__dirname + '/figure.js', 'utf8'), DRAWN = new Function(src.slice(src.indexOf('const DRAWN'), src.indexOf('const figure =')) + 'return DRAWN')(), ks = n => Object.keys(DRAWN[n]).sort();
+  for (const side of ['on', 'arka']) assert.deepEqual(ks('kadin-' + side), ks('erkek-' + side), side);
+  for (const n in DRAWN) for (const k in DRAWN[n]) assert.ok(/^M[\d.,MLQZ -]+Z$/.test(DRAWN[n][k]), n + ' ' + k);
+});
+
 test('dil menüsünde her dilin bayrağı var', () => {
   const src = require('fs').readFileSync(__dirname + '/app.js', 'utf8'), flags = /const FLAGS = \{([\s\S]*?)\n\};/.exec(src)[1];
   assert.deepEqual([...flags.matchAll(/^\s+(\w+): '<path/gm)].map(m => m[1]).sort(), Object.keys(require('./dil.js').LANGS).sort());
