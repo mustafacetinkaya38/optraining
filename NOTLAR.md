@@ -1,6 +1,6 @@
 # Optraining: modelin notları ve kaynakları
 
-## Güncel model (v5.22)
+## Güncel model (v5.23)
 Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu özet geçerli.
 - **Puan (100):** toparlanabilir hacim 28, frekans 20, haftalık net uyarı 12, tükenişe yakınlık 15, kas kapsamı 10, hareket seçimi 8, tekrar ve dinlenme 7. Puan büyüme tahmini değil, programın bu yaklaşıma uygunluğudur.
 - **Ana ilke:** toparlanma sınırına yaklaş, aşma. Gün aşırı çalışmada sınırlar: göğüs, biceps, triceps 2, kanat 3, ön bacak 3,5 set. Büyük kasta sınırın en az üçte ikisi, küçükte yarısı hedeflenir.
@@ -13,6 +13,14 @@ Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu öz
 - **Hareketler:** yalnızca bilinen ve çoğu salonda bulunan hareketler kendiliğinden önerilir. Geniş havuzdakiler aranınca çıkar. Evde geniş tutuş chest supported row 9,5 yerine 8 puan alır, çünkü makineyle değil dambılla yapılır.
 - **Standart form:** puan ve kas payı, hareketin amaçlanan doğru yapılışına göredir. Kişinin hareketi nasıl yaptığı ölçülmez. Yapılışı puanı en çok etkileyen hareketlerde tek cümlelik ipucu görünür (`CUE`).
 - **Dayanak:** yönler araştırmadan, sayıların çoğu tercih ya da tahmin. Hangisinin ne olduğu aşağıdaki bölümlerde yazıyor.
+
+## v5.23: Dil menüsü, leg press ve iç bacak (20.12.2026)
+- **Dil menüsü:** üst çubukta bayrak ve dil kodu görünür, dokununca diller altında açılır. Yeni dil için `dil.js`'te `LANGS`'e ad, `app.js`'te `FLAGS`'e bayrak ve bir sözlük gerekir. Çeviri kodu şu an yalnızca `en.js`'i tanıyor, üçüncü dil gelince `$t` ve `LOC` de genişletilmeli. Bayraklar SVG, çünkü Windows bayrak emojisini göstermiyor.
+- **Leg press iç bacağı ne kadar çalıştırıyor:** yarım set, pay değişmedi. [Kinoshita ve ark. 2026](https://pubmed.ncbi.nlm.nih.gov/41630124/) (17 antrenmansız kişi, 12 hafta, MR, tam metin okundu): leg press iç bacağın tamamını %4,1, ön bacağın tamamını %4,9, kalçanın büyük kasını %15,4 büyüttü. İç bacakta yalnızca adductor magnus büyüdü (%6,2), adductor longus, brevis ve gracilis büyümedi. Bu yüzden 1 değil 0,5: hip adductor'ın yerini tutmaz.
+- **Düzeltilen hata:** antrenmanda hip adductor varken 1 set leg press (squat, RDL ve benzerleri de) bölününce iç bacağın yarım seti siliniyordu, 2 günlük programda haftada 1 set eksiliyordu. Artık var olan hip adductor'a 1 set eklenir. Yarım set tama yuvarlandığı için iç bacak biraz artar. Kalçada eski kural duruyor: kendi hareketi varsa yarım set için ek set yazılmaz.
+- **High foot leg press** ayrı hareket: kalça 1, ön bacak 0,5, iç bacak 0,5. Uygunluk 8, yorgunluk 1,2. Geniş havuzda, kendiliğinden önerilmez. Ayaklar ortada ya da aşağıdayken yazılan her şey Leg press'tir.
+- **Dayanağı zayıf:** [Da Silva 2008](https://pubmed.ncbi.nlm.nih.gov/18545207/) (14 kadın, EMG) ayak yukarıdayken kalçayı, aşağıdayken ön bacağı daha aktif buldu. [Martín-Fuentes 2020 derlemesi](https://pubmed.ncbi.nlm.nih.gov/32605065/) ayak yeri çalışmalarının birbiriyle uyuşmadığını yazıyor. Ayak yerinin büyümeye etkisini ölçen çalışma bulunamadı, paylar **tasarım tahmini**.
+- **Puanlar:** puanlama ve program kurma değişmedi.
 
 ## v5.22: Avuç yukarı çekişler bisepse yarım set yazıyor (20.12.2026)
 - **Karar (uygulama sahibi):** underhand pulldown (`ugpulldown`) ve chin up (`chinup`) bisepse 1 yerine 0,5 yazar. Diğer pulldown ve barfiksler 0,5 kaldı, yani artık bütün çekişler aynı payı yazıyor.

@@ -570,6 +570,21 @@ test('dengeli değiştirmede kendi hareketi olan kasın yarım seti tam sete yuv
   assert.deepEqual(parts('leg press 2x6\nhip thrust 2x6'), [['legext', 2], ['hipthrust', 1], ['adductor', 1]]);
 });
 
+test('leg press bölününce iç bacağın yarım seti kaybolmaz, ayak yukarıda leg press kalça hareketidir (v5.23)', () => {
+  const iso = (t, ex = 'legpress') => { const s = E.parse('Pazartesi: A\n' + t).sessions[0], x = E.isoParts(s, ex), n = () => s.items.reduce((a, i) => a + i.sets * (D.EX[i.ex].mus.adds || 0), 0), was = n(); E.applyIso(s, ex, x.parts); return { x, items: s.items.map(i => [i.ex, i.sets]), was, now: n() }; };
+  const a = iso('leg press 1x6\nhip adductor 1x6'); assert.deepEqual(a.items, [['legext', 1], ['hipthrust', 1], ['adductor', 2]]); assert.ok(!a.x.lost.includes('adds'));
+  assert.deepEqual(iso('leg press 1x6\nhip thrust 1x6\nhip adductor 1x6').items, [['legext', 1], ['hipthrust', 1], ['adductor', 2]]);
+  for (const e of D.EXERCISES.filter(e => e.mus.adds && e.mus.adds < 1)) for (const n of [1, 2, 3]) for (const had of [0, 1, 2]) { const s = { items: [{ ex: e.id, sets: n }, ...(had ? [{ ex: 'adductor', sets: had }] : [])] }, x = E.isoParts(s, e.id); if (!x) continue;
+    const sum = () => s.items.reduce((q, i) => q + i.sets * (D.EX[i.ex].mus.adds || 0), 0), was = sum(); E.applyIso(s, e.id, x.parts); assert.ok(sum() >= was - .5 && (n > 1 || sum() >= was), `${e.id} ${n}+${had}: ${was} > ${sum()}`); }
+  for (const [t, id] of [['High foot leg press', 'hlegpress'], ['Leg press ayak yukarıda', 'hlegpress'], ['Leg press (ayak yukarıda)', 'hlegpress'], ['Leg press ayak aşağıda', 'legpress'], ['Leg press', 'legpress'], ['45 leg press', 'legpress']]) assert.equal(E.matchExercise(t), id, t);
+  assert.deepEqual(D.EX.hlegpress.mus, { glutes: 1, quads: .5, adds: .5 }); assert.ok(D.EX.hlegpress.wide && D.EX.hlegpress.big && !E.canDo('hlegpress', 'home') && !E.canDo('hlegpress', 'basic'));
+});
+
+test('dil menüsünde her dilin bayrağı var', () => {
+  const src = require('fs').readFileSync(__dirname + '/app.js', 'utf8'), flags = /const FLAGS = \{([\s\S]*?)\n\};/.exec(src)[1];
+  assert.deepEqual([...flags.matchAll(/^\s+(\w+): '<path/gm)].map(m => m[1]).sort(), Object.keys(require('./dil.js').LANGS).sort());
+});
+
 test('sagittal kanat hareketleri arka omza pay yazar, sagittal flap arka omuz hareketi sayılmaz', () => {
   const share = id => D.EX[id].mus.rdelt || 0;
   assert.deepEqual(['flaps', 'cgpulldown', 'sapulldown', 'chinup', 'pullover', 'spullover', 'pulldown', 'mpulldown', 'flapf'].map(share), [1, .5, .5, .5, .5, .5, 0, 0, 0]);

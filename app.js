@@ -12,7 +12,7 @@ const STATE = { over: $t`Sınırını aşan`, low: $t`Yetersiz`, none: $t`Hiç �
 const PLANE = { frontal: $t`Kanat (frontal)`, sagittal: $t`Kanat (sagittal)` }; // haritada iki düzlemi gösteren iki parça, listede ve puanda tek Kanat
 const PLANE_NOTE = $t`<p class="small">Kanat iki yönden çalışır. Frontal: kol yandan aşağı iner, geniş tutuş pulldown gibi. Sagittal: kol önden geriye çekilir, dar tutuş row gibi.</p>`;
 const KEY = 'optraining';
-const VERSION = '5.22'; // her yayında artır
+const VERSION = '5.23'; // her yayında artır
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -947,7 +947,19 @@ addEventListener('keydown', e => {
 
 /* ---------- sürüm ve telefona kurulum ---------- */
 $('ver').textContent = `v${VERSION}`;
-{ const next = LANG === 'tr' ? 'en' : 'tr', b = $('lang'); b.textContent = next.toUpperCase(); b.lang = next; b.setAttribute('aria-label', LANGS[next]); b.title = LANGS[next]; b.addEventListener('click', () => { save(); location.href = `${location.pathname}?lang=${next}${location.hash}`; }); }
+/* Dil menüsü. Yeni dil: dil.js'te LANGS, burada bayrak. Bayrak çizimdir, çünkü Windows bayrak emojisini göstermez */
+const FLAGS = {
+  tr: '<path fill="#e30a17" d="M0 0h60v40H0z"/><circle cx="21" cy="20" r="10" fill="#fff"/><circle cx="23.5" cy="20" r="8" fill="#e30a17"/><path fill="#fff" d="M24.2 20.0L33.2 17.1L27.7 24.8L27.7 15.2L33.2 22.9z"/>',
+  en: '<path fill="#012169" d="M0 0h60v40H0z"/><path stroke="#fff" stroke-width="8" d="m0 0 60 40M60 0 0 40"/><path stroke="#c8102e" stroke-width="3" d="m0 0 60 40M60 0 0 40"/><path stroke="#fff" stroke-width="13" d="M30 0v40M0 20h60"/><path stroke="#c8102e" stroke-width="8" d="M30 0v40M0 20h60"/>',
+};
+{ const b = $('lang'), m = $('langs'), flag = l => `<svg class="flag" viewBox="0 0 60 40" aria-hidden="true">${FLAGS[l]}</svg>`, open = on => { m.hidden = !on; b.setAttribute('aria-expanded', on); };
+  b.innerHTML = `${flag(LANG)}${LANG.toUpperCase()}`; b.setAttribute('aria-label', $t`Dil: ${LANGS[LANG]}`);
+  m.innerHTML = Object.keys(LANGS).map(l => `<button lang="${l}" data-lang="${l}"${l === LANG ? ' aria-current="true"' : ''}>${flag(l)}${LANGS[l]}</button>`).join('');
+  b.addEventListener('click', () => { open(m.hidden); if (!m.hidden) m.querySelector('[aria-current]').focus(); });
+  m.addEventListener('click', e => { const l = e.target.closest('[data-lang]')?.dataset.lang; if (!l) return; if (l === LANG) { open(false); return b.focus(); } save(); location.href = `${location.pathname}?lang=${l}${location.hash}`; });
+  document.addEventListener('click', e => { if (!e.target.closest('.lang')) open(false); });
+  b.parentNode.addEventListener('keydown', e => { if (e.key === 'Escape' && !m.hidden) { open(false); b.focus(); } });
+  b.parentNode.addEventListener('focusout', e => { if (e.relatedTarget && !b.parentNode.contains(e.relatedTarget)) open(false); }); }
 $('ver').addEventListener('click', () => location.reload());
 let ask = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; $('install').hidden = false; });

@@ -127,7 +127,7 @@ wriste|Wrist extension|forearm:1,wrist:1|9|1|wrist extension,reverse wrist curl,
 
 legext|Leg extension|quads:1|10|1|leg extension,leg extensions,bacak acma,diz ekstansiyon,quad extension,bacak uzatma,leg ext,on bacak,on bacak acma,diz acma,bacak extension,bacak uzatis|
 hack|Hack squat|quads:1,glutes:.5,adds:.5|9|1.25|hack squat,hack,machine squat,v squat|
-legpress|Leg press|quads:1,glutes:.5,adds:.5|8.5|1.2|leg press,bacak press,45 leg press,bacak itme,bacak itis|
+legpress|Leg press|quads:1,glutes:.5,adds:.5|8.5|1.2|leg press,bacak press,45 leg press,bacak itme,bacak itis,low foot leg press,leg press low foot,ayak asagida leg press,leg press ayak asagida|
 slegpress|Single leg press|quads:1,glutes:.5,adds:.5|9.5|1.1|single leg press,tek bacak leg press,unilateral leg press|
 smithsq|Smith machine squat|quads:1,glutes:.5,adds:.5|8.5|1.25|smith squat,smith machine squat|
 squat|Barbell squat|quads:1,glutes:.5,adds:.5,erector:.5|6.5|1.5|barbell squat,squat,sq,back squat,high bar squat,low bar squat,comelme|Çok yorar: yüksek frekansta toparlanmayı zorlaştırır|hack
@@ -271,6 +271,7 @@ seatlift|Seated leg lift|hipflex:1|6|1|psoas march,standing knee raise,oturarak 
 
 slegext|Single leg extension|quads:1|10|1|tek bacak leg extension,unilateral leg extension|
 revhack|Reverse hack squat|quads:1,glutes:.5,adds:.5|8.5|1.25|ters hack squat|
+hlegpress|High foot leg press|glutes:1,quads:.5,adds:.5|8|1.2|leg press high foot,feet high leg press,leg press feet high,ayak yukarida leg press,leg press ayak yukarida,glute leg press,leg press glute,kalca leg press|
 vlegpress|Vertical leg press|quads:1,glutes:.5,adds:.5|8|1.2|dikey leg press|
 smithsplit|Smith machine split squat|quads:1,glutes:1,adds:.5|8|1.2|smith split squat,smith bulgarian split squat,smith machine bulgarian split squat,smith lunge,smith machine lunge|
 rlunge|Reverse lunge|quads:1,glutes:1,adds:.5|6|1.3|geri lunge,geriye adimlama,deficit reverse lunge|Denge, hedef kasın aktivasyonunu sınırlar|legpress
@@ -310,7 +311,7 @@ EX.csrow.homeFit = EX.incdbrow.fit; EX.ohext.homeFit = EX.dbohext.fit; // overhe
 const fitOf = (e, gear) => gear === 'home' && e.homeFit || e.fit;
 /* Çok eklemli hareketler: daha çok kas ve nefes yükü, setler arası daha uzun dinlenme ister. Kalanlar izole sayılır */
 const BIG = new Set(('mpress incmpress smithinc smithbench bench incbench dbbench incdb decbench mdecpress dips pushup cablepress larsen sqpress wpushup dpushup pulldown cgpulldown sapulldown mpulldown highrow pullup apullup chinup csrow csrown sarow cablerow cablewrow tbar bbrow tbarn meadows bbrown dbrow invrow ' +
-  'npullup ugpulldown incdbrow larow kroc smithrow oarmkneel upright mohp smithohp dbohp ohp landpress pike arnold seatedohp viking cableohp kbpress mdip jmpress cgbench benchdip smithcg hack pendulum beltsq legpress slegpress smithsq squat bwsquat fsquat goblet bss stepup lunge revhack vlegpress smithsplit rlunge cyclist ssb boxsq zercher sumosq spanish pistol ' +
+  'npullup ugpulldown incdbrow larow kroc smithrow oarmkneel upright mohp smithohp dbohp ohp landpress pike arnold seatedohp viking cableohp kbpress mdip jmpress cgbench benchdip smithcg hack pendulum beltsq legpress hlegpress slegpress smithsq squat bwsquat fsquat goblet bss stepup lunge revhack vlegpress smithsplit rlunge cyclist ssb boxsq zercher sumosq spanish pistol ' +
   'rdl hipext backext deadlift sumo rackpull trapdl gm swing hipthrust gbridge slrdl slthrust curtsy thruster oly').split(' '));
 EXERCISES.forEach(e => { e.big = BIG.has(e.id); });
 const POOL = EXERCISES.filter(e => !e.wide); // uygulamanın kendiliğinden önerebileceği hareketler
@@ -329,7 +330,8 @@ escurl|Üst kolunu destekten kaldırma, aşağıda kolunu tam aç
 revpec|Kollarını yana doğru aç, kürek kemiklerini sıkma
 mlateral dblateral|Kollarını yana kaldır, omuzlarını kulaklarına çekme
 pecdeck|Göğsünü dik, dirseklerini hafif bükülü tut
-legpress|Kalçanı sehpadan kaldırmadan inebildiğin kadar derine in
+legpress|Ayakların platformun ortasında, kalçanı kaldırmadan inebildiğin kadar derine in
+hlegpress|Ayaklarını platformun üstüne koy, kalçanı kaldırmadan derine in
 squat hack|Topuklarını kaldırmadan inebildiğin kadar derine in
 legext|Kalçanı koltuktan kaldırma, yukarıda dizlerini tam aç
 slcurl|Kalçanı koltuktan kaldırma, dizlerini sonuna kadar bük
