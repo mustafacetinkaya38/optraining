@@ -1027,12 +1027,13 @@ test('v5.16 program kurarken yalnızca seçilen gün sayısına uyan sistemler l
   assert.deepEqual(ids({ days: [0], eod: true }), ['fbeod']); assert.deepEqual([ids({ days: [0] }), ids({ days: [0, 1, 2, 3, 4, 5, 6] })], [[], []]);
 });
 
-test('v5.21 sistemlerde üst sırt çalışır, PPL ×2 her toparlanma hızında 4,5 yıldız', () => {
+test('v5.21 sistemlerde üst sırt çalışır; v5.27 haftada 2 kez çalıştıran sistem 4,5 yıldız alamaz, 3 kez çalıştıranlar 4,5 ve üstü', () => {
   for (const s of D.SYSTEMS) { const m = E.analyze(E.parse(D.systemText(s))).mus; assert.ok(m.uback.freq > 0 && m.lats.freq > 0, s.id); }
-  const src = require('fs').readFileSync(`${__dirname}/app.js`, 'utf8').match(/function stars\(s\) \{\s*(const all[^\n]*)/)[1];
+  const src = require('fs').readFileSync(`${__dirname}/app.js`, 'utf8').match(/function stars\(s\) \{\s*(const all[^\n]*)/)[1], freq = s => E.oftenOf(E.analyze(E.parse(D.systemText(s)))).avg;
   for (const [reps, rest] of [[[8, 12], 120], [[5, 8], 180]]) for (const recovery of [.8, 1, 1.5]) {
-    const score = s => E.analyze(E.parse(D.systemText(s)), { reps, rir: 1, rest, recovery }).total, star = new Function('SYSTEMS', 'sysScore', 's', `${src} return n;`);
-    assert.equal(star(D.SYSTEMS, score, D.SYSTEMS.find(s => s.id === 'ppl')), 4.5, `${rest} ${recovery}`); }
+    const score = s => E.analyze(E.parse(D.systemText(s)), { reps, rir: 1, rest, recovery }).total, star = new Function('SYSTEMS', 'sysScore', 'sysFreq', 's', `${src} return n;`), of = id => star(D.SYSTEMS, score, freq, D.SYSTEMS.find(s => s.id === id));
+    for (const id of ['ppl', 'ul2', 'ulppl', 'pplul', 'fb2', 'ulr']) assert.ok(of(id) <= 4, `${id} ${rest} ${recovery}`);
+    for (const id of ['fb3', 'ul3']) assert.ok(of(id) >= 4.5, `${id} ${rest} ${recovery}`); }
 });
 
 test('v5.19 sumo deadlift ayrı hareket, kendiliğinden önerilmez', () => {
@@ -1087,4 +1088,13 @@ test('v5.15 evde ab wheel önerilmez, kalite kaybının asıl nedeni ayrılır',
   assert.ok(!E.canDo('hipext', 'basic') && E.canDo('hipext', 'gym') && !E.GEAR_PICKS.basic.hams.includes('hipext'), '45 derece sehpa kablo, dambıl ve barbell salonunda yoktur');
   const drag = t => E.analyze(E.parse(t)).drag, all = ['Pec deck fly', 'Lat pulldown', 'Chest supported row', 'Dumbbell lateral raise', 'Reverse pec deck', 'Cable curl', 'Triceps pushdown', 'Leg extension', 'Seated leg curl', 'Hip thrust', 'Standing calf raise', 'Cable crunch', 'Machine hip adduction'];
   assert.equal(drag('Pazartesi: Push\nBench press 3x8'), 'some'); assert.equal(drag('Her gün: Full body\n' + all.map(x => x + ' 2x6').join('\n')), 'rest');
+});
+
+test('v5.27 çalışmak istemediğin kaslar: önerilere ve kurulan programa hareketleri girmez, puana katılmaz', () => {
+  const t = 'Pazartesi, Çarşamba, Cuma: Full body\nMachine chest press 2x8\nLat pulldown 2x8\nLeg press 2x8\nSeated leg curl 1x8\nMachine lateral raise 2x8\nTriceps pushdown 1x8\nCable curl 1x8', p = E.parse(t);
+  const opts = { keep: ['abs'], off: ['abs', 'neck', 'forearm'] }, abs = q => q.sessions.some(s => s.items.some(i => D.EX[i.ex].mus.abs === 1));
+  for (const x of E.suggest(p, { ...opts, time: 75 })) if (x.program) assert.ok(!abs(x.program), x.title);
+  assert.ok(!abs(E.buildPlan({ days: [0, 2, 4], time: 90, keep: ['abs'], none: opts.off })), 'kurulan programda karın hareketi yok');
+  assert.ok(!E.analyze(p, opts).scored.includes('abs'), 'karın puana katılmaz');
+  const one = E.parse(t + '\nCable crunch 1x10'), r = E.topUp ? E.topUp(one, opts).program : one; assert.equal(r.sessions[0].items.find(i => i.ex === 'crunch').sets, 1, 'var olan karın seti artırılmaz');
 });

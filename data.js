@@ -4,7 +4,7 @@
 if (typeof require !== 'undefined' && typeof LANG === 'undefined') Object.assign(globalThis, require('./en.js'), require('./dil.js'));
 const MUSCLES = {
   /* Göğsün iki başı ayrı kas: eğimli itiş üstü, düz itiş altı daha çok çalıştırır. İkisi birlikte tek göğüsten ağır bassın ama tek tek büyük kas sayılmasın diye w < 1 */
-  chest:   { name: 'Orta-alt göğüs', w: .8, rec: 1.2, about: 'Sternokostal baş: göğüs kemiğine ve kaburgalara bağlanır, düz ve aşağı açılı itişlerle fly hareketlerinde ana işi yapar.' },
+  chest:   { name: 'Alt göğüs',      w: .8, rec: 1.2, about: 'Sternokostal baş: göğüs kemiğine ve kaburgalara bağlanır, düz ve aşağı açılı itişlerle fly hareketlerinde ana işi yapar.' },
   uchest:  { name: 'Üst göğüs',    w: .6, rec: 1.2, about: 'Klaviküler baş: köprücük kemiğine bağlanır, eğimli itişlerde ve alttan yukarı fly hareketlerinde ana işi yapar.' },
   lats:    { name: 'Kanat',        w: 1, about: 'Teres major da kanada dahil: aynı işi yapar, kanadı çalıştıran hareketlerle birlikte çalışır.' },
   uback:   { name: 'Üst sırt',     w: 1, rec: .9 },
@@ -22,10 +22,10 @@ const MUSCLES = {
   adds:    { name: 'İç bacak',     w: .4 },
   erector: { name: 'Bel',          w: 0 },
   /* side: yalnızca gösterilir. Hareketin bu kaslara payı e.side'da durur, puan motoru ve program kurucu onları hiç görmez */
-  obliques: { name: 'Oblikler',      w: 0, side: true, about: 'Gövdeyi yana büker ve döndürür.' },
+  obliques: { name: 'Oblik',         w: 0, side: true, about: 'Gövdeyi yana büker ve döndürür.' },
   cuff:     { name: 'Rotator cuff',  w: 0, side: true, about: 'Infraspinatus, teres minor ve subscapularis burada. Kolu dışa ve içe döndürür, omzu yerinde tutar.' },
   neck:     { name: 'Boyun',         w: 0, side: true, about: 'Başı öne, arkaya ve yana eğer.' },
-  hipflex:  { name: 'Kalça bükücü',  w: 0, side: true, about: 'Hip flexor. Dizini karnına çeker.' },
+  hipflex:  { name: 'Hip flexor',    w: 0, side: true, about: 'Iliopsoas ve sartorius. Dizini karnına çeker.' },
 };
 
 /* id | ad | kaslar (1 = ana hedef, .5 = yardımcı) | uygunluk 0-10 | yorgunluk çarpanı | takma adlar | not | daha iyi alternatif
@@ -161,7 +161,7 @@ tib|Tibialis raise|calves:0|7|1|tibialis raise,tibialis,tib raise|
 crunch|Cable crunch|abs:1|9.5|1|cable crunch,rope crunch,kablo crunch,weighted crunch,kablo mekik|
 mcrunch|Machine crunch|abs:1|9.5|1|machine crunch,ab crunch machine,ab machine,makine crunch,makine mekik|
 deccrunch|Decline crunch|abs:1|8.5|1|decline crunch,weighted decline crunch,decline sit up,egik sehpa mekik|
-legraise|Hanging leg raise|abs:1,obliques:.5,hipflex:.5|7|1|hanging leg raise,leg raise,leg raises,knee raise,hanging knee raise,dragon flag,bacak kaldirma,captains chair,toes to bar,hollow hold|Pelvisi bükmezsen yükü kalça bükücüler alır|crunch
+legraise|Hanging leg raise|abs:1,obliques:.5,hipflex:.5|7|1|hanging leg raise,leg raise,leg raises,knee raise,hanging knee raise,dragon flag,bacak kaldirma,captains chair,toes to bar,hollow hold|Pelvisi bükmezsen yükü hip flexor alır|crunch
 situp|Crunch|abs:1|6.5|1|crunch,sit up,mekik,ters mekik,reverse crunch,crunches,abs,karin,pec deck rotation|Ek yük olmadan progresif yüklenme zor|crunch
 abwheel|Ab wheel rollout|abs:1,obliques:.5|8|1|ab wheel,karin tekerlegi,karin tekeri,ab roller,ab rollout,ab wheel rollout,barbell rollout,rollout|
 chop|Cable chop|abs:.5,obliques:1|8|1|cable chop,wood chop,woodchopper,half kneeling chop,windshield wipers,cable woodchop,oblique|Yan karını çalıştırır, ana karın hareketinin yerini tutmaz|
@@ -260,7 +260,7 @@ obcrunch|Oblique crunch|abs:1,obliques:1|7|1|bicycle crunch,cross crunch,side cr
 hobraise|Hanging oblique raise|abs:1,obliques:1,hipflex:.5|7|1|hanging side knee raise,hanging oblique knee raise|
 ballcrunch|Stability ball crunch|abs:1|7.5|1|swiss ball crunch,exercise ball crunch,top uzerinde mekik|
 vup|V up|abs:1,hipflex:.5|6|1|v ups,jackknife,jackknife sit up||crunch
-lylegraise|Lying leg raise|abs:1,hipflex:.5|6.5|1|yatarak bacak kaldirma,flat bench leg raise|Pelvisi bükmezsen yükü kalça bükücüler alır|crunch
+lylegraise|Lying leg raise|abs:1,hipflex:.5|6.5|1|yatarak bacak kaldirma,flat bench leg raise|Pelvisi bükmezsen yükü hip flexor alır|crunch
 lsit|L sit|abs:1,hipflex:1|5|1|l sit hold|Eklem hareketi yok, yüklenmesi zor|crunch
 
 chipflex|Cable hip flexion|hipflex:1|9|1|cable knee raise,standing cable knee raise,cable hip flexor,kablo diz cekme,kablo hip flexion|

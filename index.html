@@ -47,9 +47,9 @@
     <div id="demo" aria-hidden="true"></div>
   </div>
   <div class="ways">
-    <button class="way main" data-do="enter"><b>Programımı gir</b><span>Günlerini kur, hareketlerini dokunarak ekle</span></button>
+    <button class="way main" id="enter" data-do="enter" aria-expanded="false" aria-controls="enterhow"><b>Programımı gir</b><span>Elle kur ya da notlarındaki programı yapıştır</span></button>
+    <div id="enterhow" class="how" hidden><button class="main" data-do="hand"><b>Elle gir</b><span>Günlerini kur, hareketlerini dokunarak ekle</span></button><button data-do="paste"><b>Yapıştır</b><span>Notlarında yazılı programı olduğu gibi yapıştır</span></button></div>
     <button class="way" data-do="ask"><b>Bana program kur</b><span>Birkaç soruya cevap ver, sana göre hazırlayayım</span></button>
-    <button class="quiet" data-do="paste">Programım notlarımda yazılı, yapıştırayım</button>
     <button class="quiet" data-do="demo">Önce bir örneğe bakayım</button>
     <button class="quiet" data-log="import">Yedeğim var, yükleyeyim</button>
   </div>
@@ -72,8 +72,8 @@
       <div class="sets">
         <label for="dreps">Tekrar sayısı<small id="dreps-n"></small></label><select id="dreps"></select>
         <label for="drir" class="full">Seti kaç tekrar kala bırakıyorsun?<small>Tükeniş: bir tekrar daha çıkmıyor</small><small id="drir-n"></small></label><select id="drir" class="full"><option value="-1">Tükeniş ötesi (drop set, rest-pause)</option><option value="0">Tükenişe kadar gidiyorum</option><option value="1">1 tekrar kala</option><option value="2">2 tekrar kala</option><option value="3">3 tekrar kala</option><option value="4">4 tekrar kala</option><option value="5">5 ve üstü</option></select>
-        <label for="drest">Büyük hareketlerde dinlenme<small>Squat, press, row gibi</small><small id="drest-n"></small></label><select id="drest"><option value="45">1 dakikadan az</option><option value="75">1-1,5 dakika</option><option value="120">2 dakika</option><option value="150">2,5 dakika</option><option value="180">3 dakika ve üstü</option></select>
-        <label for="driso">İzole hareketlerde dinlenme<small>Curl, lateral raise, leg extension gibi</small><small id="driso-n"></small></label><select id="driso"><option value="">Aynı süre</option><option value="45">1 dakikadan az</option><option value="75">1-1,5 dakika</option><option value="120">2 dakika</option><option value="150">2,5 dakika</option><option value="180">3 dakika ve üstü</option></select>
+        <label for="drest">Büyük hareketlerde dinlenme<small>Squat, press, row gibi</small><small id="drest-n"></small></label><select id="drest"><option value="30">30 saniye</option><option value="45">45 saniye</option><option value="60">1 dakika</option><option value="90">1,5 dakika</option><option value="120">2 dakika</option><option value="150">2,5 dakika</option><option value="180">3 dakika</option><option value="210">3,5 dakika</option><option value="240">4 dakika</option><option value="300">5 dakika</option></select>
+        <label for="driso">İzole hareketlerde dinlenme<small>Curl, lateral raise, leg extension gibi</small><small id="driso-n"></small></label><select id="driso"><option value="">Aynı süre</option><option value="30">30 saniye</option><option value="45">45 saniye</option><option value="60">1 dakika</option><option value="90">1,5 dakika</option><option value="120">2 dakika</option><option value="150">2,5 dakika</option><option value="180">3 dakika</option><option value="210">3,5 dakika</option><option value="240">4 dakika</option><option value="300">5 dakika</option></select>
         <label for="drec" class="full">Toparlanman<small>Bir kası 2-3 setle, tükenişe yakın çalıştırdın. Aynı ağırlıkla aynı tekrarı en erken ne zaman yapabiliyorsun?</small></label><select id="drec" class="full"><option value="0.8">Ertesi gün ya da 1,5 gün sonra: hızlı</option><option value="1">2 gün sonra: normal</option><option value="1.5">3 gün ya da daha sonra: yavaş</option><option value="">Bilmiyorum: normal sayılır</option></select><p class="small full" id="drec-n"></p><p class="small full">Uyku, beslenme ve stres de toparlanmanı değiştirir. Birkaç ayda bir yeniden bak.</p>
         <label for="dgear">Nerede çalışıyorsun?<small>Önerdiğim hareketler buna göre değişir</small></label><select id="dgear"></select>
       </div>

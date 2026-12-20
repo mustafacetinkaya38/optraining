@@ -8,24 +8,26 @@ const pct = x => Math.round(x * 100);
 const low = s => s.toLocaleLowerCase(LOC);
 const SHORT = [$t`Pt`, $t`Sa`, $t`Ça`, $t`Pe`, $t`Cu`, $t`Ct`, $t`Pz`];
 const dayShort = (i, L) => L === 7 ? SHORT[i] : `${i + 1}`;
-const STATE = { over: $t`Sınırını aşan`, low: $t`Yetersiz`, none: $t`Hiç çalışmıyor`, good: $t`İyi durumda`, kept: $t`Korumada`, aux: $t`Puana katılmayanlar` };
+const STATE = { over: $t`Sınırını aşan`, low: $t`Yetersiz`, none: $t`Hiç çalışmıyor`, good: $t`İyi durumda`, kept: $t`Korumada`, off: $t`Çalışmak istemediklerin`, aux: $t`Puana katılmayanlar` };
 const PLANE = { frontal: $t`Kanat (frontal)`, sagittal: $t`Kanat (sagittal)` }; // haritada iki düzlemi gösteren iki parça, listede ve puanda tek Kanat
 const PLANE_NOTE = $t`<p class="small">Kanat iki yönden çalışır. Frontal: kol yandan aşağı iner, geniş tutuş pulldown gibi. Sagittal: kol önden geriye çekilir, dar tutuş row gibi.</p>`;
 const KEY = 'optraining';
-const VERSION = '5.26'; // her yayında artır
+const VERSION = '5.27'; // her yayında artır
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
 const known = a => (Array.isArray(a) ? a : []).filter(k => BEST[k]).slice(0, 3);
+/* Çalışmak istemediğin küçük kaslar: sınır yok, işaretlenene hareket yazılmaz, puana katılmaz (v5.27) */
+const SMALL = ['abs', 'obliques', 'neck', 'erector', 'cuff', 'forearm', 'hipflex'].filter(k => MUSCLES[k]), offOf = a => (Array.isArray(a) ? a : []).filter(k => SMALL.includes(k));
 /* v5.6'dan önce göğüs tek kastı: o zaman seçilen göğüs iki başı birden anlatır. Yer yoksa (en çok 3 kas) olduğu gibi kalır */
 const bothHeads = a => a.includes('chest') && !a.includes('uchest') && a.length < 3 ? a.flatMap(k => k === 'chest' ? ['chest', 'uchest'] : [k]) : a;
 if (!saved.heads) for (const o of [saved, saved.guest?.mine]) if (o) { o.focus = bothHeads(known(o.focus)); o.keep = bothHeads(known(o.keep)); }
 if (saved.text && (saved.lang || 'tr') !== LANG) saved.text = toLang(saved.text);
-const S = { text: saved.text ?? '', empty: Array.isArray(saved.empty) ? saved.empty : [], cyc: saved.cyc || 7, sets: saved.sets || 2, ans: { days: [0, 2, 4], eod: false, time: 60, gear: 'gym', focus: [], sys: '', own: true, ...saved.ans }, reps: saved.reps || [8, 12], rir: saved.rir ?? 1, rest: saved.rest ?? 120, restIso: saved.restIso ?? null, recovery: saved.recovery === 1.3 ? 1.5 : saved.recovery ?? 1, recSaid: !!saved.recSaid || (saved.recovery ?? 1) !== 1, focus: known(saved.focus), keep: known(saved.keep), body: saved.body === 'kadin' ? 'kadin' : 'erkek', tab: saved.tab || 'program', sysDays: 0, undo: [], start: Number.isFinite(saved.start) ? saved.start : null, guest: saved.guest || null, demo: !!saved.demo, wait: false, cat: null, mus: null, prog: null, res: null, sug: [], fast: { list: [] }, puanDirty: true };
+const S = { text: saved.text ?? '', empty: Array.isArray(saved.empty) ? saved.empty : [], cyc: saved.cyc || 7, sets: saved.sets || 2, ans: { days: [0, 2, 4], eod: false, time: 60, gear: 'gym', focus: [], sys: '', own: true, ...saved.ans }, reps: saved.reps || [8, 12], rir: saved.rir ?? 1, rest: saved.rest ?? 120, restIso: saved.restIso ?? null, recovery: saved.recovery === 1.3 ? 1.5 : saved.recovery ?? 1, recSaid: !!saved.recSaid || (saved.recovery ?? 1) !== 1, focus: known(saved.focus), keep: known(saved.keep), off: offOf(saved.off), body: saved.body === 'kadin' ? 'kadin' : 'erkek', tab: saved.tab || 'program', sysDays: 0, undo: [], start: Number.isFinite(saved.start) ? saved.start : null, guest: saved.guest || null, demo: !!saved.demo, wait: false, cat: null, mus: null, prog: null, res: null, sug: [], fast: { list: [] }, puanDirty: true };
 /* Nerede çalıştığı söylenmediyse: bütün hareketleri evde yapılabiliyorsa ev, yoksa salon */
 const placed = () => S.guest ? !!S.guest.gear : !!(S.ans.placed || S.ans.asked);
 const place = () => { if (placed()) return S.guest ? S.guest.gear : S.ans.gear; const all = S.prog.sessions.flatMap(s => s.items).filter(i => EX[i.ex] && !EX[i.ex].neutral); return all.length > 3 && all.every(i => canDo(i.ex, 'home') || BAR.includes(i.ex)) ? 'home' : 'gym'; };
-const fb = () => ({ reps: S.reps, rir: S.rir, rest: S.rest, restIso: S.restIso, recovery: S.recovery, focus: S.focus, keep: S.keep, gear: place() });
+const fb = () => ({ reps: S.reps, rir: S.rir, rest: S.rest, restIso: S.restIso, recovery: S.recovery, focus: S.focus, keep: [...S.keep, ...S.off.filter(k => MUSCLES[k].w && !S.keep.includes(k))], off: S.off, gear: place() });
 /* Başka bir programa geçilince önceki program için seçilen süre düşer, çalışma yeri kalır */
 const untime = () => { if (S.ans.asked) S.ans = { ...S.ans, asked: false, placed: true }; };
 /* Süre söylenmediyse 75 dakika, zaten daha uzun çalışıyorsa 90: programı kısaltılmaz */
@@ -98,7 +100,7 @@ function plates() {
   const c = S.res.cats.find(c => c.id === sel);
   $('catwhy').innerHTML = `<h2>${c.name} <span>${pts[c.id]}/${c.max}</span></h2><p class="q">${ASKS[c.id]}</p><p>${esc(why(sel))}${['rir', 'fit', 'rep'].includes(sel) && c.max * c.own * (1 - S.res.good) >= 1 ? $t` Setlerin kendisi ${num(c.max * c.own)} puanlık, ama ${dragged()} yüzünden bir kısmı sayılmıyor.` : ''}</p>${['freq', 'net'].includes(sel) && S.fast.list.length ? $t`<button id="faster" data-faster>Frekansı artır</button>` : ''}`;
 }
-const GROUPS = [['over', $t`Sonraki antrenmana kadar dinlenemiyor ya da bir antrenmana çok set yığılıyor. Seans başına seti azalt.`], ['low', $t`Gelişmesi için az. Daha sık çalıştır ya da set ekle.`], ['none', $t`Programda bu kası doğrudan çalıştıran hareket yok.`], ['good', ''], ['kept', $t`Puanını etkilemiyorlar.`], ['aux', $t`Puanını etkilemezler. Çoğu başka hareketlerde yardımcı çalışır, istersen kendi hareketini de ekleyebilirsin.`]];
+const GROUPS = [['over', $t`Sonraki antrenmana kadar dinlenemiyor ya da bir antrenmana çok set yığılıyor. Seans başına seti azalt.`], ['low', $t`Gelişmesi için az. Daha sık çalıştır ya da set ekle.`], ['none', $t`Programda bu kası doğrudan çalıştıran hareket yok.`], ['good', ''], ['kept', $t`Puanını etkilemiyorlar.`], ['off', $t`Çalışmak istemediğini söylediğin kaslar. Puanını etkilemezler, onlara hareket yazmam.`], ['aux', $t`Puanını etkilemezler. Çoğu başka hareketlerde yardımcı çalışır, istersen kendi hareketini de ekleyebilirsin.`]];
 const pair = () => $('figs').querySelector(`[data-who=${S.body}]`);
 const turn = () => { document.querySelectorAll('.pair').forEach(p => p.classList.toggle('on', p === pair())); $('figs').classList.remove('wait'); };
 function body() { // yalnızca seçili çizimin iki resmi yüklenir, bir kez açılan çizim sayfada kalır
@@ -113,8 +115,8 @@ function body() { // yalnızca seçili çizimin iki resmi yüklenir, bir kez aç
   document.querySelectorAll('[data-body]').forEach(b => b.setAttribute('aria-pressed', b.dataset.body === S.body));
 }
 function muscles() {
-  const r = S.res, all = Object.keys(MUSCLES), group = k => S.keep.includes(k) ? 'kept' : MUSCLES[k].w ? r.mus[k].state : 'aux', sel = S.mus;
-  document.querySelectorAll('.m').forEach(p => { const k = p.dataset.m; p.setAttribute('class', `m ${MUSCLES[k].w && !S.keep.includes(k) ? partState(r.mus[k], p.dataset.plane) : ''} ${k === sel ? 'sel' : ''}`); });
+  const r = S.res, all = Object.keys(MUSCLES), group = k => S.off.includes(k) ? 'off' : S.keep.includes(k) ? 'kept' : MUSCLES[k].w ? r.mus[k].state : 'aux', sel = S.mus;
+  document.querySelectorAll('.m').forEach(p => { const k = p.dataset.m; p.setAttribute('class', `m ${MUSCLES[k].w && !S.keep.includes(k) && !S.off.includes(k) ? partState(r.mus[k], p.dataset.plane) : ''} ${k === sel ? 'sel' : ''}`); });
   document.querySelectorAll('#figs svg').forEach(v => outline(v, sel)); $('figs').classList.toggle('picked', !!document.querySelector('.m.sel'));
   const L = r.cycle, cells = Array.from({ length: L * Math.ceil(6 / L) }, (_, i) => i); // kısa döngüler tekrar edilerek gösterilir
   $('weekh').textContent = L === 7 ? $t`Kasların bu hafta` : $t`Kasların bu döngüde`;
@@ -137,8 +139,8 @@ function detail(k) { // seçili kasın hemen altında açılır
     $t`Haftada ${num(m.freq)} kez, antrenman başına ortalama ${num(m.perSession)} set, toplam ${num(m.weekly)}. ${t ? $t`${L === 7 ? $t`${DAYS[t.day]} gününün` : $t`${t.day + 1}. günün`} seti için yaklaşık ${num(t.need)} gün gerek, sonraki antrenmana ${t.gap} gün var.` :
       m.tight ? $t`Setlerin toparlanma sınırının biraz üstünde.` : m.cover.some(x => !x) ? $t`${L === 7 ? $t`Haftanın` : $t`${L} günlük döngünün`} ${m.cover.filter(x => !x).length} günü boş geçiyor.` : $t`Toparlanma süresi yeterli.`} ${!w || S.keep.includes(k) ? '' : m.quality < .85 ? $t`Setlerin etkisi düşük: tükenişten uzak bitiyor, tekrar sayısı çok az, dinlenme kısa ya da antrenman çok uzun. Önce bunları düzelt, set ekleme.` : m.max >= 6 ? $t`Araya giren günler 6 setten toparlanmaya yeter, bir antrenmanda fazlası pek bir şey katmaz.` : gaps.length > 1 && Math.max(...gaps) > Math.min(...gaps) ? $t`En kısa aran ${Math.min(...gaps)} gün, ondan önceki antrenmanda yaklaşık ${num(m.max)} sete kadar toparlanabilirsin. Daha uzun aradan önce fazlasından da toparlanırsın.` : $t`Bu günlerle antrenman başına yaklaşık ${num(m.max)} sete kadar toparlanabilirsin.`}`}${w && !S.keep.includes(k) ? $t` Puanı ${m.score}/100.` : ''}</p>${planes}${plane ? `<p class="small">${plane}</p>` : ''}${m.gap ? `<p class="small">${k === 'quads' ? $t`Press ve squat ön bacağın bir bölümünü (rectus femoris) az çalıştırır. Yanına leg extension eklersen o da büyür.` : $t`Kalçadan yapılan hareketler arka bacağın bir bölümünü (kısa baş) çalıştırmaz. Yanına leg curl eklersen o da büyür.`}</p>` : ''}${from ? $t`<p class="small">Setlerin geldiği yer: ${from}</p>` : ''}${kept ? `<p>${kept}</p>` : ''}
     ${tips.length ? `<ul class="tips">${tips.map((x, i) => `<li class="${x.ok ? 'ok' : 'no'}"><span>${esc(x.text)}</span>${x.btn ? `<button id="tip-${k}-${i}" data-tip="${k},${i}">${esc(x.btn)}${x.total !== r.total ? $t`, puan ${x.total}` : ''}</button>` : ''}</li>`).join('')}</ul>` : ''}
-    <div class="row">${(w && !S.keep.includes(k) && ['low', 'none'].includes(m.state)) || (MUSCLES[k].side && !Object.keys(m.from).some(id => EX[id].side[k] === 1)) ? $t`<button class="main" data-more="${k}">${name} hareketi ekle</button>` : ''}${BEST[k] ? $t`<button id="foc-${k}" data-pri="focus,${k}" aria-pressed="${S.focus.includes(k)}">Öne çıkar</button><button id="kee-${k}" data-pri="keep,${k}" aria-pressed="${S.keep.includes(k)}">Korumada tut</button>` : ''}</div>
-    ${BEST[k] ? $t`<p class="small">Öne çıkar: zor gelişen kasına programın iyi davranıyor mu diye bakarım. Korumada tut: az çalıştırsan da hiç çalıştırmasan da puanını etkilemez. İkisinde de en fazla 3 kas.</p>` : ''}</div>`;
+    <div class="row">${!S.off.includes(k) && ((w && !S.keep.includes(k) && ['low', 'none'].includes(m.state)) || (MUSCLES[k].side && !Object.keys(m.from).some(id => EX[id].side[k] === 1))) ? $t`<button class="main" data-more="${k}">${name} hareketi ekle</button>` : ''}${BEST[k] ? $t`<button id="foc-${k}" data-pri="focus,${k}" aria-pressed="${S.focus.includes(k)}">Öne çıkar</button><button id="kee-${k}" data-pri="keep,${k}" aria-pressed="${S.keep.includes(k)}">Korumada tut</button>` : ''}${SMALL.includes(k) ? $t`<button id="off-${k}" data-pri="off,${k}" aria-pressed="${S.off.includes(k)}">Çalışmak istemiyorum</button>` : ''}</div>
+    ${BEST[k] ? $t`<p class="small">Öne çıkar: zor gelişen kasına programın iyi davranıyor mu diye bakarım. Korumada tut: az çalıştırsan da hiç çalıştırmasan da puanını etkilemez. İkisinde de en fazla 3 kas.</p>` : ''}${SMALL.includes(k) ? $t`<p class="small">Çalışmak istemiyorum: bu kasa hareket yazmam, puanını da etkilemez. İstediğin kadar kası işaretleyebilirsin.</p>` : ''}</div>`;
 }
 function suggestions() {
   const [a, ...rest] = S.sug, often = S.fast.list.length > 0, short = S.res.scored.filter(k => ['low', 'none'].includes(S.res.mus[k].state)), over = S.res.scored.filter(k => S.res.mus[k].state === 'over'), held = S.keep;
@@ -177,8 +179,10 @@ function sysScore(s) {
   return BASE[s.id] ??= analyze(parse(systemText(s)), fb()).total;
 }
 /* Sistemler kendi aralarında yıldızla kıyaslanır. Ölçü programla aynı puan modeli, ama en zayıf sistem 1, en iyisi 5 yıldız: kişinin kendi puanıyla karışmaz */
+/* Kasları haftada ortalama 2,5 kezden az çalıştıran sistem en çok 4 yıldız alır: aynı setle 2 ve 3 frekansın puanı yakın çıkıyor, yıldız bu farkı silmesin (v5.27) */
+const FREQ = {}, sysFreq = s => s.moved ? oftenOf(analyze(parse(systemText(s)))).avg : FREQ[s.id] ??= oftenOf(analyze(parse(systemText(s)))).avg;
 function stars(s) {
-  const all = SYSTEMS.map(sysScore), lo = Math.min(...all), hi = Math.max(...all), n = Math.round(2 * (1 + 4 * Math.max(0, Math.min(1, (sysScore(s) - lo) / Math.max(1, hi - lo))))) / 2;
+  const all = SYSTEMS.map(sysScore), lo = Math.min(...all), hi = Math.max(...all), n = Math.min(sysFreq(s) < 2.5 ? 4 : 5, Math.round(2 * (1 + 4 * Math.max(0, Math.min(1, (sysScore(s) - lo) / Math.max(1, hi - lo))))) / 2);
   return `<span class="stars" role="img" aria-label="${$t`5 üzerinden ${num(n)} yıldız`}" style="--n:${n * 20}%">★★★★★</span>`;
 }
 const perWeek = s => s.cycle === 7 ? s.plan.length : 0; // 0: kayan döngü
@@ -360,6 +364,8 @@ function askView() {
     <div class="opts">${FOCUSABLE.map(k => opt('f', k, MUSCLES[k].name, a.focus.includes(k))).join('')}</div>
     <h3>Fazla gelişmiş bir kasın var mı?</h3><p class="small">Küçülmeyecek kadar set yazarım, kalan vakit öbür kaslara gider. Puanını etkilemez. En fazla 3, boş da geçebilirsin.</p>
     <div class="opts">${FOCUSABLE.map(k => opt('k', k, MUSCLES[k].name, a.keep.includes(k))).join('')}</div>
+    <h3>Çalışmak istemediğin kaslar var mı?</h3><p class="small">Bunlara hareket yazmam, puanını da etkilemezler. İstediğin kadar seçebilirsin.</p>
+    <div class="opts">${SMALL.map(k => opt('x', k, MUSCLES[k].name, a.off.includes(k))).join('')}</div>
     </div><footer><button class="main" id="build" data-build>Programı kur</button></footer>`;
 }
 function answer(kind, v) {
@@ -369,21 +375,22 @@ function answer(kind, v) {
   else if (kind === 't') a.time = +v;
   else if (kind === 'g') a.gear = v;
   else if (kind === 'o') a.own = v === '1';
+  else if (kind === 'x') { if (a.off.includes(v)) a.off = a.off.filter(x => x !== v); else { a.off = [...a.off, v]; a.focus = a.focus.filter(x => x !== v); a.keep = a.keep.filter(x => x !== v); } }
   else { const [key, other] = kind === 'k' ? ['keep', 'focus'] : ['focus', 'keep']; // bir kas ikisinde birden olamaz
-    if (a[key].includes(v)) a[key] = a[key].filter(x => x !== v); else if (a[key].length < 3) { a[key] = [...a[key], v]; a[other] = a[other].filter(x => x !== v); } }
+    if (a[key].includes(v)) a[key] = a[key].filter(x => x !== v); else if (a[key].length < 3) { a[key] = [...a[key], v]; a[other] = a[other].filter(x => x !== v); a.off = a.off.filter(x => x !== v); } }
 }
 /* Paylaşılan programa bakarken kurulan program kişinin kendisi içindir: kendi hareketleri, çalıştığı yer, toparlanması ve kasları geçerlidir */
 const habits = ({ reps, rir, rest, restIso, recovery, recSaid }) => ({ reps, rir, rest, restIso, recovery, recSaid });
-const askMine = () => { const m = S.guest.mine || PLAIN(); Object.assign(D.a, { gear: S.ans.gear, focus: [...m.focus], keep: [...m.keep] }); };
+const askMine = () => { const m = S.guest.mine || PLAIN(); Object.assign(D.a, { gear: S.ans.gear, focus: [...m.focus], keep: [...m.keep], off: [...(m.off || [])] }); };
 function build() {
   const a = D.a, mine = a.sys === 'own' && { cycle: D.L, sessions: ownSessions().map(x => ({ ...x, mus: PARTS[kindOf(x.name) || 'full'].plan })) }, s = !mine && sysBy(a.sys), now = parse(S.guest ? S.guest.mine?.text || '' : D.before.text), me = S.guest ? habits(S.guest.mine || PLAIN()) : {};
   const own = a.own ? [...new Set(now.sessions.flatMap(x => x.items.map(i => i.ex)))].filter(id => EX[id] && canDo(id, a.gear)) : [];
-  busy('ask', ['buildPlan', { ...a, own, recovery: me.recovery ?? S.recovery, ...(mine ? mine : s ? { sessions: systemSessions(s), cycle: s.cycle } : { days: a.eod ? [0] : a.days, cycle: a.eod ? 2 : 7 }) }], p => {
-    Object.assign(S, me, { guest: null, ans: { ...a, sys: mine ? '' : a.sys, asked: true, placed: true }, focus: [...a.focus], keep: [...a.keep] });
+  busy('ask', ['buildPlan', { ...a, keep: [...a.keep, ...a.off.filter(k => MUSCLES[k].w && !a.keep.includes(k))], none: a.off, own, recovery: me.recovery ?? S.recovery, ...(mine ? mine : s ? { sessions: systemSessions(s), cycle: s.cycle } : { days: a.eod ? [0] : a.days, cycle: a.eod ? 2 : 7 }) }], p => {
+    Object.assign(S, me, { guest: null, ans: { ...a, sys: mine ? '' : a.sys, asked: true, placed: true }, focus: [...a.focus], keep: [...a.keep], off: [...a.off] });
     D.p = p; D.i = 0; D.view = 'made'; D.built = true; D.preview = D.asked = D.had && !S.demo; touch(); madeView(); $('done').focus(); // programı olan kişide "Kullan" beklenir, olmayanda hemen kaydedilir ki pencere kapanınca kaybolmasın
   });
 }
-const unask = b => Object.assign(S, { ans: b.ans, focus: b.focus, keep: b.keep }, b.guest ? { guest: b.guest, ...habits(b) } : {}); // kullanılmayan programın cevapları da geçerli olmaz
+const unask = b => Object.assign(S, { ans: b.ans, focus: b.focus, keep: b.keep, off: b.off || [] }, b.guest ? { guest: b.guest, ...habits(b) } : {}); // kullanılmayan programın cevapları da geçerli olmaz
 function again() { // cevaplara dön
   if (D.preview) { unask(clone(D.before)); D.preview = D.built = D.asked = false; D.p = work(); }
   D.view = 'ask'; D.trail = D.ownFill ? ['own'] : []; dialog(); $('build').focus({ preventScroll: true });
@@ -453,7 +460,7 @@ const go = v => { D.trail.push(D.view); D.view = v; if (v === 'ask' && S.guest) 
 
 function openDialog(i, view = 'list', k, sys, item, program) {
   if (D) return; // kapanmakta olan pencere bitmeden yenisi açılmasın
-  D = { p: work(), i, view, q: '', sys, trail: [], sets: S.sets, before: { ...snap(), ...(S.guest ? { guest: S.guest, ...habits(S) } : {}), ans: clone(S.ans), focus: [...S.focus], keep: [...S.keep] }, score: S.res.total, had: S.res.sets > 0, dirty: false, a: { ...clone(S.ans), gear: place(), focus: [...S.focus], keep: [...S.keep] } }; if (view === 'own') openOwn(D.p); if (view === 'ask') { D.a.sys = ''; const on = [...new Set(S.prog.sessions.flatMap(s => s.days))].sort((x, y) => x - y); if (S.guest) askMine(); else if (D.had && !S.demo && S.prog.cycle === 7 && on.length) Object.assign(D.a, { days: on, eod: false }); else if (D.had && !S.demo && S.prog.cycle === 2 && S.prog.sessions.length === 1) D.a.eod = true; } D.k = k || (ses() ? order(ses())[0] : 'chest'); // sistem kilitli gelmez, gün sorusu kişinin şimdiki günleriyle açılır
+  D = { p: work(), i, view, q: '', sys, trail: [], sets: S.sets, before: { ...snap(), ...(S.guest ? { guest: S.guest, ...habits(S) } : {}), ans: clone(S.ans), focus: [...S.focus], keep: [...S.keep], off: [...S.off] }, score: S.res.total, had: S.res.sets > 0, dirty: false, a: { ...clone(S.ans), gear: place(), focus: [...S.focus], keep: [...S.keep], off: [...S.off] } }; if (view === 'own') openOwn(D.p); if (view === 'ask') { D.a.sys = ''; const on = [...new Set(S.prog.sessions.flatMap(s => s.days))].sort((x, y) => x - y); if (S.guest) askMine(); else if (D.had && !S.demo && S.prog.cycle === 7 && on.length) Object.assign(D.a, { days: on, eod: false }); else if (D.had && !S.demo && S.prog.cycle === 2 && S.prog.sessions.length === 1) D.a.eod = true; } D.k = k || (ses() ? order(ses())[0] : 'chest'); // sistem kilitli gelmez, gün sorusu kişinin şimdiki günleriyle açılır
   if (program) { D.p = clone(program); D.preview = D.built = true; }
   if (view === 'swap') D.w = { from: 'page', si: i, i: item, ex: ses().items[item].ex, all: false, y: 0 };
   dialog(); $('dlg').showModal(); document.documentElement.classList.add('modal');
@@ -612,7 +619,7 @@ function render() {
   if (focus) $(focus)?.focus({ preventScroll: true });
 }
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({ lang: LANG, tab: S.tab, text: S.text, empty: S.empty, cyc: S.cyc, sets: S.sets, ans: S.ans, reps: S.reps, rir: S.rir, rest: S.rest, restIso: S.restIso, recovery: S.recovery, recSaid: S.recSaid, focus: S.focus, keep: S.keep, heads: 1, body: S.body, start: S.start, guest: S.guest, demo: S.demo })); } catch {}
+  try { localStorage.setItem(KEY, JSON.stringify({ lang: LANG, tab: S.tab, text: S.text, empty: S.empty, cyc: S.cyc, sets: S.sets, ans: S.ans, reps: S.reps, rir: S.rir, rest: S.rest, restIso: S.restIso, recovery: S.recovery, recSaid: S.recSaid, focus: S.focus, keep: S.keep, off: S.off, heads: 1, body: S.body, start: S.start, guest: S.guest, demo: S.demo })); } catch {}
 }
 const snap = () => ({ text: S.text, empty: S.empty, cyc: S.cyc, start: S.start, demo: S.demo, asked: S.ans.asked });
 const back = ({ asked, ...x }) => { Object.assign(S, x); if (!x.ans && asked !== undefined && asked !== S.ans.asked) S.ans = { ...S.ans, asked }; }; // silinen programla birlikte onun süresi de geri gelir
@@ -637,7 +644,7 @@ function commit(p) {
   S.empty = p.sessions.filter(s => !s.items.length).map(s => ({ name: s.name, days: s.days, items: [] }));
   return full.length ? serialize({ ...p, sessions: full }) : '';
 }
-const PLAIN = () => ({ reps: [8, 12], rir: 1, rest: 120, restIso: null, recovery: 1, recSaid: false, focus: [], keep: [] }); // varsayılan ayarlar
+const PLAIN = () => ({ reps: [8, 12], rir: 1, rest: 120, restIso: null, recovery: 1, recSaid: false, focus: [], keep: [], off: [] }); // varsayılan ayarlar
 const freeDay = (used, L) => Math.max(0, Array.from({ length: L }, (_, i) => i).findIndex(i => !used.includes(i)));
 function change(fn) { const p = work(), was = snap(); fn(p); const t = commit(p); if (t !== S.text) { remember(was); S.text = t; } render(); }
 
@@ -651,7 +658,7 @@ $('cats').innerHTML = CATS.map(c => `<div class="cat"><b>${c.max}</b><strong>${c
 let timer;
 const pickDays = v => { S.sysDays = v === '' ? 0 : v === '0' ? 'x' : +v; };
 const DO = {
-  enter: () => openDialog(0, 'own'), days: () => openDialog(0, 'own'), systems: () => openDialog(0, 'sys'), ask: () => openDialog(0, 'ask'), paste: () => openDialog(0, 'paste'),
+  enter: () => { const o = $('enterhow').hidden; $('enterhow').hidden = !o; $('enter').setAttribute('aria-expanded', o); if (o) $('enterhow').querySelector('button').focus(); }, hand: () => openDialog(0, 'own'), days: () => openDialog(0, 'own'), systems: () => openDialog(0, 'sys'), ask: () => openDialog(0, 'ask'), paste: () => openDialog(0, 'paste'),
   demo: () => { setText(systemText(SYSTEMS.find(s => s.id === 'ul2'))); S.start = null; S.demo = true; untime(); render(); show('puan', true); },
   undo: () => { if (!S.undo.length) return; const t = S.tab; back(S.undo.pop()); S.mus = S.cat = null; render(); show(t); $('toast').classList.remove('on'); },
   clear: () => { remember(snap()); S.text = ''; S.empty = []; S.cyc = 7; S.start = null; S.demo = false; untime(); render(); show('program', true); toast(LOG.count() ? $t`Program silindi, antrenman kayıtların duruyor.` : $t`Program silindi.`); },
@@ -682,6 +689,7 @@ async function encodeShare() {
   if (S.restIso != null) obj.r2 = S.restIso;
   if (S.focus.length) obj.f = S.focus;
   if (S.keep.length) obj.k = S.keep;
+  if (S.off.length) obj.o = S.off;
   if ([...S.focus, ...S.keep].some(k => PAIR[k])) obj.h = 1; // göğsün başları ayrı seçildi
   if (rose()) obj.b = S.start;
   const raw = new TextEncoder().encode(JSON.stringify(obj));
@@ -901,7 +909,8 @@ document.addEventListener('click', e => {
   else if ('faster' in d) openDialog(0, 'fast');
   else if (d.fix) { const x = S.sug[+d.fix]; if (x.keeps) openDialog(0, 'made', null, null, null, x.program); else { apply(x.program, $t`Uygulandı.`); scrollTo(0, 0); } }
   else if (d.pri) { const [key, k] = d.pri.split(','), other = key === 'focus' ? 'keep' : 'focus';
-    if (S[key].includes(k)) S[key] = S[key].filter(x => x !== k); else if (S[key].length < 3) { S[key] = [...S[key], k]; S[other] = S[other].filter(x => x !== k); } else return toast($t`En fazla 3 kas seçebilirsin.`, null);
+    if (key === 'off') { if (S.off.includes(k)) S.off = S.off.filter(x => x !== k); else { S.off = [...S.off, k]; S.focus = S.focus.filter(x => x !== k); S.keep = S.keep.filter(x => x !== k); } return render(); } // sınır yok
+    if (S[key].includes(k)) S[key] = S[key].filter(x => x !== k); else if (S[key].length < 3) { S[key] = [...S[key], k]; S[other] = S[other].filter(x => x !== k); S.off = S.off.filter(x => x !== k); } else return toast($t`En fazla 3 kas seçebilirsin.`, null);
     render(); }
   else if (d.tip) { const [k, i] = d.tip.split(','), p = S.tips[k][i].program; apply(p, $t`Uygulandı.`); S.mus = k; muscles(); }
   else if (d.chg) { const [si, i] = d.chg.split(',').map(Number); openDialog(si, 'swap', null, null, i); }
@@ -975,7 +984,7 @@ if (shared) {
   render();
   decodeShare(shared).then(obj => {
     if (!obj) return;
-    const own = S.guest ? S.guest.mine : S.text.trim() || S.empty.length ? { ...snap(), ...habits(S), focus: [...S.focus], keep: [...S.keep] } : null;
+    const own = S.guest ? S.guest.mine : S.text.trim() || S.empty.length ? { ...snap(), ...habits(S), focus: [...S.focus], keep: [...S.keep], off: [...S.off] } : null;
     if (!S.guest && [obj.t, toLang(obj.t)].includes(S.text)) { S.tab = 'puan'; history.replaceState(history.state, '', location.pathname + '#puan'); return render(); } // kendi bağlantısı
     S.guest = { mine: own, from: Number.isFinite(obj.b) && obj.b > 0 && obj.b < 100 ? Math.round(obj.b) : null, gear: Object.hasOwn(PLACES, obj.g) ? obj.g : null }; S.start = null; S.demo = false; // kendi programı kaydedilir, sayfa yenilense de kaybolmaz
     S.text = toLang(obj.t); S.empty = []; S.cyc = 7;
@@ -984,7 +993,7 @@ if (shared) {
     S.rir = typeof obj.ri === 'number' && obj.ri >= -1 && obj.ri <= 10 ? obj.ri : 1;
     S.rest = typeof obj.rs === 'number' && obj.rs >= 15 && obj.rs <= 600 ? obj.rs : 120;
     S.restIso = typeof obj.r2 === 'number' && obj.r2 >= 15 && obj.r2 <= 600 ? obj.r2 : null; S.recSaid = S.recovery !== 1;
-    const heads = obj.h ? known : a => bothHeads(known(a)); S.focus = heads(obj.f); S.keep = heads(obj.k).filter(k => !S.focus.includes(k));
+    const heads = obj.h ? known : a => bothHeads(known(a)); S.focus = heads(obj.f); S.keep = heads(obj.k).filter(k => !S.focus.includes(k)); S.off = offOf(obj.o).filter(k => !S.focus.includes(k) && !S.keep.includes(k));
     S.mus = S.cat = null; S.tab = 'puan';
     history.replaceState(history.state, '', location.pathname + '#puan');
     render();
