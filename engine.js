@@ -905,7 +905,7 @@ const GEAR_PICKS = { // ekipmana göre kas başına en uygun hareketler
   gym: { ...BEST, lats: ['mpulldown', 'csrown'], uback: ['csrow', 'kelso'] },
   basic: { chest: ['cablefly', 'dbbench'], uchest: ['incdb', 'inccfly'], lats: ['pulldown', 'cablerow'], uback: ['csrow', 'kelso'], sdelt: ['clateral'], rdelt: ['crear'], biceps: ['escurl', 'ccurl'], triceps: ['pushdown', 'ohext'],
     quads: ['bss', 'squat'], hams: ['rdl'], glutes: ['hipthrust'], calves: ['scalf'], abs: ['crunch'], adds: ['cadd'], fdelt: ['dbohp'] },
-  home: { chest: ['dbbench', 'dbfly'], uchest: ['incdb'], lats: ['incdbrow', 'dbrow'], uback: ['kelso'], sdelt: ['dblateral'], rdelt: ['dbrear'], biceps: ['inccurl', 'dbcurl'], triceps: ['dbohext', 'skull'],
+  home: { chest: ['dbbench', 'dbfly'], uchest: ['incdb'], lats: ['incdbrow', 'dbrow'], uback: ['kelso', 'csrow'], sdelt: ['dblateral'], rdelt: ['dbrear'], biceps: ['inccurl', 'dbcurl'], triceps: ['dbohext', 'skull'],
     quads: ['bss'], hams: ['rdl'], glutes: ['hipthrust'], calves: ['scalf'], abs: ['situp'], adds: ['copen'], fdelt: ['dbohp'] },
 };
 const NEEDS = { // hangi hareket hangi ortamda yapılamaz

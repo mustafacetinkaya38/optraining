@@ -54,24 +54,24 @@ pulldown|Lat pulldown (geniş tutuş)|lats:1,biceps:.5|8.5|1|lat pull down,lat p
 cgpulldown|Close grip lat pulldown|lats:1,biceps:.5,rdelt:.5|9|1|close grip lat pull down,close grip pull down,neutral grip lat pull down,neutral grip pull down,dar tutus lat pull down,dar tutus pull down,v bar pull down|
 sapulldown|Single arm pulldown|lats:1,biceps:.5,rdelt:.5|9|1|single arm pull down,single arm lat pull down,tek kol pull down,tek kol lat pull down,unilateral pull down|
 mpulldown|Machine pulldown (geniş tutuş)|lats:1,biceps:.5|9.5|1|machine pulldown,machine pull down,wide grip machine pulldown,genis tutus machine pulldown,hammer pull down,iso lateral pull down,makine pull down|
-highrow|Machine high row (dar tutuş)|lats:1,uback:.5,rdelt:1,biceps:.5|9.5|1|machine high row,high row,hammer high row,iso high row,yuksek row|
+highrow|Machine high row (dar tutuş)|lats:1,rdelt:1,biceps:.5|9.5|1|machine high row,high row,hammer high row,iso high row,yuksek row|
 pullup|Pull up|lats:1,biceps:.5|8|1.1|pull up,pull ups,barfiks,weighted pull up,agirlikli barfiks,muscle up|
 apullup|Destekli barfiks|lats:1,biceps:.5|8|1|assisted pull up,machine assisted pull up,assisted pull up machine,destekli barfiks,yardimli barfiks,makinede barfiks|
 chinup|Chin up|lats:1,biceps:1,rdelt:.5|7.5|1.1|chin up,chin ups,ters barfiks,weighted chin up|
 pullover|Cable pullover|lats:1,rdelt:.5|6.5|1|pull over,cable pull over,straight arm pull down,lat prayer,duz kol cekis,rope pull over|Ayakta yapılınca yüklenebilirlik düşer, baş üstünde kanadın kaldıracı zayıf|spullover
 spullover|Seated pullover|lats:1,rdelt:.5|9|1|seated pull over,seated cable pull over,machine pull over,makine pull over,top half pull over,incline bench pull over|
 csrow|Chest supported row (geniş tutuş)|uback:1,lats:.5,rdelt:1,biceps:.5,cuff:.5|9.5|1|chest supported row,bench supported row,chest supported t bar row,gogus destekli row,machine row,makine row,seated machine row,chest supported machine row,hammer row,iso row,seal row,wide grip machine row,wide grip chest supported row,wide grip row,genis tutus row,genis tutus machine row|
-csrown|Chest supported row (dar tutuş)|lats:1,uback:.5,rdelt:1,biceps:.5|9.5|1|narrow grip chest supported row,close grip chest supported row,neutral grip chest supported row,narrow grip machine row,close grip machine row,dar tutus machine row,narrow grip row,close grip row,dar tutus row,dar tutus gogus destekli row,dar tutus chest supported row,dar tutus bench supported row,dar tutus makine row|
+csrown|Chest supported row (dar tutuş)|lats:1,rdelt:1,biceps:.5|9.5|1|narrow grip chest supported row,close grip chest supported row,neutral grip chest supported row,narrow grip machine row,close grip machine row,dar tutus machine row,narrow grip row,close grip row,dar tutus row,dar tutus gogus destekli row,dar tutus chest supported row,dar tutus bench supported row,dar tutus makine row|
 sarow|Single arm machine row (dar tutuş)|lats:1,rdelt:1,biceps:.5|9.5|1|single arm machine row,single arm row,unilateral machine row,tek kol row,tek kol makine row,single arm cable row,one arm cable row,one arm machine row,tek kol cable row|
-cablerow|Seated cable row (dar tutuş)|lats:1,uback:.5,rdelt:1,biceps:.5|8|1.05|seated cable row,cable row,seated row,low row,oturarak row,kurek,kurek cekis,row,narrow grip cable row,close grip cable row,dar tutus cable row,dar tutus seated row,narrow grip seated row,close grip seated row,dar tutus oturarak row|
+cablerow|Seated cable row (dar tutuş)|lats:1,rdelt:1,biceps:.5|8|1.05|seated cable row,cable row,seated row,low row,oturarak row,kurek,kurek cekis,row,narrow grip cable row,close grip cable row,dar tutus cable row,dar tutus seated row,narrow grip seated row,close grip seated row,dar tutus oturarak row|
 cablewrow|Seated cable row (geniş tutuş)|uback:1,lats:.5,rdelt:1,biceps:.5,cuff:.5|8|1.05|wide grip cable row,wide grip seated cable row,wide grip seated row,genis tutus cable row,genis tutus seated row,genis tutus oturarak row|
 tbar|T-bar row (geniş tutuş)|uback:1,lats:.5,biceps:.5,rdelt:1,erector:.5,cuff:.5|7|1.2|t bar row,tbar row,t bar,wide grip t bar row,genis tutus t bar row|
 bbrow|Barbell row (geniş tutuş)|uback:1,lats:.5,biceps:.5,rdelt:1,erector:.5,cuff:.5|5|1.4|barbell row,bent over row,pendlay row,bent over barbell row,yates row,wide grip barbell row,genis tutus barbell row,wide grip bent over row,genis tutus bent over row,one egilerek row,egilerek row,egik row|Bel ve denge, sırttan önce yorulur|csrow
-tbarn|T-bar row (dar tutuş)|lats:1,uback:.5,biceps:.5,rdelt:1,erector:.5|7|1.2|narrow grip t bar row,close grip t bar row,dar tutus t bar row,v bar t bar row|
-meadows|Meadows row (dar tutuş)|lats:1,uback:.5,rdelt:1,biceps:.5|7.5|1.15|meadows row,landmine row,single arm landmine row|
-bbrown|Barbell row (dar tutuş)|lats:1,uback:.5,biceps:.5,rdelt:1,erector:.5|5|1.4|narrow grip barbell row,close grip barbell row,dar tutus barbell row,dar tutus bent over row,dar tutus pendlay row,underhand barbell row,ters tutus barbell row|Bel ve denge, sırttan önce yorulur|csrown
-incdbrow|Chest supported dumbbell row|lats:1,uback:.5,rdelt:1,biceps:.5|8|1|incline dumbbell row,incline bench dumbbell row,helms row,sehpa destekli dumbbell row,gogus destekli dumbbell row|
-dbrow|Dumbbell row|lats:1,uback:.5,rdelt:1,biceps:.5|6|1.1|dumbbell row,bent over dumbbell row,dumbbell bent over row,single arm dumbbell row,one arm dumbbell row,tek kol dumbbell row,dumbbell kurek,one arm row,dar tutus dumbbell row,renegade row|Gövde stabil değil, ağırlık çabuk yetersiz kalır|sarow
+tbarn|T-bar row (dar tutuş)|lats:1,biceps:.5,rdelt:1,erector:.5|7|1.2|narrow grip t bar row,close grip t bar row,dar tutus t bar row,v bar t bar row|
+meadows|Meadows row (dar tutuş)|lats:1,rdelt:1,biceps:.5|7.5|1.15|meadows row,landmine row,single arm landmine row|
+bbrown|Barbell row (dar tutuş)|lats:1,biceps:.5,rdelt:1,erector:.5|5|1.4|narrow grip barbell row,close grip barbell row,dar tutus barbell row,dar tutus bent over row,dar tutus pendlay row,underhand barbell row,ters tutus barbell row|Bel ve denge, sırttan önce yorulur|csrown
+incdbrow|Chest supported dumbbell row|lats:1,rdelt:1,biceps:.5|8|1|incline dumbbell row,incline bench dumbbell row,helms row,sehpa destekli dumbbell row,gogus destekli dumbbell row|
+dbrow|Dumbbell row|lats:1,rdelt:1,biceps:.5|6|1.1|dumbbell row,bent over dumbbell row,dumbbell bent over row,single arm dumbbell row,one arm dumbbell row,tek kol dumbbell row,dumbbell kurek,one arm row,dar tutus dumbbell row,renegade row|Gövde stabil değil, ağırlık çabuk yetersiz kalır|sarow
 invrow|Inverted row (geniş tutuş)|uback:1,lats:.5,biceps:.5,rdelt:1,cuff:.5|6|1|inverted row,australian pull up,body weight row,avustralya barfiks|Ek yük eklemek zor|csrow
 kelso|Kelso shrug|uback:1|10|1|kelso shrug,kelso,chest supported shrug|
 shrug|Shrug|uback:.5|7|1|shrug,shrugs,dumbbell shrug,barbell shrug,trap bar shrug,omuz silkme,trapez,cable shrug,smith shrug,smith machine shrug|Üst trapezi çalıştırır, orta ve alt trapezi atlar|kelso
@@ -193,7 +193,7 @@ dpushup|Diamond push up|triceps:1,chest:1,uchest:.5,fdelt:.5|5.5|1|elmas sinav,c
 npullup|Neutral grip pull up|lats:1,biceps:.5,rdelt:.5|7.5|1.1|hammer grip pull up,notr tutus barfiks,paralel tutus barfiks|
 ugpulldown|Underhand lat pulldown|lats:1,biceps:1,rdelt:.5|8.5|1|reverse grip lat pull down,reverse grip pull down,underhand pull down,supinated lat pull down,ters tutus lat pull down,ters tutus pull down|
 larow|Lat focused row (dar tutuş)|lats:1,rdelt:1,biceps:.5|9|1.05|lat focused row,lat focused cable row,lat focused seated row,lat focused machine row,lat focused single arm row,single arm lat row,lat biased row,lat row,kanat odakli row,kanat row,tek kol lat row|
-kroc|Kroc row|lats:1,uback:.5,rdelt:1,biceps:.5|5.5|1.3|kroc dumbbell row|Gövde savrulur, hedef kasın aldığı yük belirsizleşir|sarow
+kroc|Kroc row|lats:1,rdelt:1,biceps:.5|5.5|1.3|kroc dumbbell row|Gövde savrulur, hedef kasın aldığı yük belirsizleşir|sarow
 smithrow|Smith machine row (geniş tutuş)|uback:1,lats:.5,rdelt:1,biceps:.5,erector:.5,cuff:.5|6.5|1.25|smith machine row,smith row,smith bent over row||csrow
 dbpullover|Dumbbell pullover|chest:1,lats:.5|6|1.05|dumbbell pull over,dambil pull over|Kol yukarıdayken zorlar, aşağı indikçe direnç kaybolur|pecdeck
 oarmkneel|Kneeling lat pulldown|lats:1,biceps:.5,rdelt:.5|8.5|1|half kneeling lat pull down,kneeling single arm lat pull down,diz ustu lat pull down|
@@ -318,11 +318,12 @@ const POOL = EXERCISES.filter(e => !e.wide); // uygulamanın kendiliğinden öne
    id'ler | ipucu (5-10 kelime). Aynı yapılan hareketler aynı ipucunu paylaşır */
 const CUE = Object.fromEntries(`
 csrow cablewrow|Dirseklerini yana aç, kürek kemiklerini birbirine yaklaştır
-csrown cablerow|Dirseklerini gövdene yakın tut, beline doğru çek
-incdbrow|Göğsünü sehpadan kaldırma, dirseklerini beline doğru çek
-sarow larow|Dirseğini kalçana doğru çek, kürek kemiklerini sıkma
+highrow csrown cablerow tbarn bbrown incdbrow|Dirseklerini beline doğru çek, kürek kemiklerini sıkma, kanatlarına odaklan
+sarow larow dbrow meadows kroc|Dirseğini kalçana doğru çek, kürek kemiklerini sıkma, kanatlarına odaklan
+pulldown mpulldown pullup apullup|Dirseklerini yanlardan indir, kürek kemiklerini sıkma, kanatlarına odaklan
+cgpulldown ugpulldown npullup chinup|Dirseklerini kalçana doğru indir, kürek kemiklerini sıkma, kanatlarına odaklan
+sapulldown oarmkneel|Dirseğini kalçana doğru indir, kürek kemiğini sıkma, kanadına odaklan
 kelso|Kollarını bükme, yalnızca kürek kemiklerini birbirine yaklaştır
-pulldown mpulldown|Dirseklerini yanlardan aşağı indir, geriye yaslanma
 spullover|Dirsek açını değiştirme, kollarını kalçana doğru indir
 escurl|Üst kolunu destekten kaldırma, aşağıda kolunu tam aç
 revpec|Kollarını yana doğru aç, kürek kemiklerini sıkma
@@ -345,23 +346,23 @@ EXERCISES.forEach(e => { e.neutral = Object.values(e.mus).every(v => !v); });
 /* Bir antrenmanda hangi kaslar var. plan: program kurarken doldurulacak kaslar, ex: kıyas örneğindeki hareketler */
 const LEGS_EX = ['squat', 'legext', 'rdl', 'llcurl', 'scalf', 'crunch'], LEGS_MUS = ['quads', 'hams', 'glutes', 'adds', 'calves', 'abs'];
 const PARTS = {
-  full:   { short: 'Full', plan: ['chest', 'uchest', 'lats', 'uback', 'quads', 'hams', 'glutes', 'adds', 'sdelt', 'rdelt', 'triceps', 'biceps', 'calves', 'abs'], ex: ['squat', 'bench', 'pulldown', 'rdl', 'incdb', 'cablerow', 'legext', 'llcurl', 'dblateral', 'bbcurl', 'pushdown', 'scalf', 'crunch'] },
-  upper:  { short: 'Upper', plan: ['chest', 'uchest', 'lats', 'uback', 'sdelt', 'rdelt', 'triceps', 'biceps'], ex: ['bench', 'incdb', 'pulldown', 'cablerow', 'dblateral', 'bbcurl', 'pushdown'] },
+  full:   { short: 'Full', plan: ['chest', 'uchest', 'lats', 'uback', 'quads', 'hams', 'glutes', 'adds', 'sdelt', 'rdelt', 'triceps', 'biceps', 'calves', 'abs'], ex: ['squat', 'bench', 'pulldown', 'rdl', 'incdb', 'cablewrow', 'legext', 'llcurl', 'dblateral', 'bbcurl', 'pushdown', 'scalf', 'crunch'] },
+  upper:  { short: 'Upper', plan: ['chest', 'uchest', 'lats', 'uback', 'sdelt', 'rdelt', 'triceps', 'biceps'], ex: ['bench', 'incdb', 'pulldown', 'cablewrow', 'dblateral', 'bbcurl', 'pushdown'] },
   lower:  { short: 'Lower', plan: LEGS_MUS, ex: LEGS_EX },
   push:   { short: 'Push', plan: ['chest', 'uchest', 'sdelt', 'triceps'], ex: ['bench', 'incdb', 'dblateral', 'pushdown'] },
-  pull:   { short: 'Pull', plan: ['lats', 'uback', 'rdelt', 'biceps'], ex: ['pulldown', 'cablerow', 'bbcurl'] },
+  pull:   { short: 'Pull', plan: ['lats', 'uback', 'rdelt', 'biceps'], ex: ['pulldown', 'cablewrow', 'bbcurl'] },
   legs:   { short: 'Legs', plan: LEGS_MUS, ex: LEGS_EX },
-  torso:  { short: 'Torso', plan: ['chest', 'uchest', 'lats', 'uback', 'sdelt', 'rdelt'], ex: ['bench', 'incdb', 'pulldown', 'cablerow', 'dblateral'] },
+  torso:  { short: 'Torso', plan: ['chest', 'uchest', 'lats', 'uback', 'sdelt', 'rdelt'], ex: ['bench', 'incdb', 'pulldown', 'cablewrow', 'dblateral'] },
   limbs:  { short: 'Limbs', plan: ['quads', 'hams', 'glutes', 'adds', 'triceps', 'biceps', 'calves', 'abs'], ex: ['squat', 'legext', 'rdl', 'llcurl', 'bbcurl', 'pushdown', 'scalf', 'crunch'] },
   front:  { short: 'Ön', plan: ['chest', 'uchest', 'quads', 'adds', 'sdelt', 'triceps', 'abs'], ex: ['bench', 'incdb', 'squat', 'legext', 'dblateral', 'pushdown', 'crunch'] },
-  rear:   { short: 'Arka', plan: ['lats', 'uback', 'hams', 'glutes', 'rdelt', 'biceps', 'calves'], ex: ['pulldown', 'cablerow', 'rdl', 'llcurl', 'bbcurl', 'scalf'] },
-  chestback: { short: 'Göğüs sırt', plan: ['chest', 'uchest', 'lats', 'uback'], ex: ['bench', 'incdb', 'pulldown', 'cablerow'] },
+  rear:   { short: 'Arka', plan: ['lats', 'uback', 'hams', 'glutes', 'rdelt', 'biceps', 'calves'], ex: ['pulldown', 'cablewrow', 'rdl', 'llcurl', 'bbcurl', 'scalf'] },
+  chestback: { short: 'Göğüs sırt', plan: ['chest', 'uchest', 'lats', 'uback'], ex: ['bench', 'incdb', 'pulldown', 'cablewrow'] },
   deltarm:   { short: 'Omuz kol', plan: ['sdelt', 'rdelt', 'triceps', 'biceps'], ex: ['dblateral', 'bbcurl', 'pushdown'] },
   chesttri:  { short: 'Göğüs triceps', plan: ['chest', 'uchest', 'triceps'], ex: ['bench', 'incdb', 'pushdown'] },
-  backbi:    { short: 'Sırt biceps', plan: ['lats', 'uback', 'biceps'], ex: ['pulldown', 'cablerow', 'bbcurl'] },
+  backbi:    { short: 'Sırt biceps', plan: ['lats', 'uback', 'biceps'], ex: ['pulldown', 'cablewrow', 'bbcurl'] },
   legdelt:   { short: 'Bacak omuz', plan: ['quads', 'hams', 'glutes', 'adds', 'sdelt', 'rdelt', 'calves', 'abs'], ex: ['squat', 'legext', 'rdl', 'llcurl', 'dblateral', 'scalf', 'crunch'] },
   chest:  { short: 'Göğüs', plan: ['chest', 'uchest'], ex: ['bench', 'incdb'] },
-  back:   { short: 'Sırt', plan: ['lats', 'uback'], ex: ['pulldown', 'cablerow'] },
+  back:   { short: 'Sırt', plan: ['lats', 'uback'], ex: ['pulldown', 'cablewrow'] },
   delts:  { short: 'Omuz', plan: ['sdelt', 'rdelt', 'abs'], ex: ['dblateral', 'crunch'] },
   arms:   { short: 'Kol', plan: ['triceps', 'biceps'], ex: ['bbcurl', 'pushdown'] },
   legday: { short: 'Bacak', plan: ['quads', 'hams', 'glutes', 'adds', 'calves'], ex: ['squat', 'legext', 'rdl', 'llcurl', 'scalf'] },
@@ -403,7 +404,7 @@ const systemSessions = sys => [...new Set(sys.plan.map(p => p[1]))].map(k => ({ 
 
 /* Kıyas örneği: her sistem aynı hareketler ve aynı haftalık setle yazılır, aradaki fark yalnızca günlere dağılımdır.
    Kayan döngülerde set döngü uzunluğuna göre en yakın tam sayıya yuvarlanır. */
-const WEEKLY = { bench: [6, '6-10'], incdb: [4, '8-12'], pulldown: [6, '8-12'], cablerow: [4, '8-12'], dblateral: [6, '10-15'], bbcurl: [6, '8-12'], pushdown: [6, '8-12'],
+const WEEKLY = { bench: [6, '6-10'], incdb: [4, '8-12'], pulldown: [6, '8-12'], cablewrow: [4, '8-12'], dblateral: [6, '10-15'], bbcurl: [6, '8-12'], pushdown: [6, '8-12'],
   squat: [6, '5-8'], legext: [4, '10-15'], rdl: [6, '6-10'], llcurl: [4, '8-12'], scalf: [6, '8-12'], crunch: [4, '10-15'] };
 const WEEK_DAYS = [$t`Pazartesi`, $t`Salı`, $t`Çarşamba`, $t`Perşembe`, $t`Cuma`, $t`Cumartesi`, $t`Pazar`];
 function systemText(sys) {

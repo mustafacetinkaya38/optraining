@@ -876,11 +876,7 @@ const EN = {
   "hafif başla. Hedef tekrarı rahat geçersen o seti ısınma say, kiloyu artırıp yeniden dene.": "Start light. If you pass the target reps easily, count that set as a warm-up, add weight and try again.",
   "Belirli bir sistem istiyor musun?": "Do you want a specific split?",
   "Dirseklerini yana aç, kürek kemiklerini birbirine yaklaştır": "Flare your elbows out and squeeze your shoulder blades together",
-  "Dirseklerini gövdene yakın tut, beline doğru çek": "Keep your elbows close to your body and pull toward your waist",
-  "Göğsünü sehpadan kaldırma, dirseklerini beline doğru çek": "Keep your chest on the bench and pull your elbows toward your waist",
-  "Dirseğini kalçana doğru çek, kürek kemiklerini sıkma": "Pull your elbow toward your hip without squeezing your shoulder blades",
   "Kollarını bükme, yalnızca kürek kemiklerini birbirine yaklaştır": "Keep your arms straight and only squeeze your shoulder blades together",
-  "Dirseklerini yanlardan aşağı indir, geriye yaslanma": "Drive your elbows down at your sides and don't lean back",
   "Dirsek açını değiştirme, kollarını kalçana doğru indir": "Keep the same elbow bend and bring your arms down toward your hips",
   "Üst kolunu destekten kaldırma, aşağıda kolunu tam aç": "Keep your upper arm on the pad and straighten your arm at the bottom",
   "Kollarını yana doğru aç, kürek kemiklerini sıkma": "Sweep your arms out to the sides without squeezing your shoulder blades",
@@ -896,5 +892,10 @@ const EN = {
   "Dizlerini düz tut, aşağıda topuklarını iyice indir": "Keep your knees straight and let your heels drop low",
   "Kalçanı sabit tut, kaburgalarını leğen kemiğine doğru kıvır": "Keep your hips still and curl your ribs toward your pelvis",
   "Bacağını kaldırmakla kalma, leğen kemiğini göğsüne doğru kıvır": "Don't just lift your legs, curl your pelvis toward your chest",
+  "Dirseklerini beline doğru çek, kürek kemiklerini sıkma, kanatlarına odaklan": "Pull your elbows toward your waist, don't squeeze your shoulder blades, focus on your lats",
+  "Dirseğini kalçana doğru çek, kürek kemiklerini sıkma, kanatlarına odaklan": "Pull your elbow toward your hip, don't squeeze your shoulder blades, focus on your lats",
+  "Dirseklerini yanlardan indir, kürek kemiklerini sıkma, kanatlarına odaklan": "Drive your elbows down at your sides, don't squeeze your shoulder blades, focus on your lats",
+  "Dirseklerini kalçana doğru indir, kürek kemiklerini sıkma, kanatlarına odaklan": "Drive your elbows down toward your hips, don't squeeze your shoulder blades, focus on your lats",
+  "Dirseğini kalçana doğru indir, kürek kemiğini sıkma, kanadına odaklan": "Drive your elbow down toward your hip, don't squeeze your shoulder blade, focus on your lat",
 };
 if (typeof module !== 'undefined') module.exports = { EN };

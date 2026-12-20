@@ -1,11 +1,11 @@
 # Optraining: modelin notları ve kaynakları
 
-## Güncel model (v5.20)
+## Güncel model (v5.21)
 Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu özet geçerli.
 - **Puan (100):** toparlanabilir hacim 28, frekans 20, haftalık net uyarı 12, tükenişe yakınlık 15, kas kapsamı 10, hareket seçimi 8, tekrar ve dinlenme 7. Puan büyüme tahmini değil, programın bu yaklaşıma uygunluğudur.
 - **Ana ilke:** toparlanma sınırına yaklaş, aşma. Gün aşırı çalışmada sınırlar: göğüs, biceps, triceps 2, kanat 3, ön bacak 3,5 set. Büyük kasta sınırın en az üçte ikisi, küçükte yarısı hedeflenir.
 - **Frekans:** haftada 1 = 0,25, 2 = 0,80, 3 = 0,96, gün aşırı = 1. Daha sık çalışmak puanı düşürür. Ertesi gün çalışan kasın uyarısının %28'i sayılmaz. Tek tam set hiçbir kasta 1,1 günden önce toparlanmış sayılmaz.
-- **Set sayımı:** ana hedefe 1, yardımcı kasa 0,5. Row'lar arka omza 1 yazar ama arka omuz hareketi sayılmaz. Üst sırta geniş tutuş row ve kelso shrug 1, dar tutuş row 0,5 yazar; pulldown, barfiks, lat focused row ve tek kol machine row yazmaz. Doğrudan hareketi olmayan kas %70 sayılır (ön omuz hariç).
+- **Set sayımı:** ana hedefe 1, yardımcı kasa 0,5. Row'lar arka omza 1 yazar ama arka omuz hareketi sayılmaz. Üst sırta geniş tutuş row ve kelso shrug 1 yazar; pulldown, barfiks ve dar tutuş row'lar yazmaz. Doğrudan hareketi olmayan kas %70 sayılır (ön omuz hariç).
 - **Kaslar:** göğüs iki ayrı kas (orta-alt 0,8, üst 0,6). Kanat tek kas, frontal ve sagittal düzlemin ikisi de çalışmalı. Oblikler, rotator cuff, boyun, bilek ve kalça bükücü gösterilir, puana katılmaz.
 - **Set kalitesi:** 1-2 tekrar kala bitirmek, 4-8 tekrar ve 3 dakika dinlenme tam puan. İzole harekette 2,5 dakika yeter. Kısa dinlenme, kasın o günkü ilk tam setinden sonraki bütün setlerini düşürür. Hareketlerin sırası puanı değiştirmez.
 - **Seans:** 15 setten sonra etki yavaşça azalır. 45 / 60 / 75 / 90 dakikaya en çok 10 / 13 / 17 / 20 set yazılır. Aynı güne iki antrenman yazılmışsa bu sınırı paylaşırlar.
@@ -14,13 +14,39 @@ Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu öz
 - **Standart form:** puan ve kas payı, hareketin amaçlanan doğru yapılışına göredir. Kişinin hareketi nasıl yaptığı ölçülmez. Yapılışı puanı en çok etkileyen hareketlerde tek cümlelik ipucu görünür (`CUE`).
 - **Dayanak:** yönler araştırmadan, sayıların çoğu tercih ya da tahmin. Hangisinin ne olduğu aşağıdaki bölümlerde yazıyor.
 
+## v5.21: Dar tutuş row üst sırta yazmıyor, kol payları incelendi (20.12.2026)
+- **Kural (uygulama sahibi):** kürek kemiklerini birleştirmeden yapılan çekiş üst sırta 0 yazar. Bütün dar tutuş row'lar (chest supported, seated cable, T-bar, barbell, sehpa destekli dumbbell, machine high row), dumbbell row, Meadows row ve Kroc row 0,5'ten 0'a indi. Üst sırtı geniş tutuş row ve kelso shrug çalıştırır. Tercih, ölçüm değil: v5.17'deki EMG çalışmalarında dar tutuş üst sırtı da çalıştırıyor.
+- **Kural yalnızca çekişler için:** shrug, Y raise, face pull, upright row ve deadlift trapezi başka yoldan yükler, 0,5 kaldı.
+- **İpuçları:** bu çekişlerin, pulldown'ların ve barfikslerin hepsinde "kürek kemiklerini sıkma, kanatlarına odaklan" yazar.
+- **Sistemler listesi:** kıyas metinlerindeki tek row dar tutuştu, üst sırt bütün sistemlerde sıfıra iniyordu. Örnek artık geniş tutuş seated cable row. PPL ×2 varsayılan ayarlarda ve her toparlanma hızında 4,5 yıldız (önce bazı ayarlarda 5). Yıldız elle sabitlenmedi, yeni paylardan çıkıyor.
+- **Evde** üst sırtın ikinci tercihi geniş tutuş chest supported row oldu. Bu olmadan 3 gün 60 dakika 84,9'a düşüyordu, 88,4 oldu.
+- **Ölçüm (96 kurulum × 2 hız, v5.20'ye göre):** normal hızda salon -0,27 (en kötüsü -1,5), temel ekipman -0,30 (en kötüsü -1,1), ev -0,52 (en kötüsü -2,1). Yavaşta salon -0,01, temel -0,30 (en kötüsü -3,3), ev -0,78 (en kötüsü -3,0). Toparlanamayan kas artmadı. Düşüşün nedeni, üst sırtın artık row'dan bedava pay almaması. Üç test eşiği yeni puanlara göre 0,1-0,5 indi.
+- **Yan etki:** üst sırt hareketi olmayan, yalnızca dar tutuş row yapan programda üst sırt artık "hiç çalışmıyor" görünür.
+
+### İtişte triceps, çekişte biceps gerçekten yarım set mi?
+**Karar: 0,5 kaldı, set sayıları değişmedi.**
+- **En güçlü kanıt:** 67 çalışmalık meta-regresyonda yardımcı sete 0, 0,5 ve 1 verilip karşılaştırıldı, verilere en iyi uyan 0,5 çıktı (Pelland 2026).
+- **Biceps:** dumbbell row dirsek bükücülerini %5,2, curl %11,1 büyüttü, yani yaklaşık yarısı (Mannarino 2021, 10 kişi). Pulldown ise curl kadar büyüttü, %6,1 ve %5,8 (Gentil 2015, 29 kişi). İkisi de antrenmansız kişilerde. Pulldown'ın payı 0,5'ten yüksek olabilir, tek çalışmayla değiştirilmedi.
+- **Triceps:** yalnızca bench yapanlarda triceps'in toplam büyümesi anlamlı değildi. Dış baş extension'dan çok, uzun baş az büyüdü (Brandão 2020, 43 kişi). Kasın bir bölümü tam, bir bölümü az çalışıyor, ortalaması yarıma yakın.
+- **Beardsley:** yazılarında bench'in dış başı geliştirdiğini, uzun başı anlamlı büyütmediğini, uzun başın kollar yandayken (pushdown) çalıştığını söylüyor. Çekişlerde bisepsin omuzda ters yöne çalışabileceğini yazıyor. Eski bir yazısında ise 5 set bench ile 5 set omuz presini triceps için 10 set sayıyor. "Yardımcı kas şu kadar sayılır" diyen bir sayısı bulunamadı. Siteleri otomatik okumayı engellediği için yazıların tamamı değil, aramada çıkan bölümleri okundu.
+- **Model zaten gözetiyor:** doğrudan hareketi olmayan kol %70 sayılır, kurulan programlarda kollar kendi hareketini alır.
+
+- [Pelland ve ark. 2026, set sayımı](https://pubmed.ncbi.nlm.nih.gov/41343037/)
+- [Mannarino ve ark. 2021, row ve curl](https://pubmed.ncbi.nlm.nih.gov/31268995/)
+- [Gentil ve ark. 2015, pulldown ve curl](https://pmc.ncbi.nlm.nih.gov/articles/PMC4592763/)
+- [Brandão ve ark. 2020, bench ve triceps extension](https://pubmed.ncbi.nlm.nih.gov/32149887/)
+- [Beardsley, triceps](https://sandcresearch.medium.com/how-should-we-train-the-triceps-c45f78a5e90)
+- [Beardsley, triceps brachii](https://www.patreon.com/SandCResearch/posts/triceps-brachii-61681699)
+- [Beardsley, biceps](https://sandcresearch.medium.com/how-should-we-train-the-biceps-e0b3d7dc3816)
+- [Beardsley, bir antrenmanda en çok kaç set](https://sandcresearch.medium.com/what-is-the-maximum-number-of-stimulating-reps-that-we-can-do-in-a-workout-for-a-muscle-group-9379d91bf2c)
+
 ## v5.20: Tek kol row üst sırta yazmıyor (20.12.2026)
 - **Karar (uygulama sahibi):** tek kol machine row (`sarow`) üst sırta 0,5 yerine 0 yazar. Doğru yapılışı dirseği kalçaya çekmek, kürek kemiklerini sıkmamak. Lat focused row ile aynı pay ve aynı ipucu. Tercih, ölçüm değil.
 - **Değişmeyenler:** tek kolla yapılan dumbbell row, Meadows row ve Kroc row 0,5 yazmaya devam eder.
 - **Ölçüm (96 kurulum × 2 hız, v5.19'a göre):** 192 programın 7'si değişti, hepsi salonda. Puan farkı -0,1 ile +0,2 arası. Sınırını aşan ya da üst sırtı az kalan kurulum sayısı aynı. Örnekler ve sistemler birebir aynı.
 
 ## v5.19: Yapılış ipuçları ve sumo deadlift (20.12.2026)
-- **Standart form ilkesi:** uygunluk ve kas payı, hareketin doğru yapıldığı varsayılarak verilir. Aynı alette başka yapılış başka hareket sayılır: geniş tutuş row üst sırta 1, dar tutuş 0,5, lat focused row 0 yazar.
+- **Standart form ilkesi:** uygunluk ve kas payı, hareketin doğru yapıldığı varsayılarak verilir. Aynı alette başka yapılış başka hareket sayılır: geniş tutuş row üst sırta 1, dar tutuş row 0 yazar (v5.21'den beri).
 - **İpuçları (`CUE`, `data.js`):** 27 hareket için 5-10 kelimelik 22 cümle. Hareket değiştirme penceresinde "nasıl yapılır?" bağlantısının üstünde, canlı antrenmanda hedef tekrarın altında tek satır çıkar. İpucu `note` alanına yazılmaz, çünkü not hareketin kusurudur ve `focusCheck` onu gerekçe olarak gösterir. Cümleler yaygın teknik tarifidir, çalışmaya dayanmıyor.
 - **Sumo deadlift ayrı hareket:** kalça 1, ön bacak, arka bacak, iç bacak ve bel 0,5. Uygunluk 5, yorgunluk 1,7. Geniş havuzda, evde önerilmez. Önce "sumo deadlift" yazan konvansiyonel deadlift'in payını alıyordu: arka bacak ve bel 1, üst sırt 0,5. Eskiden Deadlift olarak kaydedilmiş program ve antrenmanlar öyle kalır.
 - **Decline press ve machine decline press ön omza 0,5 yazar,** dips ile aynı. Tutarlılık için, çalışma bulunamadı.

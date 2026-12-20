@@ -613,7 +613,7 @@ test('dengeli değiştirme ana kası ve kanadın düzlemini kaybettirmez', () =>
   const iso = (ex, gear) => E.isoParts({ items: [{ ex, sets: 2 }] }, ex, gear);
   for (const [ex, gear] of [['dbrow', 'home'], ['csrown', 'home'], ['rdl', 'home'], ['pulldown', 'basic'], ['flaps', 'gym'], ['spullover', 'gym']]) assert.equal(iso(ex, gear), null, gear + ' ' + ex);
   for (const sets of [1, 2, 3]) for (const more of [[], [{ ex: 'flapf', sets: 1 }], [{ ex: 'revpec', sets: 2 }], [{ ex: 'cablerow', sets: 2 }]]) assert.equal(E.isoParts({ items: [{ ex: 'flaps', sets }, ...more] }, 'flaps', 'gym'), null, 'sagittal flap bölünmez');
-  assert.deepEqual(iso('highrow', 'gym').parts.map(x => [x.ex, x.sets]), [['spullover', 2], ['revpec', 1], ['kelso', 1], ['escurl', 1]]); assert.equal(iso('pulldown', 'gym'), null, 'önerilecek frontal izole yok');
+  assert.deepEqual(iso('highrow', 'gym').parts.map(x => [x.ex, x.sets]), [['spullover', 2], ['revpec', 1], ['escurl', 1]]); assert.equal(iso('pulldown', 'gym'), null, 'önerilecek frontal izole yok');
   assert.equal(E.isoParts({ items: [{ ex: 'mpulldown', sets: 2 }, { ex: 'flapf', sets: 1 }] }, 'mpulldown', 'gym').parts[0].ex, 'flapf', 'kişi zaten yapıyorsa set ona eklenir');
   for (const ex of ['cablerow', 'chinup']) assert.equal(iso(ex, 'basic').parts[0].ex, 'spullover', 'kabloda oturarak pullover yapılabilir');
 });
@@ -747,7 +747,7 @@ test('az bulunan hareketler kendiliğinden önerilmiyor, aranınca bulunuyor', (
 });
 
 test('ince ayardan önce başa baş kalan dağıtım da deneniyor: 2 gün 60 dakikada tüm vücut kazanıyor', () => {
-  const p = E.buildPlan({ days: [0, 3], time: 60, gear: 'gym' }); assert.ok(E.analyze(p, {}).raw > 72, String(E.analyze(p, {}).raw)); assert.deepEqual(p.sessions.map(s => s.days.length), [2]);
+  const p = E.buildPlan({ days: [0, 3], time: 60, gear: 'gym' }); assert.ok(E.analyze(p, {}).raw > 71.5, String(E.analyze(p, {}).raw)); assert.deepEqual(p.sessions.map(s => s.days.length), [2]);
 });
 
 test('yedek hatırlatması: 8 kayıttan önce susar, yedekten sonra 30 gün ya da 10 kayıt, ertelemede 14 gün ya da 8 kayıt bekler', () => {
@@ -763,7 +763,7 @@ test('düşük hacimli örnekler toparlanabiliyor ve kanadı iki düzlemde çal�
 });
 
 test('arama: haftada 1 çalışıp geride kalan kas da ceza alıyor, yavaş toparlanan evde kas dışarıda kalmıyor', () => {
-  const p = E.buildPlan({ days: [0, 2, 4], time: 45, gear: 'gym' }); assert.ok(E.analyze(p, {}).raw > 84, String(E.analyze(p, {}).raw));
+  const p = E.buildPlan({ days: [0, 2, 4], time: 45, gear: 'gym' }); assert.ok(E.analyze(p, {}).raw > 83.9, String(E.analyze(p, {}).raw));
   const fb = { recovery: 1.5, focus: [], keep: [] }, r = E.analyze(E.buildPlan({ days: [0], cycle: 2, time: 60, gear: 'home', ...fb }), fb); assert.deepEqual(r.keys.filter(k => !r.mus[k].freq), []);
   assert.ok(E.canDo('spullover', 'basic') && !E.canDo('spullover', 'home'));
 });
@@ -842,7 +842,7 @@ test('evde iki dambıllı destekli row aynı puanı alır, salonda makine row 9,
 });
 
 test('program arama: her gün tüm vücut kaba puanda geride kalsa da deneniyor', () => {
-  for (const [gear, time, least] of [['basic', 75, 93.5], ['basic', 60, 90], ['home', 75, 92]]) { const r = E.analyze(E.buildPlan({ gear, time, days: [0, 2, 4] }), { gear }); assert.ok(r.raw >= least, `${gear} ${time} ${r.raw}`); }
+  for (const [gear, time, least] of [['basic', 75, 93.5], ['basic', 60, 89.5], ['home', 75, 92], ['home', 60, 88]]) { const r = E.analyze(E.buildPlan({ gear, time, days: [0, 2, 4] }), { gear }); assert.ok(r.raw >= least, `${gear} ${time} ${r.raw}`); }
 });
 
 test('cevaplardan kurulan program: programı olan kişide "Kullan" beklenir, vazgeçince cevaplar da geri alınır', () => {
@@ -982,6 +982,14 @@ test('v5.16 program kurarken yalnızca seçilen gün sayısına uyan sistemler l
   assert.deepEqual(ids({ days: [0], eod: true }), ['fbeod']); assert.deepEqual([ids({ days: [0] }), ids({ days: [0, 1, 2, 3, 4, 5, 6] })], [[], []]);
 });
 
+test('v5.21 sistemlerde üst sırt çalışır, PPL ×2 her toparlanma hızında 4,5 yıldız', () => {
+  for (const s of D.SYSTEMS) { const m = E.analyze(E.parse(D.systemText(s))).mus; assert.ok(m.uback.freq > 0 && m.lats.freq > 0, s.id); }
+  const src = require('fs').readFileSync(`${__dirname}/app.js`, 'utf8').match(/function stars\(s\) \{\s*(const all[^\n]*)/)[1];
+  for (const [reps, rest] of [[[8, 12], 120], [[5, 8], 180]]) for (const recovery of [.8, 1, 1.5]) {
+    const score = s => E.analyze(E.parse(D.systemText(s)), { reps, rir: 1, rest, recovery }).total, star = new Function('SYSTEMS', 'sysScore', 's', `${src} return n;`);
+    assert.equal(star(D.SYSTEMS, score, D.SYSTEMS.find(s => s.id === 'ppl')), 4.5, `${rest} ${recovery}`); }
+});
+
 test('v5.19 sumo deadlift ayrı hareket, kendiliğinden önerilmez', () => {
   const e = D.EX.sumo; assert.deepEqual(e.mus, { glutes: 1, quads: .5, hams: .5, adds: .5, erector: .5 }); assert.ok(e.big && e.wide && !D.POOL.includes(e)); assert.deepEqual([e.fit, e.fat], [5, 1.7]);
   for (const [t, id] of [['Sumo deadlift', 'sumo'], ['Sumo', 'sumo'], ['Sumo squat', 'sumosq'], ['Deadlift', 'deadlift'], ['Conventional deadlift', 'deadlift']]) assert.equal(E.matchExercise(t), id, t);
@@ -996,12 +1004,11 @@ test('v5.19 yapılış ipuçları: gerçek harekete bağlı, 5-10 kelime, çevri
   assert.ok(ids.length >= 20 && ids.length === src.flatMap(l => l.split('|')[0].split(' ')).length, 'aynı hareket iki kez yazılmaz');
   for (const id of ids) { const n = D.CUE[id].split(' ').length; assert.ok(D.EX[id], id); assert.ok(n >= 5 && n <= 10, `${id}: ${n} kelime`); assert.ok(EN[D.CUE[id]], id); assert.notEqual(D.EX[id].note, D.CUE[id], id); }
   for (const f of ['app.js', 'kayit.js']) assert.match(fs.readFileSync(`${__dirname}/${f}`, 'utf8'), /CUE\[/, f);
-  assert.equal(D.CUE.sarow, D.CUE.larow); for (const id of ['csrow', 'larow']) assert.match(D.CUE[id], /kürek kemiklerini/, id); // üst sırt payı 1 olan sıkar, 0 olan sıkmaz
+  for (const e of D.EXERCISES) if (e.mus.lats === 1 && !e.mus.uback && !/flap|pullover/.test(e.id) && e.mus.biceps) assert.match(D.CUE[e.id] || '', /kürek kemi(klerini|ğini) sıkma/, e.id); for (const id of ['csrow', 'larow']) assert.match(D.CUE[id], /kürek kemiklerini/, id); // üst sırt payı 1 olan sıkar, 0 olan sıkmaz
 });
 
-test('v5.18 dikey çekişler ve lat focused row üst sırta yazmaz, dar tutuş row yarım, geniş tutuş row ve kelso tam yazar', () => {
-  for (const id of ['pulldown', 'mpulldown', 'cgpulldown', 'sapulldown', 'oarmkneel', 'ugpulldown', 'pullup', 'apullup', 'chinup', 'npullup', 'larow', 'sarow']) { assert.ok(!D.EX[id].mus.uback, id); assert.equal(D.EX[id].mus.lats, 1, id); }
-  for (const id of ['highrow', 'csrown', 'cablerow', 'tbarn', 'meadows', 'bbrown', 'incdbrow', 'dbrow']) assert.equal(D.EX[id].mus.uback, .5, id);
+test('v5.21 dikey çekişler ve dar tutuş row üst sırta yazmaz, geniş tutuş row ve kelso tam yazar', () => {
+  for (const id of ['pulldown', 'mpulldown', 'cgpulldown', 'sapulldown', 'oarmkneel', 'ugpulldown', 'pullup', 'apullup', 'chinup', 'npullup', 'larow', 'sarow', 'dbrow', 'highrow', 'csrown', 'cablerow', 'tbarn', 'meadows', 'bbrown', 'incdbrow', 'kroc']) { assert.ok(!D.EX[id].mus.uback, id); assert.equal(D.EX[id].mus.lats, 1, id); }
   for (const id of ['csrow', 'cablewrow', 'tbar', 'bbrow', 'invrow', 'smithrow', 'kelso']) assert.equal(D.EX[id].mus.uback, 1, id);
   assert.equal(E.analyze(E.parse('Pazartesi, Perşembe: Pull\nLat pulldown 3x8\nPull up 3x8\nLat focused row 3x8')).mus.uback.weekly, 0);
 });
