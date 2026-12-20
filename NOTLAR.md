@@ -1,6 +1,6 @@
 # Optraining: modelin notları ve kaynakları
 
-## Güncel model (v5.24)
+## Güncel model (v5.25)
 Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu özet geçerli.
 - **Puan (100):** toparlanabilir hacim 28, frekans 20, haftalık net uyarı 12, tükenişe yakınlık 15, kas kapsamı 10, hareket seçimi 8, tekrar ve dinlenme 7. Puan büyüme tahmini değil, programın bu yaklaşıma uygunluğudur.
 - **Ana ilke:** toparlanma sınırına yaklaş, aşma. Gün aşırı çalışmada sınırlar: göğüs, biceps, triceps 2, kanat 3, ön bacak 3,5 set. Büyük kasta sınırın en az üçte ikisi, küçükte yarısı hedeflenir.
@@ -13,6 +13,13 @@ Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu öz
 - **Hareketler:** yalnızca bilinen ve çoğu salonda bulunan hareketler kendiliğinden önerilir. Geniş havuzdakiler aranınca çıkar. Evde geniş tutuş chest supported row 9,5 yerine 8 puan alır, çünkü makineyle değil dambılla yapılır.
 - **Standart form:** puan ve kas payı, hareketin amaçlanan doğru yapılışına göredir. Kişinin hareketi nasıl yaptığı ölçülmez. Yapılışı puanı en çok etkileyen hareketlerde tek cümlelik ipucu görünür (`CUE`).
 - **Dayanak:** yönler araştırmadan, sayıların çoğu tercih ya da tahmin. Hangisinin ne olduğu aşağıdaki bölümlerde yazıyor.
+
+## v5.25: Tasarım yenilemesi (20.12.2026)
+- **Alt çubuk** telefonda iki temada da tam siyah (uygulama sahibinin kararı). Seçili sekmeyi beyaz yazı ve üstteki kısa çizgi gösterir. Koyu temada zemin bu yüzden #000 değil #0b0c0e.
+- **Yüzeyler:** kartlarda koyu çerçeve yerine beyaz yüzey, çok ince kenar ve hafif gölge var (`--rim`, `--lift`). Köşeler: kart 16, düğme 10, geniş ana düğme 12, pencere 20.
+- **Dinlenme sayacı** siyah çubuğun üstünde ayrı tonda, üst köşeleri yuvarlak. Süre bitince arka plan daha koyu yeşil, yazı rahat okunuyor.
+- **Düzelen kusurlar:** koyu temada sayacın ses simgesi siyahtı. 320 pikselde plaka sayıları, 375 pikselde Türkçe plaka adları birbirine değiyordu. Set altındaki bağlantılar iki satıra kırılıyordu. Hareket değiştirme simgesi çok soluktu.
+- **Değişmeyen:** renk yalnızca bilgi taşır, düzen, metinler, yazı tipleri ve puanlama aynı.
 
 ## v5.24: Kas haritasında boyama düzeltmeleri (20.12.2026)
 - **Taşan renkler:** iki arka çizimde iç bacak artık bacakların arasındaki boşluğu, erkek önde ön bacak parmakları boyamıyor. Bel, kalçanın üstüne değil çizimdeki leğen kemiği çizgisine kadar iniyor.
