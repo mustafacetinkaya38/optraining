@@ -45,8 +45,8 @@ bench|Barbell bench press|chest:1,uchest:.5,triceps:.5,fdelt:.5|7.5|1.1|barbell 
 incbench|Incline barbell press|uchest:1,chest:.5,fdelt:.5,triceps:.5|7.5|1.1|incline barbell press,incline bench press,incline bench,egimli bench,incline barbell bench press,incline barbell bench|
 dbbench|Dumbbell bench press|chest:1,uchest:.5,triceps:.5,fdelt:.5|7|1.1|dumbbell bench press,dumbbell press,flat dumbbell press,dumbbell bench,dumbbell chest press,floor press,dumbbell floor press|
 incdb|Incline dumbbell press|uchest:1,chest:.5,fdelt:.5,triceps:.5|7|1.1|incline dumbbell press,ust gogus dumbbell press,ust gogus dumbbell,incline dumbbell bench press,egimli dumbbell press,incline dumbbell bench|
-decbench|Decline press|chest:1,triceps:.5|7|1.1|decline press,decline bench press,decline bench|
-mdecpress|Machine decline press|chest:1,triceps:.5|9|1|machine decline press,decline machine press,decline chest press machine,makine decline press|
+decbench|Decline press|chest:1,triceps:.5,fdelt:.5|7|1.1|decline press,decline bench press,decline bench|
+mdecpress|Machine decline press|chest:1,triceps:.5,fdelt:.5|9|1|machine decline press,decline machine press,decline chest press machine,makine decline press|
 dips|Dips|chest:1,triceps:1,fdelt:.5|7|1.2|dips,dip,triceps dips,tricep dips,paralel,weighted dips,paralel bar|
 pushup|Push up|chest:1,uchest:.5,triceps:.5,fdelt:.5|5|1|push up,push ups,sinav,snav|Yük artırmak zor, tükeniş yüksek tekrara kayar|mpress
 
@@ -144,7 +144,7 @@ llcurl|Lying leg curl|hams:1|9|1|lying leg curl,lying hamstring curl,prone leg c
 rdl|Romanian deadlift|hams:1,glutes:1,erector:.5,adds:.5|7.5|1.4|romanian deadlift,rdl,stiff deadlift,deadlift romanya,romanya deadlift,stiff leg deadlift,sldl,romen deadlift,dumbbell rdl,smith rdl,stiff leg,dumbbell romanian deadlift,barbell rdl|
 hipext|45° hip extension|hams:1,glutes:1,erector:.5,adds:.5|9.5|1.05|45 hip extension,45 hyper,45 degree hyper,ghd,ghd raise,cable pull through,pull through,single leg back extension,single leg 45 back extension,hip extension,glute ham,hip extension hamstring|
 backext|Back extension|erector:1,glutes:.5,hams:.5|8.5|1.1|back extension,jefferson curl,hyperextension,hiperekstansiyon,bel ekstansiyon,hyper,ters hiper,reverse hyper,sirt extension,superman|
-deadlift|Deadlift|hams:1,glutes:1,erector:1,uback:.5,adds:.5,quads:.5|4.5|1.8|deadlift,sumo deadlift,sumo,conventional deadlift,yerden kaldiris,olu kaldiris|Uyarısına göre yorgunluğu çok yüksek|rdl
+deadlift|Deadlift|hams:1,glutes:1,erector:1,uback:.5,adds:.5,quads:.5|4.5|1.8|deadlift,conventional deadlift,yerden kaldiris,olu kaldiris|Uyarısına göre yorgunluğu çok yüksek|rdl
 rackpull|Rack pull|uback:1,erector:1,glutes:.5,hams:.5|5.5|1.6|rack pull,rack pulls,block pull|Yorgunluğu çok yüksek, sırt için destekli row daha verimli|csrow
 trapdl|Trap bar deadlift|quads:1,glutes:1,hams:.5,adds:.5,erector:.5|5|1.7|trap bar deadlift,hex bar deadlift,trap bar|Uyarısına göre yorgunluğu yüksek|legpress
 gm|Good morning|hams:1,glutes:.5,erector:1,adds:.5|5|1.5|good morning,good mornings|Bel sınırlayıcı olur|rdl
@@ -285,6 +285,7 @@ pistol|Pistol squat|quads:1,glutes:.5,adds:.5|5|1.2|single leg squat,tek bacak s
 wallsit|Wall sit|quads:1|4|1|duvarda oturma,duvar squat|Eklem hareketi yok, yüklenmesi zor|legext
 
 sslcurl|Single leg curl|hams:1|9.5|1|tek bacak leg curl,single leg seated leg curl,single leg lying leg curl|
+sumo|Sumo deadlift|glutes:1,quads:.5,hams:.5,adds:.5,erector:.5|5|1.7|sumo deadlift,sumo|Uyarısına göre yorgunluğu yüksek|rdl
 slrdl|Single leg Romanian deadlift|hams:1,glutes:1,erector:.5,adds:.5|6|1.25|single leg rdl,single leg deadlift,tek bacak rdl,b stance rdl|Denge, hedef kasın aktivasyonunu sınırlar|rdl
 slidecurl|Sliding leg curl|hams:1|6|1.05|slider leg curl,swiss ball leg curl,stability ball leg curl,havluyla leg curl||slcurl
 slthrust|Single leg hip thrust|glutes:1|8|1.05|tek bacak hip thrust,single leg glute bridge,b stance hip thrust|
@@ -310,9 +311,35 @@ const fitOf = (e, gear) => gear === 'home' && e.homeFit || e.fit;
 /* Çok eklemli hareketler: daha çok kas ve nefes yükü, setler arası daha uzun dinlenme ister. Kalanlar izole sayılır */
 const BIG = new Set(('mpress incmpress smithinc smithbench bench incbench dbbench incdb decbench mdecpress dips pushup cablepress larsen sqpress wpushup dpushup pulldown cgpulldown sapulldown mpulldown highrow pullup apullup chinup csrow csrown sarow cablerow cablewrow tbar bbrow tbarn meadows bbrown dbrow invrow ' +
   'npullup ugpulldown incdbrow larow kroc smithrow oarmkneel upright mohp smithohp dbohp ohp landpress pike arnold seatedohp viking cableohp kbpress mdip jmpress cgbench benchdip smithcg hack pendulum beltsq legpress slegpress smithsq squat bwsquat fsquat goblet bss stepup lunge revhack vlegpress smithsplit rlunge cyclist ssb boxsq zercher sumosq spanish pistol ' +
-  'rdl hipext backext deadlift rackpull trapdl gm swing hipthrust gbridge slrdl slthrust curtsy thruster oly').split(' '));
+  'rdl hipext backext deadlift sumo rackpull trapdl gm swing hipthrust gbridge slrdl slthrust curtsy thruster oly').split(' '));
 EXERCISES.forEach(e => { e.big = BIG.has(e.id); });
 const POOL = EXERCISES.filter(e => !e.wide); // uygulamanın kendiliğinden önerebileceği hareketler
+/* Tek cümlelik yapılış ipucu. Puan, hareketin bu yapılışına göredir. Kusur ve uyarı buraya değil, not alanına yazılır: focusCheck onu gerekçe olarak gösterir.
+   id'ler | ipucu (5-10 kelime). Aynı yapılan hareketler aynı ipucunu paylaşır */
+const CUE = Object.fromEntries(`
+csrow cablewrow|Dirseklerini yana aç, kürek kemiklerini birbirine yaklaştır
+csrown cablerow|Dirseklerini gövdene yakın tut, beline doğru çek
+sarow|Dirseğini gövdene yakın tut, gövdeni döndürmeden beline doğru çek
+incdbrow|Göğsünü sehpadan kaldırma, dirseklerini beline doğru çek
+larow|Dirseğini kalçana doğru çek, kürek kemiklerini sıkma
+kelso|Kollarını bükme, yalnızca kürek kemiklerini birbirine yaklaştır
+pulldown mpulldown|Dirseklerini yanlardan aşağı indir, geriye yaslanma
+spullover|Dirsek açını değiştirme, kollarını kalçana doğru indir
+escurl|Üst kolunu destekten kaldırma, aşağıda kolunu tam aç
+revpec|Kollarını yana doğru aç, kürek kemiklerini sıkma
+mlateral dblateral|Kollarını yana kaldır, omuzlarını kulaklarına çekme
+pecdeck|Göğsünü dik, dirseklerini hafif bükülü tut
+legpress|Kalçanı sehpadan kaldırmadan inebildiğin kadar derine in
+squat hack|Topuklarını kaldırmadan inebildiğin kadar derine in
+legext|Kalçanı koltuktan kaldırma, yukarıda dizlerini tam aç
+slcurl|Kalçanı koltuktan kaldırma, dizlerini sonuna kadar bük
+rdl|Kalçanı geriye it, dizlerini az bük, sırtını düz tut
+hipext|Belinden değil kalçandan katlan, sırtını düz tut
+hipthrust|Yukarıda kalçanı tam aç, belini çukurlaştırma
+scalf|Dizlerini düz tut, aşağıda topuklarını iyice indir
+crunch|Kalçanı sabit tut, kaburgalarını leğen kemiğine doğru kıvır
+legraise|Bacağını kaldırmakla kalma, leğen kemiğini göğsüne doğru kıvır
+`.trim().split('\n').flatMap(l => { const [ids, text] = l.split('|'); return ids.split(' ').map(id => [id, $n(text)]); }));
 /* Gerçek bir kas hedefi olmayan kayıtlar (kardiyo, rotator cuff...) uygunluk puanına katılmaz */
 EXERCISES.forEach(e => { e.neutral = Object.values(e.mus).every(v => !v); });
 
@@ -544,4 +571,4 @@ const LAT_PLANE = Object.fromEntries([
 /* Hareketin ana hedefi. Row ve sagittal flap arka omza da 1 set yazar ama sırt hareketidir: arka omuz günü hareketi ya da arka omuz seçeneği sayılmaz */
 const aimsAt = (e, k) => e.mus[k] === 1 && !(k === 'rdelt' && Object.entries(e.mus).some(([m, c]) => m !== k && c === 1));
 for (const p of PRESETS) p.name = $n(p.name);
-if (typeof module !== 'undefined') module.exports = { fitOf, aimsAt, PART_TR, MUSCLES, EXERCISES, POOL, EX, LAT_PLANE, PRESETS, SYSTEMS, PARTS, PART_NAME, systemSessions, systemText };
+if (typeof module !== 'undefined') module.exports = { CUE, fitOf, aimsAt, PART_TR, MUSCLES, EXERCISES, POOL, EX, LAT_PLANE, PRESETS, SYSTEMS, PARTS, PART_NAME, systemSessions, systemText };

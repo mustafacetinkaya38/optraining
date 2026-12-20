@@ -12,7 +12,7 @@ const STATE = { over: $t`Sınırını aşan`, low: $t`Yetersiz`, none: $t`Hiç �
 const PLANE = { frontal: $t`Kanat (frontal)`, sagittal: $t`Kanat (sagittal)` }; // haritada iki düzlemi gösteren iki parça, listede ve puanda tek Kanat
 const PLANE_NOTE = $t`<p class="small">Kanat iki yönden çalışır. Frontal: kol yandan aşağı iner, geniş tutuş pulldown gibi. Sagittal: kol önden geriye çekilir, dar tutuş row gibi.</p>`;
 const KEY = 'optraining';
-const VERSION = '5.18'; // her yayında artır
+const VERSION = '5.19'; // her yayında artır
 
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -438,7 +438,7 @@ function swapView() {
   const part = (h, es) => es.length ? `<h3>${h}</h3>${es.map(line).join('')}` : '', yes = all.filter(can);
   const side = k === 'lats' && LAT_PLANE[w.ex], whole = (a, b) => !!lose(a).length - !!lose(b).length || byFit(a, b), at = x => yes.filter(e => LAT_PLANE[e.id] === x).sort(whole); // kanatta önce aynı düzlem, içinde önce kas kaybettirmeyenler
   $('dlg').innerHTML = $t`<header><button id="back" data-back aria-label="Geri">${ARROW}</button><h2>${old.name} yerine</h2></header><div class="body" id="hits">
-    <p>${howTo(old, true)}</p>
+    ${CUE[old.id] ? `<p>${CUE[old.id]}.</p>` : ''}<p>${howTo(old, true)}</p>
     ${others.length ? $t`<label class="check"><input type="checkbox" id="wall" ${w.all ? 'checked' : ''}>${esc(others.map(title).join(', '))} içinde de değiştir</label>` : ''}
     ${!k ? $t`<p>Bu hareket puana katılmıyor, yerine geçecek bir karşılığı yok. Programında kalabilir.</p>` : iso ? '' : $t`<p class="small">Sağdaki sayı, hareketin o kas için 10 üzerinden ne kadar uygun olduğu.</p>`}${iso ? $t`<details class="first iso"><summary><span><b>${iso.parts.length} harekete böl</b><small>${more}</small></span></summary><p>${old.name} ${iso.parts.length} kası birden çalıştırıyor: ${names(iso.parts.map(x => x.k))}. Her birine ayrı hareket koyarsan hiçbirinin hacmini kaybetmezsin.</p>
       <ul>${iso.parts.map(x => `<li><b>${EX[x.ex].name}</b><span>${x.add ? $t`zaten var, +${num(x.sets)} set` : $t`${num(x.sets)} set`}, ${low(MUSCLES[x.k].name)}</span></li>`).join('')}</ul>

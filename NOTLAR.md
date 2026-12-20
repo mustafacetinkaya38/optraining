@@ -1,6 +1,6 @@
 # Optraining: modelin notları ve kaynakları
 
-## Güncel model (v5.18)
+## Güncel model (v5.19)
 Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu özet geçerli.
 - **Puan (100):** toparlanabilir hacim 28, frekans 20, haftalık net uyarı 12, tükenişe yakınlık 15, kas kapsamı 10, hareket seçimi 8, tekrar ve dinlenme 7. Puan büyüme tahmini değil, programın bu yaklaşıma uygunluğudur.
 - **Ana ilke:** toparlanma sınırına yaklaş, aşma. Gün aşırı çalışmada sınırlar: göğüs, biceps, triceps 2, kanat 3, ön bacak 3,5 set. Büyük kasta sınırın en az üçte ikisi, küçükte yarısı hedeflenir.
@@ -11,7 +11,21 @@ Aşağıdaki sürüm notları tarihçedir. Bir yerde çelişki görürsen bu öz
 - **Seans:** 15 setten sonra etki yavaşça azalır. 45 / 60 / 75 / 90 dakikaya en çok 10 / 13 / 17 / 20 set yazılır. Aynı güne iki antrenman yazılmışsa bu sınırı paylaşırlar.
 - **Program kurma:** gün dağıtımları denenir, en iyisi set ekleyip çıkararak ve hareket değiştirerek iyileştirilir. Başa baş kalan ikinci dağıtım da iyileştirilir. Haftada en az 3 gün full body A / B olabilir, kollar ve büyük kaslar yer oldukça her antrenmanda çalışır.
 - **Hareketler:** yalnızca bilinen ve çoğu salonda bulunan hareketler kendiliğinden önerilir. Geniş havuzdakiler aranınca çıkar. Evde geniş tutuş chest supported row 9,5 yerine 8 puan alır, çünkü makineyle değil dambılla yapılır.
+- **Standart form:** puan ve kas payı, hareketin amaçlanan doğru yapılışına göredir. Kişinin hareketi nasıl yaptığı ölçülmez. Yapılışı puanı en çok etkileyen hareketlerde tek cümlelik ipucu görünür (`CUE`).
 - **Dayanak:** yönler araştırmadan, sayıların çoğu tercih ya da tahmin. Hangisinin ne olduğu aşağıdaki bölümlerde yazıyor.
+
+## v5.19: Yapılış ipuçları ve sumo deadlift (20.12.2026)
+- **Standart form ilkesi:** uygunluk ve kas payı, hareketin doğru yapıldığı varsayılarak verilir. Aynı alette başka yapılış başka hareket sayılır: geniş tutuş row üst sırta 1, dar tutuş 0,5, lat focused row 0 yazar.
+- **İpuçları (`CUE`, `data.js`):** 27 hareket için 5-10 kelimelik 22 cümle. Hareket değiştirme penceresinde "nasıl yapılır?" bağlantısının üstünde, canlı antrenmanda hedef tekrarın altında tek satır çıkar. İpucu `note` alanına yazılmaz, çünkü not hareketin kusurudur ve `focusCheck` onu gerekçe olarak gösterir. Cümleler yaygın teknik tarifidir, çalışmaya dayanmıyor.
+- **Sumo deadlift ayrı hareket:** kalça 1, ön bacak, arka bacak, iç bacak ve bel 0,5. Uygunluk 5, yorgunluk 1,7. Geniş havuzda, evde önerilmez. Önce "sumo deadlift" yazan konvansiyonel deadlift'in payını alıyordu: arka bacak ve bel 1, üst sırt 0,5. Eskiden Deadlift olarak kaydedilmiş program ve antrenmanlar öyle kalır.
+- **Decline press ve machine decline press ön omza 0,5 yazar,** dips ile aynı. Tutarlılık için, çalışma bulunamadı.
+- **Tek kol machine row'un üst sırt payı 0,5 kaldı.** Kürek kemiklerini birleştirmeden kalçaya çekilen yapılış ayrı hareket: lat focused row, payı 0.
+- **Örnekler:** `fb3lo`, `fbeodlo`, `ulfb` ve `ulrlo`'da üst sırt normal hızda iyi durumda. 26 örnek ve sistemin puanı iki toparlanma hızında da v5.18 ile aynı.
+- **Ölçüm, v5.18'e göre (96 kurulum × 2 hız):** normal hızda hepsi birebir aynı. Yavaş toparlanmada 7 salon kurulumu değişti, ortalama +0,01, -0,6 ile +0,4 arası.
+- **Ölçüm, v5.9'a göre (aradaki bütün sürümlerin toplam etkisi):**
+  - Normal hız: salon -0,13 (en kötüsü -1,0), temel ekipman -0,15 (en kötüsü -1,5), ev +0,30 (en kötüsü -1,3, en iyisi +5,1). İki sürümde de sınırını aşan kas yok. Üst sırtı az kalan kurulum 20'den 23'e çıktı.
+  - Yavaş toparlanma: salon -0,11 (en kötüsü -2,2), temel ekipman -0,95, ev -0,26 (en kötüsü -0,7).
+  - **Açık:** yavaş toparlanmada temel ekipman 3 gün 75 dakika 88,6'dan 84,2'ye indi. En büyük adım v5.15 (87,4'ten 84,3'e): 45° hip extension sehpa istediği için temel ekipmanda önerilmez oldu. v5.15'in notunda yazan ortalama +0,17 bu kaybı göstermiyor.
 
 ## v5.18: Dikey çekişler üst sırta yazmıyor (20.12.2026)
 - **Karar (uygulama sahibi):** bütün pulldown ve barfiks çeşitleriyle lat focused row üst sırta 0 yazar. Önce geniş ve ters tutuş pulldown, dört barfiks ve lat focused row 0,5, dar tutuş, tek kol ve diz üstü pulldown 0 yazıyordu. Dar tutuş row'lar 0,5, geniş tutuş row'lar ve kelso shrug 1 kaldı.
